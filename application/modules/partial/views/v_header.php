@@ -46,12 +46,12 @@
                         <!-- Profile -->
                         <!-- ============================================================== -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-muted waves-effect waves-dark" href="" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><img src="<?php echo base_url(); ?>images/users/User-icon.png" alt="user" class="profile-pic" /><?php echo $USERNAME; ?></a>
+                            <a class="nav-link dropdown-toggle text-muted waves-effect waves-dark" href="" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="ti-user"></i> <?php echo $USERNAME; ?></a>
                             <div class="dropdown-menu dropdown-menu-right scale-up">
                                 <ul class="dropdown-user">
                                     <li>
                                         <div class="dw-user-box">
-                                            <div class="u-img"><img src="<?php echo base_url(); ?>images/users/User-icon.png" alt="user"></div>
+                                            <div class="u-img"><img src="<?php echo base_url(); ?>assets/user.png" alt="user"></div>
                                             <div class="u-text">
 											    <h4><?php echo $USERNAME; ?></h4>
                                                 <p class="text-muted"><?php echo $EMAIL; ?></p></div>

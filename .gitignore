@@ -1,0 +1,7 @@
+.env
+files/tmp
+vendor/
+*.out
+bin/
+deploy/_output
+.idea

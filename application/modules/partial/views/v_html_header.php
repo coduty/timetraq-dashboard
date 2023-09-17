@@ -28,7 +28,7 @@
     <!-- Custom CSS -->
     <link href="<?php echo base_url(); ?>assets/css/style.css" rel="stylesheet">
     <!-- You can change the theme colors from here -->
-    <link href="<?php echo base_url(); ?>assets/css/colors/red-dark.css" id="theme" rel="stylesheet">
+    <link href="<?php echo base_url(); ?>assets/css/colors/megna.css" id="theme" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo base_url(); ?>plugins/dropify/dist/css/dropify.min.css">
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="<?php echo base_url(); ?>plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
