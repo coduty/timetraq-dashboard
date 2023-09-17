@@ -23,11 +23,8 @@ class M_user_group extends CI_Model {
 	public function getList() {
 		$result = null;
 		
-		$this->db->select('a.user_group_id,a.name,a.description,a.active,a.user_id_inserted,a.date_inserted,a.user_id_updated,
-							a.date_updated,b.username as username_inserted,c.username as username_updated');
-		$this->db->from('user_group a');
-		$this->db->join('users b', 'b.user_id=a.user_id_inserted', 'left');
-		$this->db->join('users c', 'c.user_id=a.user_id_updated', 'left');
+		$this->db->select('*');
+		$this->db->from('user_group');
 		$query = $this->db->get();
 		
 		if ($query->num_rows() > 0) {

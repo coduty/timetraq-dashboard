@@ -17,7 +17,7 @@ class User_group extends MX_Controller {
 		$this->data['msg'] = '';
 		
 		$userProfile = $this->M_user->getUserProfile($this->session->userdata('logged_in')['USER_ID']);
-		$this->data['user_profile'] = $userProfile[0];	
+		$this->data['user_profile'] = $userProfile;	
 		
 		//--Start Get User Group Privillege
 		$this->load->model('menu/M_menu');

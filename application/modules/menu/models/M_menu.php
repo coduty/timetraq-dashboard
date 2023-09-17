@@ -79,7 +79,7 @@ class M_menu extends CI_Model {
 		$result = array(); 
 		$id = $this->getMenuIdsByGroup($groupId);
 		$idsub = $this->getSubMenuIdsByGroup($groupId);
-		
+		//var_dump($idsub);die;
 		$this->db->select('id,parent_id,icon,name,module_name,description');
 		$this->db->from('menu');
 		$this->db->where_in('id', $id);
@@ -148,10 +148,11 @@ class M_menu extends CI_Model {
 	public function getSubMenuIdsByGroup($groupId) {
 		$result = array();
 		$privilleges = $this->M_user_group->getGroupPrivillege($groupId);
+		//print_r($privilleges);die;
 		if (count($privilleges) > 0) {
 			foreach ($privilleges as $keyMenu=>$priv) {
 				if ($priv['is_view'] == 1) {
-					$result[] = $priv['id'];
+					$result[] = $priv['menu_id'];
 				}
 			}
 		}
@@ -226,9 +227,8 @@ class M_menu extends CI_Model {
 		
 		$result = array(); 
 		$submenu = $this->getSubMenuIdsByGroup2($groupId);
-		
 		foreach($submenu as $k => $v){			
-			if($v['id'] == $menuId){
+			if($v['menu_id'] == $menuId){
 				$result = $v;
 			}
 		} 

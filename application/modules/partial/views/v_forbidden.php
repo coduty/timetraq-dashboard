@@ -3,7 +3,7 @@
 
 <?php $this->load->view("partial/v_html_header"); ?>
 
-<body class="fix-header fix-sidebar card-no-border" onload=display_ct();>
+<body class="fix-header fix-sidebar card-no-border">
     <div class="preloader">
         <svg class="circular" viewBox="25 25 50 50">
             <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" /> </svg>
@@ -20,7 +20,7 @@
 					<div class="card col-md-12">
 						<div class="card-body">
 							<div class="text-center m-t-30"> 
-								<img src="<?php echo base_url()."images/forbidden-page.jpg"; ?>" width=600px>
+								<img src="<?php echo base_url()."assets/forbidden.png"; ?>" width=500px>
 							</div>
 						</div>
 					</div>

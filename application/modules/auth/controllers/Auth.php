@@ -9,7 +9,7 @@ class Auth extends MX_Controller {
     }
 
 	public function index() {
-		
+		$msg = '';
 		$email 	= $this->input->post('email');
 		$password 	= $this->input->post('password');
 		
@@ -52,7 +52,7 @@ class Auth extends MX_Controller {
 		if ($rs) {
 			$sess_array = array();
 			if ($rs['encrypted_pass'] == $password) {
-					$sess_array = array('USER_ID' => $rs['user_id'],
+					$sess_array = array('USER_ID' => $rs['id'],
 										'USERNAME' => $rs['name'],
 										'EMAIL' => $rs['email'],
 										'USER_GROUP_ID' => $rs['user_group_id']);

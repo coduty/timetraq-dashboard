@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<?php $this->load->view("partial/v_html_header"); ?>
+
+<body class="fix-header fix-sidebar card-no-border">
+    <div class="preloader">
+        <svg class="circular" viewBox="25 25 50 50">
+            <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" /> </svg>
+    </div>
+    <div id="main-wrapper">
+		<?php $this->load->view("partial/v_header", $user_profile); ?>
+        <?php $this->load->view("partial/v_sidebar"); ?>
+        <div class="page-wrapper">
+            <div class="container-fluid">
+                <div class="row page-titles">
+                    <div class="col-md-5 col-8 align-self-center">
+                        <h3 class="text-themecolor">Profile</h3>
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Profile</a></li>
+                            <li class="breadcrumb-item active"><?=$data['name']?></li>
+                        </ol>
+                    </div>
+                </div>
+                <!-- Row -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 col-sm-12 p-20">
+                                <center class="m-t-30"> <img src="<?php echo base_url(); ?>assets/user.png" class="img-circle" width="80" />
+                                    <h4 class="card-title m-t-10"><?php echo $data['name']; ?></h4>
+                                    <h5 class="card-title"><?php echo $data['email']; ?></h5>
+                                    <h5 class="card-subtitle"><?php echo $data['employee_id']; ?></h5>
+                                </center>
+                            </div>
+                            <div class="col-md-8 p-20">
+                                <div class="card p-10">
+                                    <small class="text-muted p-t-10 db">Phone</small>
+                                    <h6><?php echo $phone['no_hp']; ?></h6> 
+                                    <small class="text-muted p-t-10 db">Address</small>
+                                    <h6><?php echo $address["alamat_ktp"]; ?></h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Profile</button>
+                    <button type="button" class="btn waves-effect waves-light btn-outline-success">Update Password</button>
+                    <button type="button" class="btn waves-effect waves-light btn-outline-warning">Reset Device</button>
+                </div>
+                <hr>
+                <div class="row">
+                    <!-- Column -->
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <!-- Nav tabs -->
+                            <ul class="nav nav-tabs profile-tab" role="tablist">
+                                <li class="nav-item"> <a class="nav-link active" data-toggle="tab" href="#profile" role="tab">Info Personal</a> </li>
+                                <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#pekerjaan" role="tab">Info Pekerjaan</a> </li>
+                                <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#kontak" role="tab">Info Kontak Keluarga</a> </li>
+                                <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#payroll" role="tab">Info Payroll</a> </li>
+                                <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#document" role="tab">File Document</a> </li>
+                                <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#absences" role="tab">Absensi</a> </li>
+                            </ul>
+                            <!-- Tab panes -->
+                            <div class="tab-content">
+                                <div class="tab-pane active" id="profile" role="tabpanel">
+                                    <div class="card-body">
+                                        <form method="POST" enctype="multipart/form-data" action="<?php echo base_url();?>profile/save" class="form-horizontal form-material">
+                                            <?php
+											$err_first_name = (form_error('first_name') ? 'has-danger' : '');
+											$err_last_name = (form_error('last_name') ? 'has-danger' : '');
+											$err_mobile_number = (form_error('mobile_number') ? 'has-danger' : '');
+											$err_email = (form_error('email') ? 'has-danger' : '');
+											$err_address = (form_error('address') ? 'has-danger' : '');
+											?>
+											<div class="form-group">
+                                                <label class="col-md-12">Nama</label>
+                                                <div class="col-md-12">
+                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Email</label>
+                                                <div class="col-md-12">
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Tempat Tanggal Lahir</label>
+                                                <div class="col-md-12">
+                                                    <?php //$date=date_create($data['birthdate']); $birthdate = date_format($date,"d F Y"); echo $birthdate;die;?>
+                                                    <input name="ttl" id="ttl" type="text" value="<?php if(!empty($data['birthplace'])){echo $data['birthplace']." , ".$data['birthdate'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Status Pernikahan</label>
+                                                <div class="col-md-12">
+                                                    <input name="marital" id="marital" type="text" value="<?php if(!empty($data['marital_status'])){echo $data['marital_status'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Golongan Darah</label>
+                                                <div class="col-md-12">
+                                                    <input name="blood_type" id="blood_type" type="text" value="<?php if(!empty($data['blood_type'])){echo $data['blood_type'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Agama</label>
+                                                <div class="col-md-12">
+                                                    <input name="religion" id="religion" type="text" value="<?php if(!empty($data['religion'])){echo $data['religion'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Jenis Kelamin</label>
+                                                <div class="col-md-12">
+                                                    <input name="gender" id="gender" type="text" value="<?php if(!empty($data['gender'])){echo $data['gender'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">KTP</label>
+                                                <div class="col-md-12">
+                                                    <input name="ktp" id="ktp" type="text" value="<?php if(!empty($document['ktp'])){echo $document['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">NPWP</label>
+                                                <div class="col-md-12">
+                                                    <input name="npwp" id="npwp" type="text" value="<?php if(!empty($document['npwp'])){echo $document['npwp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<hr>
+											<div class="form-group">
+                                                <label class="col-md-12">Nomor handphone</label>
+                                                <div class="col-md-12">
+                                                    <input name="no_hp" id="no_hp" type="text" value="<?php if(!empty($phone['no_hp'])){echo $phone['no_hp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Telpon Rumah</label>
+                                                <div class="col-md-12">
+                                                    <input name="home_phone" id="home_phone" type="text" value="<?php if(!empty($phone['telp_rumah'])){echo $phone['telp_rumah'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Alamat KTP</label>
+                                                <div class="col-md-12">
+                                                    <input name="alamat_ktp" id="alamat_ktp" type="text" value="<?php if(!empty($address['alamat_ktp'])){echo $address['alamat_ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Alamat Domisili</label>
+                                                <div class="col-md-12">
+                                                    <input name="alamat_dom" id="alamat_dom" type="text" value="<?php if(!empty($address['alamat_domisili'])){echo $address['alamat_domisili'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="pekerjaan" role="tabpanel">
+                                    <div class="card-body">
+                                        <form method="POST" enctype="multipart/form-data" action="<?php echo base_url();?>profile/save" class="form-horizontal form-material">
+                                            <div class="form-group">
+                                                <label class="col-md-12">ID Karyawan</label>
+                                                <div class="col-md-12">
+                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-12">Posisi Pekerjaan</label>
+                                                <div class="col-md-12">
+                                                    <input name="position" id="position" type="text" value="<?php if(!empty($data['position_name'])){echo $data['position_name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="col-md-12">Level Pekerjaan</label>
+                                                <div class="col-md-12">
+                                                    <input name="level" id="level" type="text" value="<?php if(!empty($data['level_name'])){echo $data['level_name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Status Karyawan</label>
+                                                <div class="col-md-12">
+                                                    <input name="status" id="status" type="text" value="<?php echo $data['status']; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Tanggal Bergabung</label>
+                                                <div class="col-md-12">
+                                                    <input name="join" id="join" type="text" value="<?php if(!empty($data['join_date'])){echo $data['join_date'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="kontak" role="tabpanel">
+                                    <div class="card-body">
+                                        <form method="POST" enctype="multipart/form-data" action="<?php echo base_url();?>profile/save" class="form-horizontal form-material">
+											<div class="form-group">
+                                                <label class="col-md-12">Nama Keluarga</label>
+                                                <div class="col-md-12">
+                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Status Keluarga</label>
+                                                <div class="col-md-12">
+                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Nomor Handphone</label>
+                                                <div class="col-md-12">
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="payroll" role="tabpanel">
+                                    <div class="card-body">
+                                        <form method="POST" enctype="multipart/form-data" action="<?php echo base_url();?>profile/save" class="form-horizontal form-material">
+											<div class="form-group">
+                                                <label class="col-md-12">BJPS Ketenagakerjaan</label>
+                                                <div class="col-md-12">
+                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">BPJS Kesehatan</label>
+                                                <div class="col-md-12">
+                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">NPWP</label>
+                                                <div class="col-md-12">
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Nama Bank</label>
+                                                <div class="col-md-12">
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Nomor Rekening</label>
+                                                <div class="col-md-12">
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Nama Pemilik Rekening</label>
+                                                <div class="col-md-12">
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Status PTKP</label>
+                                                <div class="col-md-12">
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="absences" role="tabpanel">
+                                    <div class="card-body">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="table-responsive">
+                                                <div class="form-group row">
+                                                    <label for="example-search-input" class="col-1 col-form-label">Filter : </label>
+                                                    <div class="col-3">
+                                                        <input class="form-control" type="month" value="<?=date('Y-m')?>" id="example-month-input">
+                                                    </div>
+                                                    </div>
+                                                    <table class="table color-bordered-table muted-bordered-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="width: 150px;">Tanggal</th>
+                                                                <th style="width: 70px;">Status</th>
+                                                                <th style="width: 70px;">Clock In</th>
+                                                                <th style="width: 70px;">Clock Out</th>
+                                                                <th style="width: 70px;">Notes</th>
+                                                                <th style="width: 100px;">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        <?php
+                                                            if (count($absences) > 0) {
+                                                                foreach ($absences as $key => $dt) {
+                                                                    echo "<tr>";
+                                                                    echo "<td>" . $dt['date'] . "</td>";
+                                                                    echo "<td>" . $dt['status'] . "</td>";
+                                                                    echo "<td>" . $dt['time_in'] . "</td>";
+                                                                    echo "<td>" . $dt['time_out'] . "</td>";
+                                                                    echo "<td>" . $dt['notes'] . "</td>";
+                                                                    echo "<td>";
+
+                                                                    echo "<a href='" . base_url() . "user/edit/" . $dt['id'] . "'><i class='fa fa-edit'></i></a>&nbsp;&nbsp;";
+                                                                    if ($dt['active'] == 0) {
+                                                                        echo "<a title='Aktifkan' href='" . base_url() . "user/publish/" . $dt['id'] . "/1'><i class='fa fa-toggle-off'></i></a>&nbsp;&nbsp;";
+                                                                    } else {
+                                                                        echo "<a title='Non-Aktifkan' href='" . base_url() . "user/publish/" . $dt['id'] . "/0'><i class='fa fa-toggle-on'></i></a>&nbsp;&nbsp;";
+                                                                    }
+                                                                    echo "<a href='#' onClick='confirm_del(" . $dt['id'] . ")'><i class='fa fa-close'></i></a>";
+                                                                    echo "</td>";
+                                                                    echo "</tr>";
+                                                                }
+                                                            } else {
+                                                                echo "<tr><td colspan='6' align='center'>Tidak ada data</td></tr>";
+                                                            }
+                                                            ?>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>                            
+                        </div>
+                    </div>
+                    <!-- Column -->
+                </div>
+                <!-- Row -->
+            </div>
+            <footer class="footer"> © 2022 Recook Admin </footer>
+        </div>
+    </div>
+	<?php $this->load->view("partial/v_script_bottom"); ?>
+</body>
+<?php
+	if($msg != ""){
+		echo "<script type='text/javascript'>alertify.alert('".$msg."');</script>";
+	}
+?>
+
+<script>
+    var tabel = null;
+    $(document).ready(function() {
+        tabel = $('#table-query1').DataTable({
+            "processing": true,
+            "responsive":true,
+            "serverSide": true,
+            "ordering": true, // Set true agar bisa di sorting
+            "order": [[ 1, 'desc' ]], // Default sortingnya berdasarkan kolom / field ke 0 (paling pertama)
+            "ajax":
+            {
+                "url": "<?= base_url('user/view_data_query_absence/'.$data['id']);?>", // URL file untuk proses select datanya
+                "type": "POST"
+            },
+            "deferRender": true,
+            "aLengthMenu": [[25, 50, 100],[ 25, 50, 100]], // Combobox Limit
+            "columns": [
+                {"data": 'id',"sortable": false, 
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }  
+                },
+                { "data": "date" },
+                { "data": "time_in" },
+				{ "data": "time_out" },
+				{ "data": "notes" },
+				{ "data": "id",
+				"render":
+				function(data, type, row, meta) {
+					var 
+					action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.id+"'><i class='mdi mdi-account-card-details'></i></a>&nbsp;&nbsp;";
+					action += "<a title='Update User' href='<?=base_url();?>user/edit/"+row.id+"'><i class='fa fa-edit'></i></a>&nbsp;&nbsp;";
+					return action;
+                }
+				},
+            ],
+			
+        });
+    });
+</script>
+<script>
+	function confirm_del(id){
+
+		alertify.confirm("Apakah anda ingin menghapus distributor ini?", function (e) {
+			if (e) {
+				var url = '<?php echo SITE_URI. "distributor/del/";?>'+id;
+				location.href=url;
+			}
+		});
+		return false;
+	}
+</script>
+</html>
