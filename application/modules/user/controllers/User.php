@@ -56,7 +56,9 @@ class User extends MX_Controller
 		if (empty($this->data['data'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
-			$this->data["absences"] = $this->M_user->getAbsenceById($user_id,date('n'));
+			//$this->data["absences"] = $this->M_user->getAbsenceById($user_id,date('n'));
+			$this->data["absences"] = $this->M_user->getAbsenceById($user_id,0);
+			//var_dump($this->data["absences"]);die;
 			$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
 			$this->data["address"] = json_decode($this->data["data"]["address"], true);
 			$this->data["document"] = json_decode($this->data["data"]["document"], true);
@@ -232,6 +234,28 @@ class User extends MX_Controller
 			}
 		} else {
 			redirect('user');
+		}
+	}
+
+	public function reset_device($id)
+	{
+
+		$arr_data = $this->M_user->getById($id);
+		if (count($arr_data) > 0) {
+
+			$reset = $this->M_user->reset_device($id);
+
+			if ($reset) {
+				$this->session->set_userdata("success", "Device ". $arr_data["name"] . " sukses direset");
+				//$this->data["msg"] = "Device ". $arr_data["name"] . " sukses direset";
+				redirect('user/detail/'.$id);
+			} else {
+				$this->session->set_userdata("failed", "Device ". $arr_data["name"] . " sukses direset");
+				//$this->data["msg"] = "Device ". $arr_data["name"] . " gagal direset";
+				redirect('user/detail/'.$id);
+			}
+		} else {
+			redirect('user/detail/'.$id);
 		}
 	}
 

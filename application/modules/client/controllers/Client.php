@@ -3,7 +3,7 @@ defined('BASEPATH') or exit('no direct script access allowed');
 
 class Client extends MX_Controller
 {
-
+	
 	public function __construct()
 	{
 
@@ -14,8 +14,6 @@ class Client extends MX_Controller
 		$this->load->library('form_validation');
 
 		$this->data = array();
-
-		$this->load->model('user/M_user');
 		
 		$this->data['user_profile'] = $this->session->userdata('logged_in');
 
@@ -34,7 +32,9 @@ class Client extends MX_Controller
 		//--End User Group Privillege
 		$this->data['msg'] = "";
 
+		$this->load->model('M_client');
 		$this->load->model('user/M_user');
+
 	}
 
 	public function index()
@@ -44,6 +44,30 @@ class Client extends MX_Controller
 		} else {
 			$this->load->view('v_list', $this->data);
 		}
+	}
+
+	public function detail($client_id=0)
+	{
+		if ($client_id==0) {
+			$this->load->view('partial/v_forbidden', $this->data);
+		} else {
+			$this->data["client_detail"] = $this->M_client->getClientById($client_id);
+			$this->data["location_list"] = $this->M_client->getListClientLocation($client_id);
+			$this->data["address"] = json_decode($this->data["client_detail"]["address"], true);
+			$this->data["pic"] = json_decode($this->data["client_detail"]["pic"], true);
+			$this->load->view('v_detail', $this->data);
+		}
+	}
+
+	public function detail_location($location_id=0)
+	{
+		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
+		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
+		//print_r($this->data["employee_list"]);echo '<br>';
+		$this->data["pinpoint"] = json_decode($this->data["location_detail"]["pinpoint"], true);
+		//print_r($this->data["pinpoint"]);die;
+		$this->data["shift"] = json_decode($this->data["location_detail"]["available_shifts"], true);
+		$this->load->view('v_detail_location', $this->data);
 	}
 
 	public function add()
@@ -294,4 +318,42 @@ class Client extends MX_Controller
 		header('Content-Type: application/json');
 		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
 	}
+
+	public function export($location_id)
+     {
+          //$semua_pengguna = $this->M_client->getExportAbsences($location_id,"","");
+
+          $spreadsheet = new Spreadsheet;
+
+          $spreadsheet->setActiveSheetIndex(0)
+                      ->setCellValue('A1', 'No')
+                      ->setCellValue('B1', 'Nama')
+                      ->setCellValue('C1', 'Jenis Kelamin')
+                      ->setCellValue('D1', 'Tanggal Lahir')
+                      ->setCellValue('E1', 'Umur');
+
+          $kolom = 2;
+          $nomor = 1;
+          // foreach($semua_pengguna as $pengguna) {
+
+            //    $spreadsheet->setActiveSheetIndex(0)
+            //                ->setCellValue('A' . $kolom, $nomor)
+            //                ->setCellValue('B' . $kolom, $pengguna['fullname'])
+            //                ->setCellValue('C' . $kolom, $pengguna['nik'])
+            //                ->setCellValue('D' . $kolom, date('j F Y', strtotime($pengguna['absence_date'])))
+            //                ->setCellValue('E' . $kolom, $pengguna['position']);
+
+            //    $kolom++;
+            //    $nomor++;
+
+          // }
+
+          	$writer = new Xlsx($spreadsheet);
+
+    	header('Content-Type: application/vnd.ms-excel');
+	  	header('Content-Disposition: attachment;filename="Latihan.xlsx"');
+	  	header('Cache-Control: max-age=0');
+
+	  	$writer->save('php://output');
+     }
 }
