@@ -9,13 +9,13 @@ class M_client extends CI_Model
 		parent::__construct();
 	}
 
-	public function getList()
+	public function getListLocation($client_id)
 	{
 
 		$result = null;
-		$this->db->select('a.*, e.name as role_name');
-		$this->db->from('users a');
-		$this->db->join('user_group e', 'e.id=a.user_group_id', 'left');
+		$this->db->select('*');
+		$this->db->from('client_locations');
+		$this->db->where('account_client_id', $client_id);
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
@@ -27,12 +27,82 @@ class M_client extends CI_Model
 		return $result;
 	}
 
-	public function getListMin()
+	public function getClientById($client_id)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('clients');
+		$this->db->where('id', $client_id);
+		$this->db->limit(1);
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
+
+		return $result;
+	}
+
+	public function getLocationById($location_id)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('vw_client_location_shifts');
+		$this->db->where('location_id', $location_id);
+		$this->db->limit(1);
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
+
+		return $result;
+	}
+
+	public function getListEmployeeByLocationId($location_id)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('vw_employee_placement_location');
+		$this->db->where('location_id', $location_id);
+		$query = $this->db->get();
+
+		if ($query->num_rows() > 0) {
+			foreach ($query->result_array() as $row) {
+				$result[] = $row;
+			}
+		}
+
+		return $result;
+	}
+	
+
+	public function getExportAbsences($location_id, $date_start, $date_end)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('vw_employee_placement_location');
+		$this->db->where('location_id', $location_id);
+		$query = $this->db->get();
+
+		if ($query->num_rows() > 0) {
+			foreach ($query->result_array() as $row) {
+				$result[] = $row;
+			}
+		}
+
+		return $result;
+	}
+
+	public function getListClientLocation($client_id)
 	{
 		$result = null;
-		$this->db->select('*');
-		$this->db->from('users');
-		$query = $this->db->get();
+		$query = $this->db->query('
+		SELECT a.*, b.jumlah_karyawan
+					from client_locations a 
+					Left JOIN (
+						SELECT location_id, count(id) as jumlah_karyawan
+						FROM employee_placements GROUP BY location_id) b on a.id=b.location_id where a.account_client_id='.$client_id);
 
 		if ($query->num_rows() > 0) {
 			foreach ($query->result_array() as $row) {

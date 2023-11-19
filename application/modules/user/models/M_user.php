@@ -124,6 +124,29 @@ class M_user extends CI_Model
 
 		return $result;
 	}
+	
+
+	public function reset_device($user_id)
+	{
+		$result = false;
+		if ($user_id != 0) {
+			$this->db->trans_start();
+			$this->db->set('device_id', '');
+			$this->db->where('id', $user_id);
+			$this->db->update('users');
+			$this->db->trans_complete();
+		}
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
 
 	public function publish($user_id, $publish)
 	{
@@ -173,7 +196,26 @@ class M_user extends CI_Model
 	
 	public function getAbsenceById($user_id=0, $month=0) {
 		$result = array();
-		$this->db->select('e.name as location_name, d.name as shift_name, a.date, b.date, b.time_in,b.time_out, b.notes');
+		$this->db->select('*');
+		$this->db->from('vw_employee_absences');
+		$this->db->where('user_id', $user_id);
+		if($month!=0){
+		$this->db->where('EXTRACT(MONTH FROM absence_date)=', $month);
+		}
+		$this->db->order_by('absence_date', 'desc');
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			foreach ($query->result_array() as $row) {
+				$result[] = $row;
+			}
+		}	
+		
+		return $result;
+	}
+
+	public function getAbsenceById2($user_id=0, $month=0) {
+		$result = array();
+		$this->db->select('a.id, e.name as location_name, d.name as shift_name, a.date as schedule_date, b.date as absence_date, b.time_in,b.time_out, b.notes');
 		$this->db->from('employee_schedules a');
 		$this->db->join('absences b', 'a.id=b.employee_schedule_id', 'left');
 		$this->db->join('shift_locations c', 'c.id=a.shift_location_id', 'left');
@@ -181,13 +223,16 @@ class M_user extends CI_Model
 		$this->db->join('client_locations e', 'e.id=c.location_id', 'left');
 		$this->db->join('employees f', 'f.id=a.employee_id', 'left');
 		$this->db->where('f.user_id', $user_id);
+		if($month!=0){
 		$this->db->where('EXTRACT(MONTH FROM a.date)=', $month);
+		}
 		$this->db->order_by('a.date', 'desc');
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {
-			$row = $query->result_array();
-			$result = $row[0];
-		}
+			foreach ($query->result_array() as $row) {
+				$result[] = $row;
+			}
+		}	
 		
 		return $result;
 	}

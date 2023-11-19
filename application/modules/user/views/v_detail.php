@@ -46,9 +46,8 @@
                     </div>
                 </div>
                 <div class="button-group">
-                    <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Profile</button>
-                    <button type="button" class="btn waves-effect waves-light btn-outline-success">Update Password</button>
-                    <button type="button" class="btn waves-effect waves-light btn-outline-warning">Reset Device</button>
+                    <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button>
+                    <a type="button" href="<?=base_url(); ?>user/reset_device/<?=$data['id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
                 </div>
                 <hr>
                 <div class="row">
@@ -275,14 +274,15 @@
                                                 <div class="form-group row">
                                                     <label for="example-search-input" class="col-1 col-form-label">Filter : </label>
                                                     <div class="col-3">
-                                                        <input class="form-control" type="month" value="<?=date('Y-m')?>" id="example-month-input">
+                                                        <input class="form-control" type="month" name="filter_bulan" value="<?=date('Y-m')?>" id="filter_bulan">
                                                     </div>
                                                     </div>
-                                                    <table class="table color-bordered-table muted-bordered-table">
+                                                    <table id="tableData" class="table color-bordered-table muted-bordered-table">
                                                         <thead>
                                                             <tr>
-                                                                <th style="width: 150px;">Tanggal</th>
-                                                                <th style="width: 70px;">Status</th>
+                                                                <th style="width: 70px;">Tanggal</th>
+                                                                <th style="width: 150px;">Location</th>
+                                                                <th style="width: 70px;">Shift</th>
                                                                 <th style="width: 70px;">Clock In</th>
                                                                 <th style="width: 70px;">Clock Out</th>
                                                                 <th style="width: 70px;">Notes</th>
@@ -294,20 +294,15 @@
                                                             if (count($absences) > 0) {
                                                                 foreach ($absences as $key => $dt) {
                                                                     echo "<tr>";
-                                                                    echo "<td>" . $dt['date'] . "</td>";
-                                                                    echo "<td>" . $dt['status'] . "</td>";
+                                                                    echo "<td>" . $dt['schedule_date'] . "</td>";
+                                                                    echo "<td>" . $dt['location_name'] . "</td>";
+                                                                    echo "<td>" . $dt['shift_name'] . "</td>";
                                                                     echo "<td>" . $dt['time_in'] . "</td>";
                                                                     echo "<td>" . $dt['time_out'] . "</td>";
                                                                     echo "<td>" . $dt['notes'] . "</td>";
                                                                     echo "<td>";
 
-                                                                    echo "<a href='" . base_url() . "user/edit/" . $dt['id'] . "'><i class='fa fa-edit'></i></a>&nbsp;&nbsp;";
-                                                                    if ($dt['active'] == 0) {
-                                                                        echo "<a title='Aktifkan' href='" . base_url() . "user/publish/" . $dt['id'] . "/1'><i class='fa fa-toggle-off'></i></a>&nbsp;&nbsp;";
-                                                                    } else {
-                                                                        echo "<a title='Non-Aktifkan' href='" . base_url() . "user/publish/" . $dt['id'] . "/0'><i class='fa fa-toggle-on'></i></a>&nbsp;&nbsp;";
-                                                                    }
-                                                                    echo "<a href='#' onClick='confirm_del(" . $dt['id'] . ")'><i class='fa fa-close'></i></a>";
+                                                                    echo "<a href='" . base_url() . "user/edit/" . $dt['user_id'] . "'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
                                                                     echo "</td>";
                                                                     echo "</tr>";
                                                                 }
@@ -329,14 +324,15 @@
                 </div>
                 <!-- Row -->
             </div>
-            <footer class="footer"> © 2022 Recook Admin </footer>
+            <footer class="footer"> © <?echo date("Y");?> SGR Patrol Admin </footer>
         </div>
     </div>
 	<?php $this->load->view("partial/v_script_bottom"); ?>
 </body>
 <?php
-	if($msg != ""){
-		echo "<script type='text/javascript'>alertify.alert('".$msg."');</script>";
+	if($this->session->flashdata('success')){
+		echo "<script type='text/javascript'>alertify.alert('".$this->session->flashdata('success')."');</script>";
+        $this->session->unset_userdata('success');
 	}
 ?>
 
@@ -391,5 +387,18 @@
 		});
 		return false;
 	}
+</script>
+<script type="text/javascript">
+	$(document).ready(function() {
+	    $('#tabelData').DataTable();
+	    function filterData () {
+		    $('#tabelData').DataTable().search(
+		        $('.filter_bulan').val()
+		    	).draw();
+		}
+		$('.filter_bulan').on('change', function () {
+	        filterData();
+	    });
+	});
 </script>
 </html>
