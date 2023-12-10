@@ -32,8 +32,8 @@
 									<tr>
 										<th style="width: 50px;">No.</th>
 										<th style="width: 200px;">Nama Client</th>
-										<th style="width: 70px;">Email</th>
-										<th style="width: 100px;">Phone Number</th>
+										<!--<th style="width: 70px;">Email</th>
+										<th style="width: 100px;">Phone Number</th>-->
 										<th style="width: 130px;">Jumlah Lokasi</th>
 										<th style="width: 50px;">Action</th>
 									</tr>
@@ -116,8 +116,8 @@
                     }  
                 },
                 { "data": "name" },
-                { "data": "email" },
-				{ "data": "phone_number" },
+                //{ "data": "email" },
+				//{ "data": "phone_number" },
 				{ "data": "jumlah_location" },
 				{ "data": "id",
 				"render":
