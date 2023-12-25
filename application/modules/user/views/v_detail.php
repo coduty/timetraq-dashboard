@@ -88,50 +88,6 @@
 												</div>
                                             </div>
 											<div class="form-group">
-                                                <label class="col-md-12">Tempat Tanggal Lahir</label>
-                                                <div class="col-md-12">
-                                                    <?php //$date=date_create($data['birthdate']); $birthdate = date_format($date,"d F Y"); echo $birthdate;die;?>
-                                                    <input name="ttl" id="ttl" type="text" value="<?php if(!empty($data['birthplace'])){echo $data['birthplace']." , ".$data['birthdate'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
-												</div>
-                                            </div>
-											<div class="form-group">
-                                                <label class="col-md-12">Status Pernikahan</label>
-                                                <div class="col-md-12">
-                                                    <input name="marital" id="marital" type="text" value="<?php if(!empty($data['marital_status'])){echo $data['marital_status'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
-												</div>
-                                            </div>
-											<div class="form-group">
-                                                <label class="col-md-12">Golongan Darah</label>
-                                                <div class="col-md-12">
-                                                    <input name="blood_type" id="blood_type" type="text" value="<?php if(!empty($data['blood_type'])){echo $data['blood_type'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
-												</div>
-                                            </div>
-											<div class="form-group">
-                                                <label class="col-md-12">Agama</label>
-                                                <div class="col-md-12">
-                                                    <input name="religion" id="religion" type="text" value="<?php if(!empty($data['religion'])){echo $data['religion'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
-												</div>
-                                            </div>
-											<div class="form-group">
-                                                <label class="col-md-12">Jenis Kelamin</label>
-                                                <div class="col-md-12">
-                                                    <input name="gender" id="gender" type="text" value="<?php if(!empty($data['gender'])){echo $data['gender'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
-												</div>
-                                            </div>
-											<div class="form-group">
-                                                <label class="col-md-12">KTP</label>
-                                                <div class="col-md-12">
-                                                    <input name="ktp" id="ktp" type="text" value="<?php if(!empty($document['ktp'])){echo $document['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
-												</div>
-                                            </div>
-											<div class="form-group">
-                                                <label class="col-md-12">NPWP</label>
-                                                <div class="col-md-12">
-                                                    <input name="npwp" id="npwp" type="text" value="<?php if(!empty($document['npwp'])){echo $document['npwp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
-												</div>
-                                            </div>
-											<hr>
-											<div class="form-group">
                                                 <label class="col-md-12">Nomor handphone</label>
                                                 <div class="col-md-12">
                                                     <input name="no_hp" id="no_hp" type="text" value="<?php if(!empty($phone['no_hp'])){echo $phone['no_hp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
@@ -144,7 +100,37 @@
 												</div>
                                             </div>
 											<div class="form-group">
-                                                <label class="col-md-12">Alamat KTP</label>
+                                                <label class="col-md-12">Nama Ibu Kandung</label>
+                                                <div class="col-md-12">
+                                                    <input name="ibu_kandung" id="ibu_kandung" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Nomor Identitas (KTP)</label>
+                                                <div class="col-md-12">
+                                                    <input name="ktp" id="ktp" type="text" value="<?php if(!empty($document['ktp'])){echo $document['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Nomor Kartu Keluarga</label>
+                                                <div class="col-md-12">
+                                                    <input name="kk" id="kk" type="text" value="<?php if(!empty($document['kk'])){echo $document['kk'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Tempat Lahir</label>
+                                                <div class="col-md-12">
+                                                    <input name="tempat_lahir" id="tempat_lahir" type="text" value="<?php if(!empty($data['birthplace'])){echo $data['birthplace'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Tanggal Lahir</label>
+                                                <div class="col-md-12">
+                                                    <input name="tanggal_lahir" id="tanggal_lahir" type="text" value="<?php if(!empty($data['birthdate'])){echo $data['birthdate'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Alamat Sesuai KTP</label>
                                                 <div class="col-md-12">
                                                     <input name="alamat_ktp" id="alamat_ktp" type="text" value="<?php if(!empty($address['alamat_ktp'])){echo $address['alamat_ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
 												</div>
@@ -153,6 +139,24 @@
                                                 <label class="col-md-12">Alamat Domisili</label>
                                                 <div class="col-md-12">
                                                     <input name="alamat_dom" id="alamat_dom" type="text" value="<?php if(!empty($address['alamat_domisili'])){echo $address['alamat_domisili'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Jenis Kelamin</label>
+                                                <div class="col-md-12">
+                                                    <input name="gender" id="gender" type="text" value="<?php if(!empty($data['gender'])){echo $data['gender'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Status Pernikahan</label>
+                                                <div class="col-md-12">
+                                                    <input name="marital" id="marital" type="text" value="<?php if(!empty($data['marital_status'])){echo $data['marital_status'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Agama</label>
+                                                <div class="col-md-12">
+                                                    <input name="religion" id="religion" type="text" value="<?php if(!empty($data['religion'])){echo $data['religion'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
 												</div>
                                             </div>
                                         </form>

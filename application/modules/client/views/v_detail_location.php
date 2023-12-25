@@ -37,9 +37,106 @@
                             </div>
                         </div>
                         <div class="button-group">
-                            <a type="button" href="https://docs.google.com/spreadsheets/d/1K3RgRz6qaJO1tUBxRUSy_m1ktVx-iP7-/edit?usp=sharing&ouid=117074155973586406447&rtpof=true&sd=true" target="blank" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>
-                            <!-- <a type="button" href="<?php echo base_url()."client/export/".$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-primary">Download Report</a> -->
+                            <!-- <a type="button" href="https://docs.google.com/spreadsheets/d/1K3RgRz6qaJO1tUBxRUSy_m1ktVx-iP7-/edit?usp=sharing&ouid=117074155973586406447&rtpof=true&sd=true" target="blank" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>-->
+                            <a type="button" href="<?php echo base_url()."client/export/".$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>
+                            <a type="button" href="" data-toggle="modal" data-target="#addPinpoint" class="btn waves-effect waves-light btn-outline-secondary">Add Pinpoint</a>
+                            <a type="button" href="" data-toggle="modal" data-target="#addShift" class="btn waves-effect waves-light btn-outline-success">Add Shift</a>
+                            <a type="button" href="" data-toggle="modal" data-target="#addEmployee" class="btn waves-effect waves-light btn-outline-info">Add Employee Placement</a>
                             <!--<a type="button" href="<?=base_url(); ?>user/reset_device/<?=$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>-->
+                        </div>
+                        <div class="modal fade" id="addPinpoint" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4 class="modal-title" id="exampleModalLabel1">Add Pinpoint</h4>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    </div>
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/save_pinpoint">
+                                        <div class="modal-body">
+                                            <div class="form-group">
+                                                <label for="recipient-name" class="control-label">Point Name</label>
+                                                <input type="text" class="form-control" name="point_name" id="point_name">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="message-text" class="control-label">Latitude Longitude</label>
+                                                <input type="text" class="form-control" name="latlong" id="latlong">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="message-text" class="control-label">Radius</label>
+                                                <input type="number" class="form-control" name="radius" id="radius">
+                                                <input type="hidden" class="form-control" name="location_id" id="location_id" value="<?=$location_detail['location_id']?>">
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                        <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Save</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade" id="addShift" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel2">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4 class="modal-title" id="exampleModalLabel2">Add Shift</h4>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    </div>
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/save_shift">                                    
+                                        <div class="modal-body">
+                                            <div class="form-group">
+                                                <label for="recipient-name" class="control-label">Shift Name</label>
+                                                <input type="text" class="form-control" id="shift_name" name="shift_name">
+                                                <input type="hidden" class="form-control" id="location_id" name="location_id" value="<?php echo $location_detail['location_id']; ?>">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="message-text" class="control-label">Time Start</label>
+                                                <input class="form-control" type="time" value="13:45:00" id="example-time-input" name="time_start">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="message-text" class="control-label">Time End</label>
+                                                <input class="form-control" type="time" value="13:45:00" id="example-time-input" name="time_end">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="message-text" class="control-label">Effective Date</label>
+                                                <input type="text" class="form-control" placeholder="<?=date("Y-m-d");?>"  id="mdate" name="effective_date" value="<?=date("Y-m-d");?>">
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Save</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade" id="addEmployee" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <form method="POST" enctype="multipart/form-data">                                    
+                                        <div class="modal-header">
+                                            <h4 class="modal-title" id="exampleModalLabel3">Add Employee Placement</h4>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div id="form_add_employee" class="form-group">
+                                                <label for="recipient-name" class="control-label">Employee Email</label>
+                                                <input type="email" id="emp_email" class="form-control" id="success" name="emp_email">
+                                                <div class="form-control-feedback" id="feedback"></div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="control-label">Absence Type</label>
+                                                <select class="form-control" name="absence_type" id="absence_type">
+                                                    <option value="">Pilih Tipe Absen</option>
+														<option value="fixed">Fixed</option>
+                                                        <option value="flexible">Flexible</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success" onclick="addEmployee()"> <i class="fa fa-check"></i> Add</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
                         </div>
                         <br>
                     </div>
@@ -71,7 +168,7 @@
                                                     foreach ($pinpoint as $ppkey => $ppdt) {
                                                         echo "<tr>";
                                                         echo "<td>" . $ppdt['point_name'] . "</td>";
-                                                        echo "<td>" . $ppdt['long']." , ".$ppdt['lat']."<br><iframe src = 'https://maps.google.com/maps?q=".$ppdt['lat'].",".$ppdt['long']."&hl=es;z=14&amp;output=embed'></iframe></td>";
+                                                        echo "<td>" . $ppdt['lat']." , ".$ppdt['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$ppdt['lat'].",".$ppdt['long']."&hl=es;z=14&amp;output=embed'></iframe></td>";
                                                         echo "<td>" . $ppdt['radius'] . "</td>";
                                                         echo "</tr>";
                                                     }
@@ -95,7 +192,7 @@
                                             </thead>
                                             <tbody>
                                                 <?php
-                                                if (count($shift) > 0) {
+                                                if (!empty($shift)) {
                                                     foreach ($shift as $shkey => $shdt) {
                                                         echo "<tr>";
                                                         echo "<td>" . $shdt['name'] . "</td>";
@@ -160,17 +257,126 @@
 		echo "<script type='text/javascript'>alertify.alert('".$msg."');</script>";
 	}
 ?>
-
+<script src="<?php echo base_url(); ?>plugins/moment/moment.js"></script>
+<script src="<?php echo base_url(); ?>plugins/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js"></script>
+<!-- Clock Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/clockpicker/dist/jquery-clockpicker.min.js"></script>
+<!-- Color Picker Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/jquery-asColorPicker-master/libs/jquery-asColor.js"></script>
+<script src="<?php echo base_url(); ?>plugins/jquery-asColorPicker-master/libs/jquery-asGradient.js"></script>
+<script src="<?php echo base_url(); ?>plugins/jquery-asColorPicker-master/dist/jquery-asColorPicker.min.js"></script>
+<!-- Date Picker Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
+<!-- Date range Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/timepicker/bootstrap-timepicker.min.js"></script>
+<script src="<?php echo base_url(); ?>plugins/bootstrap-daterangepicker/daterangepicker.js"></script>
 <script>
-	function confirm_del(id){
+    // MAterial Date picker    
+    $('#mdate').bootstrapMaterialDatePicker({ weekStart : 0, time: false });
+         $('#timepicker').bootstrapMaterialDatePicker({ format : 'HH:mm', time: true, date: false });
+    $('#date-format').bootstrapMaterialDatePicker({ format : 'dddd DD MMMM YYYY - HH:mm' });
+   
+        $('#min-date').bootstrapMaterialDatePicker({ format : 'DD/MM/YYYY HH:mm', minDate : new Date() });
+    // Clock pickers
+    $('#single-input').clockpicker({
+        placement: 'bottom',
+        align: 'left',
+        autoclose: true,
+        'default': 'now'
+    });
+    $('.clockpicker').clockpicker({
+        donetext: 'Done',
+    }).find('input').change(function() {
+        console.log(this.value);
+    });
+    $('#check-minutes').click(function(e) {
+        // Have to stop propagation here
+        e.stopPropagation();
+        input.clockpicker('show').clockpicker('toggleView', 'minutes');
+    });
+    if (/mobile/i.test(navigator.userAgent)) {
+        $('input').prop('readOnly', true);
+    }
+    // Colorpicker
+    $(".colorpicker").asColorPicker();
+    $(".complex-colorpicker").asColorPicker({
+        mode: 'complex'
+    });
+    $(".gradient-colorpicker").asColorPicker({
+        mode: 'gradient'
+    });
+    // Date Picker
+    jQuery('.mydatepicker, #datepicker').datepicker();
+    jQuery('#datepicker-autoclose').datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    jQuery('#date-range').datepicker({
+        toggleActive: true
+    });
+    jQuery('#datepicker-inline').datepicker({
+        todayHighlight: true
+    });
+    // Daterange picker
+    $('.input-daterange-datepicker').daterangepicker({
+        buttonClasses: ['btn', 'btn-sm'],
+        applyClass: 'btn-danger',
+        cancelClass: 'btn-inverse'
+    });
+    $('.input-daterange-timepicker').daterangepicker({
+        timePicker: true,
+        format: 'MM/DD/YYYY h:mm A',
+        timePickerIncrement: 30,
+        timePicker12Hour: true,
+        timePickerSeconds: false,
+        buttonClasses: ['btn', 'btn-sm'],
+        applyClass: 'btn-danger',
+        cancelClass: 'btn-inverse'
+    });
+    $('.input-limit-datepicker').daterangepicker({
+        format: 'MM/DD/YYYY',
+        minDate: '06/01/2015',
+        maxDate: '06/30/2015',
+        buttonClasses: ['btn', 'btn-sm'],
+        applyClass: 'btn-danger',
+        cancelClass: 'btn-inverse',
+        dateLimit: {
+            days: 6
+        }
+    });
+    </script>
 
-		alertify.confirm("Apakah anda ingin menghapus distributor ini?", function (e) {
-			if (e) {
-				var url = '<?php echo SITE_URI. "distributor/del/";?>'+id;
-				location.href=url;
-			}
-		});
-		return false;
-	}
-</script>
+    <script>
+		function addEmployee() {
+			var email = $("#emp_email").val();
+            var shift_location_id = $("#emp_shift").val();
+            var location_id = $("#location_id").val();
+            var absence_type = $("#absence_type").val();
+			$.ajax({
+				url: "<?php echo base_url() . 'client/save_employee' ?>",
+				method: "POST",
+				data: {
+					email: email,
+                    shift_location_id: shift_location_id,
+                    location_id: location_id,
+                    absence_type: absence_type
+				},
+				success: function(data) {
+                    const feedback = JSON.parse(data);
+					if (feedback.success == 0) {
+                        $("#form_add_employee").removeClass("has-success");
+                        $("#form_add_employee").addClass("has-danger");
+                        $('#feedback').text(feedback.message);
+					} else {
+                        $("#form_add_employee").addClass("has-success");
+                        $("#form_add_employee").removeClass("has-danger");
+                        $('#feedback').text(feedback.message);
+					}
+				},
+				error: function() {
+					alert("Maaf terjadi kendala dalam system kami.");
+				}
+			});
+		}
+    </script>
 </html>

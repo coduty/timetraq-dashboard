@@ -34,7 +34,7 @@
                                     <h5 class="card-subtitle"><?php echo $client_detail['email']; ?></h5>
                                 </center>
 								<small class="text-muted p-t-30 db">Phone</small>
-                                <h6><?=($client_detail['phone_number']!=null ? $client_detail['phone_number'] : '-') ?><?php echo $client_detail['phone_number']; ?></h6> 
+                                <h6><?=($client_detail['phone_number']!=null ? $client_detail['phone_number'] : '-') ?></h6> 
 								<small class="text-muted p-t-30 db">Address</small>
                                 <h6><?=(!empty($address) ? $address['alamat'] : '-') ?></h6>
                                 
@@ -53,6 +53,7 @@
                             <div class="tab-content">
                                 <div class="tab-pane active" id="settings" role="tabpanel">
                                     <div class="card-body">
+                                        <a class="btn btn-success" href='<?php echo base_url();?>client/add_location/<?php echo $client_detail['id']; ?>'>Add Location</a><br><br>
                                         <table id="tableData" class="table color-bordered-table muted-bordered-table">
                                             <thead>
                                                 <tr>
@@ -64,7 +65,7 @@
                                             </thead>
                                             <tbody>
                                             <?php
-                                                if (count($location_list) > 0) {
+                                                if (!empty($location_list)) {
                                                     foreach ($location_list as $key => $dt) {
                                                         echo "<tr>";
                                                         echo "<td>" . $dt['name'] . "</td>";
@@ -77,7 +78,7 @@
                                                         echo "</tr>";
                                                     }
                                                 } else {
-                                                    echo "<tr><td colspan='6' align='center'>Tidak ada data</td></tr>";
+                                                    echo "<tr><td colspan='6' align='center'>Belum ada lokasi</td></tr>";
                                                 }
                                                 ?>
                                             </tbody>

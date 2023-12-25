@@ -15,17 +15,17 @@
             <div class="container-fluid">
                 <div class="row page-titles">
                     <div class="col-md-5 col-8 align-self-center">
-                        <h3 class="text-themecolor">Member</h3>
+                        <h3 class="text-themecolor">Client</h3>
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="javascript:void(0)">Home</a></li>
-                            <li class="breadcrumb-item active">Member</li>
+                            <li class="breadcrumb-item active">Client</li>
                         </ol>
                     </div>
                 </div>
                 <!-- Row -->
                 <div class="card">
 					<div class="card-body">
-						<a href='<?php echo base_url();?>member/add'><i class="fa fa-plus"></i></a>&nbsp;&nbsp;<a href='<?php echo base_url();?>member/add'>Add</a>
+						<a class="btn btn-success" href='<?php echo base_url();?>client/add'>Add Client</a>
 						<div class="table-responsive m-t-40">
 							<table id="table-query" class="table table-bordered table-striped" style="width: 100%;">
 								<thead>
@@ -118,16 +118,25 @@
                 { "data": "name" },
                 //{ "data": "email" },
 				//{ "data": "phone_number" },
-				{ "data": "jumlah_location" },
+				{ "data": "jumlah_location",
+					"render" : 
+					function (data, type, row) {
+               			if(row.jumlah_location == null){
+						   return 0
+						}else{
+							return row.jumlah_location
+						}
+					} 
+				},
 				{ "data": "id",
 				"render":
-				function(data, type, row, meta) {
-					var fname = row.name;
-					var fname = fname.split(" ");
-					var fname = fname[0];
-					var action = "<a title='Detail Client' href='<?=base_url();?>client/detail/"+row.id+"'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
-					return action;
-                }
+					function(data, type, row, meta) {
+						var fname = row.name;
+						var fname = fname.split(" ");
+						var fname = fname[0];
+						var action = "<a title='Detail Client' href='<?=base_url();?>client/detail/"+row.id+"'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
+						return action;
+					}
 				},
             ],
 			
