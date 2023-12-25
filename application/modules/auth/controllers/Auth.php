@@ -13,11 +13,11 @@ class Auth extends MX_Controller {
 		$email 	= $this->input->post('email');
 		$password 	= $this->input->post('password');
 		
-		if (trim($email) == '') {
+		if (trim((string)$email) == '') {
 			$msg .= 'Email harus diisi!<br />';
 		}
 		
-		if (trim($password) == '') {
+		if (trim((string)$password) == '') {
 			$msg .= 'Password harus diisi!';
 		}
 		

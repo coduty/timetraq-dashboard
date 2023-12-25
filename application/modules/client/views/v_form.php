@@ -16,11 +16,11 @@
             <div class="container-fluid">
                 <div class="row page-titles">
                     <div class="col-md-5 col-8 align-self-center">
-                        <h3 class="text-themecolor">User</h3>
+                        <h3 class="text-themecolor">Client</h3>
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="javascript:void(0)">Home</a></li>
-                            <li class="breadcrumb-item"><a href="<?php echo base_url(); ?>user">User</a></li>
-                            <li class="breadcrumb-item active"><?php if (isset($data['user_id'])) {
+                            <li class="breadcrumb-item"><a href="<?php echo base_url(); ?>client">Client</a></li>
+                            <li class="breadcrumb-item active"><?php if (isset($data['client_id'])) {
                                                                     echo "Edit";
                                                                 } else {
                                                                     echo "Add";
@@ -33,107 +33,31 @@
                     <div class="col-lg-12">
                         <div class="card card-outline-info">
                             <div class="card-header">
-                                <h4 class="m-b-0 text-white"><?php if (isset($data['user_id'])) {
+                                <h4 class="m-b-0 text-white"><?php if (isset($data['client_id'])) {
                                                                     echo "Update";
                                                                 } else {
                                                                     echo "Create";
-                                                                } ?> User</h4>
+                                                                } ?> Client</h4>
                             </div>
                             <div class="card-body">
-                                <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/save">
+                                <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/save">
                                     <?php
-                                    $err_username = (form_error('username') ? 'has-danger' : '');
-                                    $err_password = (form_error('password') ? 'has-danger' : '');
-                                    $err_description = (form_error('description') ? 'has-danger' : '');
+                                    $err_name = (form_error('name') ? 'has-danger' : '');
                                     $err_email = (form_error('email') ? 'has-danger' : '');
-                                    $err_first_name = (form_error('first_name') ? 'has-danger' : '');
-                                    $err_last_name = (form_error('last_name') ? 'has-danger' : '');
                                     $err_address = (form_error('address') ? 'has-danger' : '');
-                                    $err_user_group_id = (form_error('user_group_id') ? 'has-danger' : '');
-                                    $err_mobile_number = (form_error('mobile_number') ? 'has-danger' : '');
-                                    $err_active = (form_error('active') ? 'has-danger' : '');
+                                    $err_phone_number = (form_error('phone_number') ? 'has-danger' : '');
 
                                     ?>
-                                    <h3 class="box-title m-t-40">User</h3>
-                                    <hr>
                                     <div name="frmview" class="form-body">
                                         <div class="row p-t-20">
                                             <div class="col-md-6">
-                                                <div class="form-group <?php echo $err_username; ?>">
-                                                    <?php $username = (set_value('username') ? set_value('username') : (isset($data['username']) ? $data['username'] : '')); ?>
-                                                    <label class="control-label">Username</label>
-                                                    <input type="text" id="username" name="username" class="form-control" placeholder="Isi dengan Username" value="<?php echo $username; ?>" <?php if (isset($data['user_id'])) {
-                                                                                                                                                                                                    echo "readonly";
-                                                                                                                                                                                                } ?>>
-                                                    <?php echo form_error('username'); ?>
+                                                <div class="form-group <?php echo $err_name; ?>">
+                                                    <?php $name = (set_value('name') ? set_value('name') : (isset($data['name']) ? $data['name'] : '')); ?>
+                                                    <label class="control-label">Client Name</label>
+                                                    <input type="text" id="name" name="name" class="form-control" placeholder="Isi dengan nama client" value="<?php echo $name; ?>" <?php if (isset($data['client_id'])) {echo "readonly";} ?>>
+                                                    <?php echo form_error('name'); ?>
                                                 </div>
                                             </div>
-                                            <div class="col-md-6">
-                                                <div class="form-group <?php echo $err_password; ?>">
-                                                    <?php $password = (set_value('password') ? set_value('password') : (isset($data['password']) ? $data['password'] : '')); ?>
-                                                    <label class="control-label">Password</label>
-                                                    <input type="password" id="password" name="password" class="form-control" placeholder="Isi dengan password" value="<?php echo $password; ?>" <?php if (isset($data['user_id'])) {
-                                                                                                                                                                                                        echo "readonly";
-                                                                                                                                                                                                    } ?>>
-                                                    <?php echo form_error('password'); ?>
-                                                </div>
-                                            </div>
-                                            <!--/span-->
-                                        </div>
-                                        <!--/row-->
-                                        <div class="row">
-                                            <div class="col-6">
-                                                <div class="form-group <?php echo $err_description; ?>">
-                                                    <?php $description = (set_value('description') ? set_value('description') : (isset($data['description']) ? $data['description'] : '')); ?>
-                                                    <label class="control-label">Description User</label>
-                                                    <textarea class="form-control" id="description" name="description" rows="5" placeholder="Enter text ..." <?php if (isset($data['user_id'])) {
-                                                                                                                                                                    echo "readonly";
-                                                                                                                                                                } ?>><?php echo $description; ?></textarea>
-                                                    <?php echo form_error('description'); ?>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!--/row-->
-                                        <?php if (!isset($data['user_id'])) { ?>
-                                            <div class="row">
-                                                <!--/span-->
-                                                <div class="col-md-6">
-                                                    <div class="form-group">
-                                                        <div class="checkbox checkbox-success">
-                                                            <?php
-                                                            $active = (set_value('active') ? "checked='checked'" : (isset($data['active']) ? "checked='checked'" : ''));
-                                                            ?>
-                                                            <input id="checkbox33" type="checkbox" id="active" name="active" <?php echo $active; ?>>
-                                                            <label for="checkbox33">Active</label>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!--/row-->
-                                        <?php } ?>
-                                        <h3 class="box-title m-t-40">User Profile</h3>
-                                        <hr>
-                                        <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="form-group <?php echo $err_first_name; ?>">
-                                                    <?php $first_name = (set_value('first_name') ? set_value('first_name') : (isset($data['first_name']) ? $data['first_name'] : '')); ?>
-                                                    <label class="control-label">First Name</label>
-                                                    <input type="first_name" id="first_name" name="first_name" class="form-control" placeholder="Isi dengan nama awal" value="<?php echo $first_name; ?>">
-                                                    <?php echo form_error('first_name'); ?>
-                                                </div>
-                                            </div>
-                                            <!--/span-->
-                                            <div class="col-md-6">
-                                                <div class="form-group <?php echo $err_last_name; ?>">
-                                                    <?php $last_name = (set_value('last_name') ? set_value('last_name') : (isset($data['last_name']) ? $data['last_name'] : '')); ?>
-                                                    <label class="control-label">Last Name</label>
-                                                    <input type="last_name" id="last_name" name="last_name" class="form-control" placeholder="Isi dengan nama akhir" value="<?php echo $last_name; ?>">
-                                                    <?php echo form_error('last_name'); ?>
-                                                </div>
-                                            </div>
-                                            <!--/span-->
-                                        </div>
-                                        <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group <?php echo $err_email; ?>">
                                                     <?php $email = (set_value('email') ? set_value('email') : (isset($data['email']) ? $data['email'] : '')); ?>
@@ -142,51 +66,36 @@
                                                     <?php echo form_error('email'); ?>
                                                 </div>
                                             </div>
-                                            <!--/span-->
-                                            <div class="col-md-6">
-                                                <div class="form-group <?php echo $err_mobile_number; ?>">
-                                                    <?php $mobile_number = (set_value('mobile_number') ? set_value('mobile_number') : (isset($data['mobile_number']) ? $data['mobile_number'] : '')); ?>
-                                                    <label class="control-label">Mobile Number</label>
-                                                    <input type="mobile_number" id="mobile_number" name="mobile_number" class="form-control" placeholder="Isi dengan mobile number" value="<?php echo $mobile_number; ?>">
-                                                    <?php echo form_error('mobile_number'); ?>
-                                                </div>
-                                            </div>
-                                            <!--/span-->
                                         </div>
-                                        <!--/row-->
                                         <div class="row">
                                             <div class="col-6">
                                                 <div class="form-group <?php echo $err_address; ?>">
                                                     <?php $address = (set_value('address') ? set_value('address') : (isset($data['address']) ? $data['address'] : '')); ?>
                                                     <label class="control-label">Address</label>
-                                                    <textarea class="form-control" id="address" name="address" rows="5" placeholder="Enter text ..."><?php echo $address; ?></textarea>
+                                                    <textarea class="form-control" id="address" name="address" rows="5" placeholder="Isi alamat client"><?php echo $address; ?></textarea>
                                                     <?php echo form_error('address'); ?>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
-                                                <div class="form-group <?php echo $err_user_group_id; ?>">
-                                                    <?php $user_group_id = (set_value('user_group_id') ? set_value('user_group_id') : (isset($data['user_group_id']) ? $data['user_group_id'] : '')); ?>
-                                                    <label class="control-label">User Group</label>
-                                                    <select name="user_group_id" class="form-control">
-                                                        <!-- <option disabled="disabled" value="" selected>Pilih User Group</option> -->
-                                                        <?php foreach ($user_group_list as $key => $dt) { ?>
-                                                            <option <?php echo ($user_group_id == $dt["user_group_id"]) ? 'selected' : ''; ?> value="<?php echo $dt["user_group_id"]; ?>"><?php echo $dt["name"]; ?></option>
-                                                        <?php } ?>
-                                                    </select>
-                                                    <?php echo form_error('user_group_id'); ?>
+                                                <div class="form-group <?php echo $err_phone_number; ?>">
+                                                    <?php $phone_number = (set_value('phone_number') ? set_value('phone_number') : (isset($data['phone_number']) ? $data['phone_number'] : '')); ?>
+                                                    <label class="control-label">Phone Number</label>
+                                                    <input type="phone_number" id="phone_number" name="phone_number" class="form-control" placeholder="Isi dengan nomor PIC client" value="<?php echo $phone_number; ?>">
+                                                    <?php echo form_error('phone_number'); ?>
                                                 </div>
                                             </div>
+                                            <!--/span-->
                                         </div>
                                         <!--/row-->
                                     </div>
                                     <div class="form-actions">
                                         <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Save</button>
-                                        <button type="button" class="btn btn-inverse" onClick="location.href='<?php echo base_url() . "user"; ?>'">Cancel</button>
+                                        <button type="button" class="btn btn-inverse" onClick="location.href='<?php echo base_url() . "client"; ?>'">Cancel</button>
                                     </div>
                                     <?php
-                                    if (isset($data['user_id'])) {
+                                    if (isset($data['client_id'])) {
                                     ?>
-                                        <input type="hidden" name="user_id" value="<?php echo $data["user_id"]; ?>">
+                                        <input type="hidden" name="client_id" value="<?php echo $data["client_id"]; ?>">
                                     <?php
                                     }
                                     ?>
@@ -197,7 +106,7 @@
                 </div>
                 <!-- Row -->
             </div>
-            <footer class="footer"> © <?= date('Y') ?> Recook Admin </footer>
+            <footer class="footer"> © <?= date('Y') ?> SGR Patrol Admin </footer>
         </div>
     </div>
     <?php $this->load->view("partial/v_script_bottom"); ?>
@@ -207,10 +116,7 @@
     <script src="<?php echo base_url(); ?>plugins/html5-editor/bootstrap-wysihtml5.js"></script>
     <script>
         $(document).ready(function() {
-
             $('.textarea_editor').wysihtml5();
-
-
         });
     </script>
 </body>

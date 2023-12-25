@@ -27,6 +27,39 @@ class M_client extends CI_Model
 		return $result;
 	}
 
+	public function checkDuplicateName($name)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('shifts');
+		$this->db->where('name', $name);
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
+
+		return $result;
+	}
+	
+	public function getDuplicateUserLocation($employee_id,$location_id)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('employee_placements');
+		$this->db->where('employee_id', $employee_id);
+		$this->db->where('location_id', $location_id);
+		$this->db->limit(1);
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
+
+		return $result;
+	}
+	
+
 	public function getClientById($client_id)
 	{
 		$result = array();
@@ -113,22 +146,133 @@ class M_client extends CI_Model
 		return $result;
 	}
 
-	public function insert_user($arr)
+	public function insert_client($arr)
 	{
 		$result = false;
 		if (count($arr) > 0) {
-			$active = ($arr['active'] == 'on' ? 1 : 0);
 			$this->db->trans_start();
 
 			//insert to user
-			$this->db->set('username', $arr['username']);
-			$this->db->set('password', md5($arr['password']));
-			$this->db->set('description', $arr['description']);
-			$this->db->set('user_group_id', $arr['user_group_id']);
-			$this->db->set('active', $active);
-			$this->db->set('user_id_inserted', $this->session->userdata('logged_in')['USER_ID']);
-			$this->db->set('date_inserted', date("Y-m-d H:i:s"));
-			$this->db->insert('users');
+			$this->db->set('name', $arr['name']);
+			$this->db->set('email', $arr['email']);
+			$this->db->set('address', $arr['address']);
+			$this->db->set('phone_number', $arr['phone_number']);
+			$this->db->set('created_at', date("Y-m-d H:i:s"));
+			$this->db->insert('clients');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
+
+	public function insert_location($arr)
+	{
+		$result = false;
+		if (count($arr) > 0) {
+			$this->db->trans_start();
+
+			//insert location
+			$this->db->set('account_client_id', $arr['client_id']);
+			$this->db->set('name', $arr['name']);
+			$this->db->set('address', $arr['address']);
+			$this->db->set('pinpoint', $arr['pinpoint']);
+			$this->db->set('created_at', date("Y-m-d H:i:s"));
+			$this->db->insert('client_locations');
+
+			$this->db->set('account_id', 1);
+			$this->db->set('client_id', $arr['client_id']);
+			$this->db->set('created_at', date("Y-m-d H:i:s"));
+			$this->db->insert('account_clients');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
+
+	public function insert_shift($arr)
+	{
+		$result = false;
+		if (count($arr) > 0) {
+			$this->db->trans_start();
+
+			//insert shift
+			$this->db->set('name', $arr['name']);
+			$this->db->set('time_start', $arr['time_start']);
+			$this->db->set('time_end', $arr['time_end']);
+			$this->db->set('created_at', date("Y-m-d H:i:s"));
+			$this->db->insert('shifts');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
+
+	public function add_employee_placement($arr)
+	{
+		$result = false;
+		if (count($arr) > 0) {
+			$this->db->trans_start();
+
+			//insert shift
+			$this->db->set('employee_id', $arr['employee_id']);
+			$this->db->set('location_id', $arr['location_id']);
+			$this->db->set('absence_type', $arr['absence_type']);
+			$this->db->set('created_at', date("Y-m-d H:i:s"));
+			$this->db->insert('employee_placements');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
+
+	public function insert_shift_location($arr)
+	{
+		$result = false;
+		if (count($arr) > 0) {
+			$this->db->trans_start();
+
+			//insert shift
+			$this->db->set('location_id', $arr['location_id']);
+			$this->db->set('shift_id', $arr['shift_id']);
+			$this->db->set('effective_date', $arr['effective_date']);
+			$this->db->set('created_at', date("Y-m-d H:i:s"));
+			$this->db->insert('shift_locations');
 		}
 
 		$this->db->trans_complete();
@@ -144,18 +288,16 @@ class M_client extends CI_Model
 		return $result;
 	}
 	
-	public function update_user($arr)
+	public function update_pinpoint($arr)
 	{
 		$result = false;
 		if (count($arr) > 0) {
 			$this->db->trans_start();
 
-			//insert to user
-			$this->db->set('user_group_id', $arr['user_group_id']);
-			$this->db->set('user_id_updated', $this->session->userdata('logged_in')['USER_ID']);
-			$this->db->set('date_updated', date("Y-m-d H:i:s"));
-			$this->db->where('user_id', $arr['user_id']);
-			$this->db->update('users');
+			//update pinpoint
+			$this->db->set('pinpoint', $arr['pinpoint']);
+			$this->db->where('id', $arr['location_id']);
+			$this->db->update('client_locations');
 		}
 
 		$this->db->trans_complete();
@@ -219,50 +361,5 @@ class M_client extends CI_Model
 		}
 
 		return $result;
-	}
-
-	public function getById($user_id = 0)
-	{
-		$result = array();
-		$this->db->select('*');
-		$this->db->from('users');
-		$this->db->where('user_id', $user_id);
-		$this->db->limit(1);
-		$query = $this->db->get();
-		if ($query->num_rows() > 0) {
-			$row = $query->result_array();
-			$result = $row[0];
-		}
-
-		return $result;
-	}
-
-	public function getUserByUsername($username = 0)
-	{
-		$result = array();
-		$this->db->from('users');
-		$this->db->where('username', $username);
-		$this->db->limit(1);
-		$query = $this->db->get();
-		if ($query->num_rows() > 0) {
-			$row = $query->result_array();
-			$result = $row[0];
-		}
-
-		return $result;
-	}
-
-	public function getUserProfile($userId)
-	{
-		$this->db->select('*, name as USERNAME');
-		$this->db->from('users');
-		$this->db->where('id', $userId);
-		$this->db->limit(1);
-		$query = $this->db->get();
-		if ($query->num_rows() == 1) {
-			return $query->result();
-		} else {
-			return false;
-		}
 	}
 }

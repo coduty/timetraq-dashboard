@@ -22,7 +22,9 @@ class M_menu extends CI_Model {
 		$result = array();
 		$this->db->select('id,name,module_name,icon,description');
 		$this->db->from('menu');
-		$this->db->where_in('id', $ids);
+		if(!empty($ids)){
+			$this->db->where_in('id', $ids);
+		}
 		$this->db->where('active', 1);
 		$this->db->where('parent_id', $parent_id);
 		$this->db->order_by('sort', 'ASC');
@@ -79,10 +81,12 @@ class M_menu extends CI_Model {
 		$result = array(); 
 		$id = $this->getMenuIdsByGroup($groupId);
 		$idsub = $this->getSubMenuIdsByGroup($groupId);
-		//var_dump($idsub);die;
+		//var_dump($id);die;
 		$this->db->select('id,parent_id,icon,name,module_name,description');
 		$this->db->from('menu');
-		$this->db->where_in('id', $id);
+		if(!empty($id)){
+			$this->db->where_in('id', $id);
+		}
 		$this->db->where('active', 1);
 		$this->db->where('is_parent', 1);
 		$this->db->order_by('sort', 'ASC');
@@ -149,7 +153,7 @@ class M_menu extends CI_Model {
 		$result = array();
 		$privilleges = $this->M_user_group->getGroupPrivillege($groupId);
 		//print_r($privilleges);die;
-		if (count($privilleges) > 0) {
+		if (is_countable($privilleges) && (count($privilleges) > 0)) {
 			foreach ($privilleges as $keyMenu=>$priv) {
 				if ($priv['is_view'] == 1) {
 					$result[] = $priv['menu_id'];
@@ -213,7 +217,7 @@ class M_menu extends CI_Model {
 		if(count($menu) > 0){
 			foreach($menu as $k => $v){
 				foreach($v['subs'] as $k1 => $v1){					
-					if(strtolower($v1['module_name']) == strtolower($name)){
+					if(strtolower((string)$v1['module_name']) == strtolower((string)$name)){
 						$id = $v1['id'];
 						break;
 					}
@@ -240,7 +244,7 @@ class M_menu extends CI_Model {
 		$result = array();
 		$privilleges = $this->M_user_group->getGroupPrivillege($groupId);
 		
-		if (count($privilleges) > 0) {
+		if (is_countable($privilleges) && (count($privilleges) > 0)) {
 			foreach ($privilleges as $keyMenu=>$priv) {
 				if ($priv['is_view'] == 1) {
 					$result[] = $priv;
