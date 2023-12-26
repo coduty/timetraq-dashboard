@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<?php $this->load->view("partial/v_html_header"); ?>
+
+<body class="fix-header fix-sidebar card-no-border">
+    <div class="preloader">
+        <svg class="circular" viewBox="25 25 50 50">
+            <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" /> </svg>
+    </div>
+    <div id="main-wrapper">
+		<?php $this->load->view("partial/v_header", $user_profile); ?>
+        <?php $this->load->view("partial/v_sidebar"); ?>
+        <div class="page-wrapper">
+            <div class="container-fluid">
+                <div class="row page-titles">
+                    <div class="col-md-5 col-8 align-self-center">
+                        <h3 class="text-themecolor">Profile</h3>
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>user">User</a></li>
+                            <li class="breadcrumb-item active"><a href="<?php echo base_url().'user/detail/'.$absence['user_id'] ?>"><?=$data['name']?></a></li>
+                        </ol>
+                    </div>
+                </div>
+                <!-- Row -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 col-sm-6 p-20">
+                                <center class="m-t-30"> <img src="<?php echo base_url(); ?>assets/user.png" class="img-circle" width="80" />
+                                    <h4 class="card-title m-t-10"><?php echo $data['name']; ?></h4>
+                                    <h5 class="card-title"><?php echo $data['email']; ?></h5>
+                                    <h5 class="card-subtitle"><?php echo $data['employee_id']; ?></h5>
+                                </center>
+                            </div>
+                            <div class="col-md-8 p-20">
+                                <h3><?php $date=date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?></h3> 
+                                <div class="card p-10">
+                                    <h4>Absensi</h4>
+                                    <small class="text-muted p-t-10 db">Absen Masuk</small>
+                                    <h5><?php echo ($absence['time_in'])?$absence['time_in']:"Tidak Ada Absen Pulang"; ?></h5>
+                                    <small class="text-muted p-t-10 db">Lokasi Absen Masuk</small>
+                                    <h5><?php 
+                                    if(!empty($pinpoint)){
+                                        if($pinpoint['in']['lat']==""){
+                                            echo "Lokasi Absen Tidak Ditemukan";
+                                        }else{
+                                            echo $pinpoint['in']['lat']." - ".$pinpoint['in']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['in']['lat'].",".$pinpoint['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                        }
+                                    }else{
+                                        echo "Lokasi Absen Tidak Ditemukan";
+                                    }
+                                    ?></h5>
+                                    <small class="text-muted p-t-10 db">Absen Pulang</small>
+                                    <h5><?php echo ($absence['time_out'])?$absence['time_out']:"Tidak Ada Absen Pulang"; ?></h5>
+                                    <small class="text-muted p-t-10 db">Lokasi Absen Pulang</small>
+                                    <h5><?php 
+                                    if(!empty($pinpoint)){
+                                        if($pinpoint['out']['lat']==""){
+                                            echo "Lokasi Absen Pulang Tidak Ditemukan";
+                                        }else{
+                                            echo $pinpoint['out']['lat']." - ".$pinpoint['out']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['out']['lat'].",".$pinpoint['out']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                        }
+                                    }else{
+                                        echo "Lokasi Absen Tidak Ditemukan";
+                                    }
+                                    ?></h5>
+                                    <small class="text-muted p-t-10 db">Catatan</small>
+                                    <h5><?php echo ($absence['notes'])?$absence['notes']:"-"; ?></h5>
+                                </div>
+                                <?php
+                                if (count($event) > 0) {
+                                    foreach ($event as $key => $dt) { 
+                                        $pinpoint_event = json_decode($dt["pinpoint"], true);
+                                        ?>
+                                        <div class="card p-10">
+                                            <h4><?=ucwords($dt['type'])?></h4>
+                                            <small class="text-muted p-t-10 db">Waktu <?=ucwords($dt['type'])?></small>
+                                            <h6><?=$dt['time']?></h6>
+                                            <small class="text-muted p-t-10 db">Lokasi <?=ucwords($dt['type'])?></small>
+                                            <h6><?php 
+                                            if($pinpoint_event['lat']==""){
+                                                echo "Lokasi Absen Tidak Ditemukan";
+                                            }else{
+                                                echo $pinpoint_event['lat']." - ".$pinpoint_event['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint_event['lat'].",".$pinpoint_event['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                            }
+                                            ?></h6>
+                                            <small class="text-muted p-t-10 db">Note</small>
+                                            <h5><?php echo ($dt['notes'])?$dt['notes']:"-"; ?></h5>
+                                            <small class="text-muted p-t-10 db">Bukti Foto</small>
+                                            <h6><?php 
+                                            $evidence = json_decode($dt["evidence"], true);	
+                                            foreach ($evidence as $ekey => $edt) { 
+                                                if($edt==""){
+                                                    echo "Lokasi Tidak Ditemukan";
+                                                }else{
+                                                    echo $edt;
+                                                }
+                                                echo "<br>";
+                                            }
+                                            ?></h6>
+                                        </div>
+                                <?php } }else{ ?>
+                                    <div class="card p-10">
+                                        <h4>Checkpoint dan Insiden</h4>
+                                        <h6 class="text-danger">Checkpoint dan Insiden Tidak Ditemukan</h6>
+                                    </div>
+                                <?php } ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Row -->
+            </div>
+            <footer class="footer"> © <?echo date("Y");?> SGR Patrol Admin </footer>
+        </div>
+    </div>
+	<?php $this->load->view("partial/v_script_bottom"); ?>
+</body>
+</html>
