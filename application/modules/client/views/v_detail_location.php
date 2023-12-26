@@ -38,7 +38,7 @@
                         </div>
                         <div class="button-group">
                             <!-- <a type="button" href="https://docs.google.com/spreadsheets/d/1K3RgRz6qaJO1tUBxRUSy_m1ktVx-iP7-/edit?usp=sharing&ouid=117074155973586406447&rtpof=true&sd=true" target="blank" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>-->
-                            <a type="button" href="<?php echo base_url()."client/export/".$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>
+                            <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addPinpoint" class="btn waves-effect waves-light btn-outline-secondary">Add Pinpoint</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addShift" class="btn waves-effect waves-light btn-outline-success">Add Shift</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addEmployee" class="btn waves-effect waves-light btn-outline-info">Add Employee Placement</a>
@@ -81,7 +81,7 @@
                                         <h4 class="modal-title" id="exampleModalLabel2">Add Shift</h4>
                                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                     </div>
-                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/save_shift">                                    
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/save_shift">
                                         <div class="modal-body">
                                             <div class="form-group">
                                                 <label for="recipient-name" class="control-label">Shift Name</label>
@@ -108,7 +108,30 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="modal fade" id="addEmployee" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+                        <div class="modal fade" id="downloadReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/export">                                    
+                                        <div class="modal-header">
+                                            <h4 class="modal-title" id="exampleModalLabel3">Download Reporting Shift</h4>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div id="form-group" class="form-group">
+                                                <label for="recipient-name" class="control-label">Date Range</label>
+                                                <input type="hidden" class="form-control" id="client_id" name="client_id" value="<?php echo $location_detail['client_id']; ?>">
+                                                <input type="hidden" class="form-control" id="location_id" name="location_id" value="<?php echo $location_detail['location_id']; ?>">
+                                                <input class="form-control input-daterange-datepicker" type="text" name="daterange" value="<?php echo date("m/d/Y").' - '.date("m/d/Y");?>" />
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Download</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade" id="addEmployee" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel4">
                             <div class="modal-dialog" role="document">
                                 <div class="modal-content">
                                     <form method="POST" enctype="multipart/form-data">                                    

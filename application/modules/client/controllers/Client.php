@@ -450,10 +450,23 @@ class Client extends MX_Controller
 	}
 
 	public function export(){
-		//$data = array( 'title' => 'Laporan Excel | Tutorial Export ke excel CodeIgniter @ https://recodeku.blogspot.com',
-		//	 'buku' => $this->model_buku->getAll());
-		$data = array( 'title' => 'Laporan Excel | Tutorial Export ke excel CodeIgniter @ https://recodeku.blogspot.com');
-		$this->load->view('v_download',$data);
+		$client_id = $this->input->post('client_id');
+		$location_id = $this->input->post('location_id');
+		$date_range = $this->input->post('daterange');
+		
+		$date_range_exp = explode(' - ',(string)$date_range);
+		$date_start = $date_range_exp[0];
+		$date_end = $date_range_exp[1];
+
+		$period = new DatePeriod( new DateTime($date_start), new DateInterval('P1D'), new DateTime($date_end));
+		
+		$this->data["period"] = $period;
+		$this->data["title"] = "Laporan Bulanan";
+	    $this->data["client_detail"] = $this->M_client->getClientById($client_id);
+		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
+		$this->data["data_absence"] = $this->M_client->getExportAbsences($location_id,$date_start,$date_end);
+		
+		$this->load->view('v_download',$this->data);
    }
 
 	public function export_bck($location_id)
