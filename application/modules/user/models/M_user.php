@@ -194,15 +194,46 @@ class M_user extends CI_Model
 		return $result;
 	}
 	
-	public function getAbsenceById($user_id=0, $month=0) {
+	public function getAbsenceById($user_id=0, $month=0,$year=0) {
 		$result = array();
 		$this->db->select('*');
 		$this->db->from('vw_employee_absences');
 		$this->db->where('user_id', $user_id);
 		if($month!=0){
 		$this->db->where('EXTRACT(MONTH FROM absence_date)=', $month);
+		$this->db->where('EXTRACT(YEAR FROM absence_date)=', $year);
 		}
 		$this->db->order_by('absence_date', 'desc');
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			foreach ($query->result_array() as $row) {
+				$result[] = $row;
+			}
+		}	
+		
+		return $result;
+	}
+
+	public function getAbsenceByAbsenceId($absence_id=0) {
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('vw_employee_absences');
+		$this->db->where('absence_id', $absence_id);
+		$this->db->limit(1);
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
+		
+		return $result;
+	}
+
+	public function getEventByAbsenceId($absence_id=0) {
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('vw_employee_events');
+		$this->db->where('absence_id', $absence_id);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {
 			foreach ($query->result_array() as $row) {

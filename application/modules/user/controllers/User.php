@@ -56,14 +56,26 @@ class User extends MX_Controller
 		if (empty($this->data['data'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
-			//$this->data["absences"] = $this->M_user->getAbsenceById($user_id,date('n'));
-			$this->data["absences"] = $this->M_user->getAbsenceById($user_id,0);
+			$this->data["absences"] = $this->M_user->getAbsenceById($user_id,date('n'),date('Y'));
+			//$this->data["absences"] = $this->M_user->getAbsenceById($user_id,0);
 			//var_dump($this->data["absences"]);die;
 			$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
 			$this->data["address"] = json_decode($this->data["data"]["address"], true);
 			$this->data["document"] = json_decode($this->data["data"]["document"], true);
 			$this->load->view('v_detail', $this->data);
 		}
+	}
+	
+	public function absence_detail($absence_id)
+	{
+		$this->data["absence"] = $this->M_user->getAbsenceByAbsenceId($absence_id);
+		$this->data["event"] = $this->M_user->getEventByAbsenceId($absence_id);
+		$this->data["data"] = $this->M_user->getById($this->data["absence"]["user_id"]);
+		$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
+		$this->data["address"] = json_decode($this->data["data"]["address"], true);
+		$this->data["document"] = json_decode($this->data["data"]["document"], true);
+		$this->data["pinpoint"] = json_decode($this->data["absence"]["pinpoint"], true);
+		$this->load->view('v_detail_absence', $this->data);
 	}
 
 	public function add()
@@ -341,12 +353,27 @@ class User extends MX_Controller
 		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
 	}
 
-	function view_data_query_absence($user_id,$month=0)
+	function view_data_query_absence()
 	{
-		header('Content-Type: application/json');
+		$user_id = $this->input->post('user_id');
 		if($month=0){
 			$month=date('n');
+			$year=date('Y');
+		}else{
+			$month = $this->input->post('month');
+			$year = $this->input->post('year');	
 		}
-		echo $this->M_user->getAbsenceById($user_id,$month);
+		
+		$query  = "SELECT * 
+					FROM vw_employee_absences";
+
+		$search = array('location_name');
+		//$search = array('a.name', 'email', 'd.name', 'e.name', 'g.name');
+		$where  = array('user_id' => $user_id, 'EXTRACT(MONTH FROM absence_date)' => $month, 'EXTRACT(YEAR FROM absence_date)' => $year);
+		$isWhere = null;
+		$isGroupBy = null;
+		header('Content-Type: application/json');
+		//echo $this->M_user->getAbsenceById($user_id,$month,$year);
+		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
 	}
 }

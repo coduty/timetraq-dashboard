@@ -279,40 +279,52 @@
                                                     <label for="example-search-input" class="col-1 col-form-label">Filter : </label>
                                                     <div class="col-3">
                                                         <input class="form-control" type="month" name="filter_bulan" value="<?=date('Y-m')?>" id="filter_bulan">
+                                                    </div><div class="col-3">
+                                                        <button type="button" class="btn waves-effect waves-light btn-outline-primary" id="submit_filter" name="submit_filter" onclick="filterData()">Refresh Data</button>
                                                     </div>
-                                                    </div>
-                                                    <table id="tableData" class="table color-bordered-table muted-bordered-table">
+                                                </div>
+                                                    <table id="tableData" class="table color-bordered-table">
                                                         <thead>
                                                             <tr>
-                                                                <th style="width: 70px;">Tanggal</th>
-                                                                <th style="width: 150px;">Location</th>
-                                                                <th style="width: 70px;">Shift</th>
+                                                                <th style="width: 30px;">No</th>    
+                                                                <th style="width: 30px;">Tanggal</th>
+                                                                <th style="width: 100px;">Location</th>
+                                                                <th style="width: 30px;">Shift</th>
                                                                 <th style="width: 70px;">Clock In</th>
-                                                                <th style="width: 70px;">Clock Out</th>
-                                                                <th style="width: 70px;">Notes</th>
-                                                                <th style="width: 100px;">Action</th>
+                                                                <th style="width: 100px;">Clock Out</th>
+                                                                <th style="width: 80px;">Notes</th>
+                                                                <th style="width: 50px;">Action</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
                                                         <?php
-                                                            if (count($absences) > 0) {
-                                                                foreach ($absences as $key => $dt) {
-                                                                    echo "<tr>";
-                                                                    echo "<td>" . $dt['schedule_date'] . "</td>";
-                                                                    echo "<td>" . $dt['location_name'] . "</td>";
-                                                                    echo "<td>" . $dt['shift_name'] . "</td>";
-                                                                    echo "<td>" . $dt['time_in'] . "</td>";
-                                                                    echo "<td>" . $dt['time_out'] . "</td>";
-                                                                    echo "<td>" . $dt['notes'] . "</td>";
-                                                                    echo "<td>";
+                                                            // if (count($absences) > 0) {
+                                                            //     foreach ($absences as $key => $dt) {
+                                                            //         $location = json_decode((string)$dt["pinpoint"], true);
+                                                            //         echo "<tr>";
+                                                            //         echo "<td>" . $dt['absence_date'] . "</td>";
+                                                            //         echo "<td>" . $dt['location_name'] . "</td>";
+                                                            //         echo "<td>" . $dt['shift_name'] . "</td>";
+                                                            //         echo "<td>" . $dt['time_in'] . "<br>";
+                                                            //             if(!empty($location['in'])){
+                                                            //                 echo "<iframe src = 'https://maps.google.com/maps?q=".$location['in']['lat'].",".$location['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                                            //             };
+                                                            //         echo "</td>";
+                                                            //         echo "<td>" . $dt['time_out'] . "<br>";
+                                                            //             if(!empty($location['in'])){
+                                                            //                 echo "<iframe src = 'https://maps.google.com/maps?q=".$location['in']['lat'].",".$location['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                                            //             };
+                                                            //         echo "</td>";
+                                                            //         echo "<td>" . $dt['notes'] . "</td>";
+                                                            //         echo "<td>";
 
-                                                                    echo "<a href='" . base_url() . "user/edit/" . $dt['user_id'] . "'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
-                                                                    echo "</td>";
-                                                                    echo "</tr>";
-                                                                }
-                                                            } else {
-                                                                echo "<tr><td colspan='6' align='center'>Tidak ada data</td></tr>";
-                                                            }
+                                                            //         echo "<a href='" . base_url() . "user/edit/" . $dt['user_id'] . "'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
+                                                            //         echo "</td>";
+                                                            //         echo "</tr>";
+                                                            //     }
+                                                            // } else {
+                                                            //     echo "<tr><td colspan='8' align='center'>Tidak ada data</td></tr>";
+                                                            // }
                                                             ?>
                                                         </tbody>
                                                     </table>
@@ -340,20 +352,28 @@
 	}
 ?>
 
-<script>
-    var tabel = null;
-    $(document).ready(function() {
-        tabel = $('#table-query1').DataTable({
+<script type="text/javascript">
+    function filterData() {
+        let filter = $("#filter_bulan").val();
+        const myArray = filter.split("-");
+        let bulan = myArray[1];
+        let tahun = myArray[0];
+
+        $('#tableData').DataTable({
             "processing": true,
             "responsive":true,
             "serverSide": true,
             "ordering": true, // Set true agar bisa di sorting
             "order": [[ 1, 'desc' ]], // Default sortingnya berdasarkan kolom / field ke 0 (paling pertama)
-            "ajax":
-            {
-                "url": "<?= base_url('user/view_data_query_absence/'.$data['id']);?>", // URL file untuk proses select datanya
-                "type": "POST"
-            },
+            "ajax": {
+                data: {
+							user_id: <?=$data['id']?>,
+							month: bulan,
+                            year: tahun
+						},
+                    "url": "<?= base_url('user/view_data_query_absence'); ?>", // URL file untuk proses select datanya
+                    "type": "POST"
+                },
             "deferRender": true,
             "aLengthMenu": [[25, 50, 100],[ 25, 50, 100]], // Combobox Limit
             "columns": [
@@ -362,47 +382,23 @@
                         return meta.row + meta.settings._iDisplayStart + 1;
                     }  
                 },
-                { "data": "date" },
+                { "data": "absence_date" },
+                { "data": "location_name" },
+                { "data": "shift_name" },
                 { "data": "time_in" },
 				{ "data": "time_out" },
 				{ "data": "notes" },
-				{ "data": "id",
-				"render":
-				function(data, type, row, meta) {
-					var 
-					action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.id+"'><i class='mdi mdi-account-card-details'></i></a>&nbsp;&nbsp;";
-					action += "<a title='Update User' href='<?=base_url();?>user/edit/"+row.id+"'><i class='fa fa-edit'></i></a>&nbsp;&nbsp;";
-					return action;
-                }
-				},
+                { "data": "id",
+                    "render": 
+                    function( data, type, row, meta ) {
+                        return '<a  class="btn waves-effect waves-light btn-outline-info" target="blank" href="<?=BASE_URL?>/user/absence_detail/'+row.absence_id+'">Show Detail</a>';
+                    }
+                },
             ],
-			
+			"bDestroy": true,
         });
-    });
-</script>
-<script>
-	function confirm_del(id){
+    }
 
-		alertify.confirm("Apakah anda ingin menghapus distributor ini?", function (e) {
-			if (e) {
-				var url = '<?php echo SITE_URI. "distributor/del/";?>'+id;
-				location.href=url;
-			}
-		});
-		return false;
-	}
 </script>
-<script type="text/javascript">
-	$(document).ready(function() {
-	    $('#tabelData').DataTable();
-	    function filterData () {
-		    $('#tabelData').DataTable().search(
-		        $('.filter_bulan').val()
-		    	).draw();
-		}
-		$('.filter_bulan').on('change', function () {
-	        filterData();
-	    });
-	});
-</script>
+
 </html>
