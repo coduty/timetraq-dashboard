@@ -109,14 +109,19 @@ class M_client extends CI_Model
 		return $result;
 	}
 
-	public function getExportAbsences($location_id, $date_start, $date_end)
+	public function getExportAbsences($location_id, $date_start, $date_end,$user_id)
 	{
 		$result = array();
-		$this->db->select('distict(fullname), *');
-		$this->db->from('vw_employee_absence');
-		$this->db->where('location_id', $location_id);
-		$this->db->where('schedule_date >=', $date_start);
-		$this->db->where('schedule_date <=', $date_end);
+		$this->db->select('*');
+		$this->db->from('vw_employee_absences');
+		if($location_id!==0){
+			$this->db->where('location_id', $location_id);
+		}
+		if($user_id!==0){
+			$this->db->where('user_id', $user_id);
+		}
+		$this->db->where('absence_date >=', $date_start);
+		$this->db->where('absence_date <=', $date_end);
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {

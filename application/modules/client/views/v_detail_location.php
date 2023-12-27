@@ -19,7 +19,7 @@
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>client">Client</a></li>
-                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>client">Location</a></li>
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>client/detail/<?php echo $location_detail['client_id']; ?>">Location</a></li>
                             <li class="breadcrumb-item active"><?php echo $location_detail['location_name']; ?></li>
                         </ol>
                     </div>
@@ -37,12 +37,10 @@
                             </div>
                         </div>
                         <div class="button-group">
-                            <!-- <a type="button" href="https://docs.google.com/spreadsheets/d/1K3RgRz6qaJO1tUBxRUSy_m1ktVx-iP7-/edit?usp=sharing&ouid=117074155973586406447&rtpof=true&sd=true" target="blank" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>-->
                             <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addPinpoint" class="btn waves-effect waves-light btn-outline-secondary">Add Pinpoint</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addShift" class="btn waves-effect waves-light btn-outline-success">Add Shift</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addEmployee" class="btn waves-effect waves-light btn-outline-info">Add Employee Placement</a>
-                            <!--<a type="button" href="<?=base_url(); ?>user/reset_device/<?=$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>-->
                         </div>
                         <div class="modal fade" id="addPinpoint" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1">
                             <div class="modal-dialog" role="document">
@@ -241,6 +239,7 @@
                                                     <th style="width: 70px;">Email</th>
                                                     <th style="width: 70px;">Position</th>
                                                     <th style="width: 70px;">Level</th>
+                                                    <th style="width: 30px;">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -253,6 +252,7 @@
                                                         echo "<td>" . $eldt['email']."</td>";
                                                         echo "<td>" . $eldt['position'] . "</td>";
                                                         echo "<td>" . $eldt['level'] . "</td>";
+                                                        echo "<td><a title='Detail User' href='".base_url()."user/detail/".$eldt['user_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
                                                         echo "</tr>";
                                                     }
                                                 } else {
