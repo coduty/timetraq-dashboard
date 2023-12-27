@@ -464,7 +464,7 @@ class Client extends MX_Controller
 		$this->data["title"] = "Laporan Bulanan";
 	    $this->data["client_detail"] = $this->M_client->getClientById($client_id);
 		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
-		$this->data["data_absence"] = $this->M_client->getExportAbsences($location_id,$date_start,$date_end);
+		$this->data["data_absence"] = $this->M_client->getExportAbsences($location_id,$date_start,$date_end,0);
 		
 		$this->load->view('v_download',$this->data);
    }

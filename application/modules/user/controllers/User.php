@@ -38,7 +38,7 @@ class User extends MX_Controller
 
 		$this->data['msg'] = "";
 
-		$this->load->model('user/M_user');
+		$this->load->model('client/M_client');
 	}
 
 	public function index()
@@ -368,12 +368,28 @@ class User extends MX_Controller
 					FROM vw_employee_absences";
 
 		$search = array('location_name');
-		//$search = array('a.name', 'email', 'd.name', 'e.name', 'g.name');
 		$where  = array('user_id' => $user_id, 'EXTRACT(MONTH FROM absence_date)' => $month, 'EXTRACT(YEAR FROM absence_date)' => $year);
 		$isWhere = null;
 		$isGroupBy = null;
 		header('Content-Type: application/json');
-		//echo $this->M_user->getAbsenceById($user_id,$month,$year);
 		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
 	}
+
+	public function export(){
+		$user_id = $this->input->post('user_id');
+		$date_range = $this->input->post('daterange');
+		
+		$date_range_exp = explode(' - ',(string)$date_range);
+		$date_start = $date_range_exp[0];
+		$date_end = $date_range_exp[1];
+
+		$period = new DatePeriod( new DateTime($date_start), new DateInterval('P1D'), new DateTime($date_end));
+		
+		$this->data["date_range"] = $date_range;
+		$this->data["period"] = $period;
+	    $this->data["data"] = $this->M_user->getById($user_id);
+		$this->data["data_absence"] = $this->M_client->getExportAbsences(0,$date_start,$date_end,$user_id);
+		$this->data["title"] = "Laporan Bulanan ";
+		$this->load->view('v_download',$this->data);
+   }
 }

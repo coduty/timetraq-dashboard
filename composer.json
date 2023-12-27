@@ -2,5 +2,9 @@
     "require": {
         "vlucas/phpdotenv": "^3.6",
         "phpoffice/phpspreadsheet": "^1.29"
+    },
+    "config": {
+
+        "platform-check": false
     }
 }
