@@ -74,12 +74,8 @@ class User extends MX_Controller
 				if(empty($break_ev[1])){
 					$break_ev[1]="";
 				}
-				// print_r($break_ev);
-				// echo "<br>";
 				$url=getenv('HOST_API')."/v1/document/download?key=".$break_ev[0];
 				$response_evev=json_decode($this->httpGet($url),true);
-				// print_r($response_evev);
-				// echo "<br>";
 				if(!empty($response_evev['url'])){
 					$this->data["event"][$v]['gambar_evidence'][$w]['url']=$response_evev['url'];
 					$this->data["event"][$v]['gambar_evidence'][$w]['time']=$break_ev[1];
@@ -91,13 +87,6 @@ class User extends MX_Controller
 			}
 			$v=$v+1;
 		}
-		// echo "<br>";
-		// echo "<br>";
-		// echo "Event";
-		// echo "<br>";
-		// print_r(json_encode($this->data["event"],true));
-		// echo "<br>";
-		// die;
 		$this->data["data"] = $this->M_user->getById($this->data["absence"]["user_id"]);
 		$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
 		$this->data["address"] = json_decode($this->data["data"]["address"], true);
@@ -109,8 +98,11 @@ class User extends MX_Controller
 			foreach ($this->data["evidence"]['in'] as $key => $dtin) {
 				$url=getenv('HOST_API')."/v1/document/download?key=".$dtin;
 				$response_in=json_decode($this->httpGet($url),true);
-				var_dump($response_in);die;
-				$this->data["evidence"]['in'][$x]=$response_in['url'];
+				if(!empty($response_in['url'])){
+					$this->data["evidence"]['in'][$x]=$response_in['url'];
+				}else{
+					$this->data["evidence"]['in'][$x]="";
+				}
 				$x=$x+1;
 			}
 		}
@@ -119,7 +111,11 @@ class User extends MX_Controller
 			foreach ($this->data["evidence"]['out'] as $key => $dtout) {
 				$url=getenv('HOST_API')."/v1/document/download?key=".$dtout;
 				$response_out=json_decode($this->httpGet($url),true);
-				$this->data["evidence"]['out'][$y]=$response_out['url'];
+				if(!empty($response_in['url'])){
+					$this->data["evidence"]['out'][$x]=$response_out['url'];
+				}else{
+					$this->data["evidence"]['out'][$x]="";
+				}
 				$y=$y+1;
 			}
 		}
