@@ -139,6 +139,7 @@
                                                     <th style="width: 70px;">Email</th>
                                                     <th style="width: 70px;">Position</th>
                                                     <th style="width: 70px;">Level</th>
+                                                    <th style="width: 70px;">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -151,6 +152,7 @@
                                                         echo "<td>" . $eldt['email']."</td>";
                                                         echo "<td>" . $eldt['position'] . "</td>";
                                                         echo "<td>" . $eldt['level'] . "</td>";
+                                                        echo "<td><a title='Detail User' target='blank' href='".base_url()."user/detail/".$eldt['user_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
                                                         echo "</tr>";
                                                     }
                                                 } else {
