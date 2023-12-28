@@ -70,11 +70,43 @@ class User extends MX_Controller
 	{
 		$this->data["absence"] = $this->M_user->getAbsenceByAbsenceId($absence_id);
 		$this->data["event"] = $this->M_user->getEventByAbsenceId($absence_id);
+		$v=0;
+		foreach ($this->data["event"] as $key => $ev) {
+			$w=0;
+			$evidence = json_decode($ev["evidence"], true);
+			foreach ($evidence as $key => $evev) {
+				$url=getenv('HOST_API')."/v1/document/download?key=".$evev;
+				$response_evev=json_decode($this->httpGet($url),true);
+				$this->data["event"][$v]['gambar_evidence'][$w]=$response_evev['url'];
+				$w=$w+1;
+			}
+			$v=$v+1;
+		}
+		//print_r($this->data["event"]);die;
 		$this->data["data"] = $this->M_user->getById($this->data["absence"]["user_id"]);
 		$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
 		$this->data["address"] = json_decode($this->data["data"]["address"], true);
 		$this->data["document"] = json_decode($this->data["data"]["document"], true);
 		$this->data["pinpoint"] = json_decode($this->data["absence"]["pinpoint"], true);
+		$this->data["evidence"] = json_decode($this->data["absence"]["evidence"], true);
+		if(!empty($this->data["evidence"]['in'])){
+			$x=0;
+			foreach ($this->data["evidence"]['in'] as $key => $dtin) {
+				$url=getenv('HOST_API')."/v1/document/download?key=".$dtin;
+				$response_in=json_decode($this->httpGet($url),true);
+				$this->data["evidence"]['in'][$x]=$response_in['url'];
+				$x=$x+1;
+			}
+		}
+		if(!empty($this->data["evidence"]['out'])){
+			$y=0;
+			foreach ($this->data["evidence"]['out'] as $key => $dtout) {
+				$url=getenv('HOST_API')."/v1/document/download?key=".$dtout;
+				$response_out=json_decode($this->httpGet($url),true);
+				$this->data["evidence"]['out'][$y]=$response_out['url'];
+				$y=$y+1;
+			}
+		}
 		$this->load->view('v_detail_absence', $this->data);
 	}
 
@@ -392,4 +424,23 @@ class User extends MX_Controller
 		$this->data["title"] = "Laporan Bulanan ";
 		$this->load->view('v_download',$this->data);
    }
+
+	public function httpGet($url)
+	{
+		$curl = curl_init();
+
+		curl_setopt_array($curl, array(
+		CURLOPT_URL => $url,
+		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_CUSTOMREQUEST => 'GET',
+		CURLOPT_HTTPHEADER => array(
+			'Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']
+		),
+		));
+
+		$response = curl_exec($curl);
+
+		curl_close($curl);
+		return $response;
+	}
 }
