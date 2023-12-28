@@ -109,6 +109,7 @@ class User extends MX_Controller
 			foreach ($this->data["evidence"]['in'] as $key => $dtin) {
 				$url=getenv('HOST_API')."/v1/document/download?key=".$dtin;
 				$response_in=json_decode($this->httpGet($url),true);
+				var_dump($response_in);die;
 				$this->data["evidence"]['in'][$x]=$response_in['url'];
 				$x=$x+1;
 			}
