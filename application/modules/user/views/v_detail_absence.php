@@ -115,14 +115,19 @@
                                             <small class="text-muted p-t-10 db">Bukti Foto</small>
                                             <h6><?php 
                                             if($dtev['evidence']==""){
-                                                echo "eviden Tidak Ditemukan";
+                                                echo "Bukti Foto Tidak Ditemukan";
                                             }else{
                                                 foreach ($dtev['gambar_evidence'] as $key => $dtevev) { ?>
                                                     <div class="card-columns el-element-overlay">
                                                         <div class="card">
                                                             <div class="el-card-item">
                                                                 <div class="el-card-avatar el-overlay-1">
-                                                                    <?php echo "<a class='image-popup-vertical-fit' href='".$dtevev['url']."'> <img src='".$dtevev['url']."' alt='user' /> </a>"; ?>
+                                                                    <?php 
+                                                                    if(!empty($dtevev['url'])){
+                                                                        echo "<a class='image-popup-vertical-fit' href='".$dtevev['url']."'> <img src='".$dtevev['url']."' alt='user' /> </a>";
+                                                                    }else{
+                                                                        echo "Bukti Foto Tidak Ditemukan";
+                                                                    }?>
                                                                 </div>
                                                                 <div class="el-card-content">
                                                                     <?php if ($dtevev['time']!==""){
