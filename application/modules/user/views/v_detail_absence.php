@@ -37,68 +37,91 @@
                             <div class="col-md-8 p-20">
                                 <h3><?php $date=date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?></h3> 
                                 <div class="card p-10">
-                                    <h4>Absensi</h4>
-                                    <small class="text-muted p-t-10 db">Absen Masuk</small>
+                                    <h3 class="text-themecolor m-b-0 m-t-0">Absensi</h3>
+                                    <h4>Absen Masuk</h4>
                                     <h5><?php echo ($absence['time_in'])?$absence['time_in']:"Tidak Ada Absen Pulang"; ?></h5>
-                                    <small class="text-muted p-t-10 db">Lokasi Absen Masuk</small>
-                                    <h5><?php 
-                                    if(!empty($pinpoint)){
-                                        if($pinpoint['in']['lat']==""){
+                                    <?php if(!empty($absence['time_in'])){ ?>
+                                        <small class="text-muted p-t-10 db">Lokasi Absen Masuk</small>
+                                        <h5><?php 
+                                        if(!empty($pinpoint)){
+                                            if($pinpoint['in']['lat']==""){
+                                                echo "Lokasi Absen Tidak Ditemukan";
+                                            }else{
+                                                echo $pinpoint['in']['lat']." , ".$pinpoint['in']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['in']['lat'].",".$pinpoint['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                            }
+                                        }else{
                                             echo "Lokasi Absen Tidak Ditemukan";
-                                        }else{
-                                            echo $pinpoint['in']['lat']." - ".$pinpoint['in']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['in']['lat'].",".$pinpoint['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
                                         }
-                                    }else{
-                                        echo "Lokasi Absen Tidak Ditemukan";
-                                    }
-                                    ?></h5>
-                                    <small class="text-muted p-t-10 db">Absen Pulang</small>
+                                        ?></h5>
+                                        <small class="text-muted p-t-10 db">Foto Absen Masuk</small>
+                                        <h5><?php 
+                                        if(!empty($evidence['in'])){
+                                            foreach ($this->data["evidence"]['in'] as $key => $dtin) {
+                                                echo "<img src='".$dtin."' width='300px'>";
+                                            }
+                                        }else{
+                                            echo "Foto Absen Tidak Ditemukan";
+                                        }
+                                        ?></h5>
+                                    <?php } ?>
+                                    <h4>Absen Pulang</h4>
                                     <h5><?php echo ($absence['time_out'])?$absence['time_out']:"Tidak Ada Absen Pulang"; ?></h5>
-                                    <small class="text-muted p-t-10 db">Lokasi Absen Pulang</small>
-                                    <h5><?php 
-                                    if(!empty($pinpoint)){
-                                        if($pinpoint['out']['lat']==""){
-                                            echo "Lokasi Absen Pulang Tidak Ditemukan";
+                                    <?php if(!empty($absence['time_out'])){ ?>
+                                        <small class="text-muted p-t-10 db">Lokasi Absen Pulang</small>
+                                        <h5><?php 
+                                        if(!empty($pinpoint)){
+                                            if($pinpoint['out']['lat']==""){
+                                                echo "Lokasi Absen Pulang Tidak Ditemukan";
+                                            }else{
+                                                echo $pinpoint['out']['lat']." , ".$pinpoint['out']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['out']['lat'].",".$pinpoint['out']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                            }
                                         }else{
-                                            echo $pinpoint['out']['lat']." - ".$pinpoint['out']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['out']['lat'].",".$pinpoint['out']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                            echo "Lokasi Absen Tidak Ditemukan";
                                         }
-                                    }else{
-                                        echo "Lokasi Absen Tidak Ditemukan";
-                                    }
-                                    ?></h5>
+                                        ?></h5>
+                                        <small class="text-muted p-t-10 db">Foto Absen Pulang</small>
+                                        <h5><?php 
+                                        if(!empty($evidence['out'])){
+                                            foreach ($this->data["evidence"]['out'] as $key => $dtout) {
+                                                echo "<img src='$dtout' width='300px'>>";
+                                            }
+                                        }else{
+                                            echo "Foto Absen Tidak Ditemukan";
+                                        }
+                                        ?></h5>
+                                    <?php } ?>
                                     <small class="text-muted p-t-10 db">Catatan</small>
                                     <h5><?php echo ($absence['notes'])?$absence['notes']:"-"; ?></h5>
                                 </div>
                                 <?php
                                 if (count($event) > 0) {
-                                    foreach ($event as $key => $dt) { 
-                                        $pinpoint_event = json_decode($dt["pinpoint"], true);
+                                    foreach ($event as $key => $dtev) { 
+                                        $pinpoint_event = json_decode($dtev["pinpoint"], true);
                                         ?>
                                         <div class="card p-10">
-                                            <h4><?=ucwords($dt['type'])?></h4>
-                                            <small class="text-muted p-t-10 db">Waktu <?=ucwords($dt['type'])?></small>
-                                            <h6><?=$dt['time']?></h6>
-                                            <small class="text-muted p-t-10 db">Lokasi <?=ucwords($dt['type'])?></small>
+                                            <h3 class="text-themecolor m-b-0 m-t-0"><?=ucwords($dtev['type'])?></h3>
+                                            <small class="text-muted p-t-10 db">Waktu <?=ucwords($dtev['type'])?></small>
+                                            <h6><?=$dtev['time']?></h6>
+                                            <small class="text-muted p-t-10 db">Lokasi <?=ucwords($dtev['type'])?></small>
                                             <h6><?php 
                                             if($pinpoint_event['lat']==""){
                                                 echo "Lokasi Absen Tidak Ditemukan";
                                             }else{
-                                                echo $pinpoint_event['lat']." - ".$pinpoint_event['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint_event['lat'].",".$pinpoint_event['long']."&hl=es;z=14&amp;output=embed'></iframe>";
+                                                echo $pinpoint_event['lat']." , ".$pinpoint_event['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint_event['lat'].",".$pinpoint_event['long']."&hl=es;z=14&amp;output=embed'></iframe>";
                                             }
                                             ?></h6>
                                             <small class="text-muted p-t-10 db">Note</small>
-                                            <h5><?php echo ($dt['notes'])?$dt['notes']:"-"; ?></h5>
+                                            <h5><?php echo ($dtev['notes'])?$dtev['notes']:"-"; ?></h5>
                                             <small class="text-muted p-t-10 db">Bukti Foto</small>
                                             <h6><?php 
-                                            $evidence = json_decode($dt["evidence"], true);	
-                                            foreach ($evidence as $ekey => $edt) { 
-                                                if($edt==""){
-                                                    echo "Lokasi Tidak Ditemukan";
-                                                }else{
-                                                    echo $edt;
+                                            if($dtev['evidence']==""){
+                                                echo "eviden Tidak Ditemukan";
+                                            }else{
+                                                foreach ($dtev['gambar_evidence'] as $key => $dtevev) { 
+                                                    echo "<img src='".$dtevev."' width='300px'>";
                                                 }
-                                                echo "<br>";
                                             }
+                                            echo "<br>";
                                             ?></h6>
                                         </div>
                                 <?php } }else{ ?>

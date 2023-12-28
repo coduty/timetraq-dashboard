@@ -51,11 +51,19 @@ class Auth extends MX_Controller {
 		$rs = $this->M_auth->checkUser($email);
 		if ($rs) {
 			$sess_array = array();
+			$body=array();
+			$body['email']=$email;
+			$body['password']=$password;
+			$body_str=json_encode($body,true);
+			$url=getenv('HOST_API')."/v1/auth";
+			$token=json_decode($this->httpPost($url,$body_str),true);
 			if ($rs['encrypted_pass'] == $password) {
 					$sess_array = array('USER_ID' => $rs['id'],
 										'USERNAME' => $rs['name'],
 										'EMAIL' => $rs['email'],
-										'USER_GROUP_ID' => $rs['user_group_id']);
+										'USER_GROUP_ID' => $rs['user_group_id'],
+										'TOKEN' => $token['token']
+									);
 					$this->session->set_userdata('logged_in', $sess_array);
 					$result['result'] = true;
 				}
@@ -73,5 +81,16 @@ class Auth extends MX_Controller {
 	   $this->session->unset_userdata('logged_in');
 	   session_destroy();
 	   redirect('login', 'index');
+	}
+
+	public function httpPost($url, $data)
+	{
+		$curl = curl_init($url);
+		curl_setopt($curl, CURLOPT_POST, true);
+		curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+		$response = curl_exec($curl);
+		curl_close($curl);
+		return $response;
 	}
 }
