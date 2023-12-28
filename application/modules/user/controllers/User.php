@@ -16,9 +16,6 @@ class User extends MX_Controller
 		$this->data = array();
 
 		$this->load->model('user/M_user');
-
-		//$userProfile = $this->M_user->getUserProfile($this->session->userdata('logged_in')['USER_ID']);
-		//var_dump($userProfile);die;
 		
 		$this->data['user_profile'] = $this->session->userdata('logged_in');
 
@@ -57,8 +54,6 @@ class User extends MX_Controller
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
 			$this->data["absences"] = $this->M_user->getAbsenceById($user_id,date('n'),date('Y'));
-			//$this->data["absences"] = $this->M_user->getAbsenceById($user_id,0);
-			//var_dump($this->data["absences"]);die;
 			$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
 			$this->data["address"] = json_decode($this->data["data"]["address"], true);
 			$this->data["document"] = json_decode($this->data["data"]["document"], true);
@@ -75,14 +70,34 @@ class User extends MX_Controller
 			$w=0;
 			$evidence = json_decode($ev["evidence"], true);
 			foreach ($evidence as $key => $evev) {
-				$url=getenv('HOST_API')."/v1/document/download?key=".$evev;
+				$break_ev=explode(";",$evev);
+				if(empty($break_ev[1])){
+					$break_ev[1]="";
+				}
+				// print_r($break_ev);
+				// echo "<br>";
+				$url=getenv('HOST_API')."/v1/document/download?key=".$break_ev[0];
 				$response_evev=json_decode($this->httpGet($url),true);
-				$this->data["event"][$v]['gambar_evidence'][$w]=$response_evev['url'];
+				// print_r($response_evev);
+				// echo "<br>";
+				if(!empty($response_evev['url'])){
+					$this->data["event"][$v]['gambar_evidence'][$w]['url']=$response_evev['url'];
+					$this->data["event"][$v]['gambar_evidence'][$w]['time']=$break_ev[1];
+				}else{
+					$this->data["event"][$v]['gambar_evidence'][$w]['url']="";
+					$this->data["event"][$v]['gambar_evidence'][$w]['time']=$break_ev[1];
+				}
 				$w=$w+1;
 			}
 			$v=$v+1;
 		}
-		//print_r($this->data["event"]);die;
+		// echo "<br>";
+		// echo "<br>";
+		// echo "Event";
+		// echo "<br>";
+		// print_r(json_encode($this->data["event"],true));
+		// echo "<br>";
+		// die;
 		$this->data["data"] = $this->M_user->getById($this->data["absence"]["user_id"]);
 		$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
 		$this->data["address"] = json_decode($this->data["data"]["address"], true);
@@ -108,6 +123,59 @@ class User extends MX_Controller
 			}
 		}
 		$this->load->view('v_detail_absence', $this->data);
+	}
+
+	public function report_absence_detail($absence_id)
+	{
+		$this->data["absence"] = $this->M_user->getAbsenceByAbsenceId($absence_id);
+		$this->data["event"] = $this->M_user->getEventByAbsenceId($absence_id);
+		$v=0;
+		foreach ($this->data["event"] as $key => $ev) {
+			$w=0;
+			$evidence = json_decode($ev["evidence"], true);
+			foreach ($evidence as $key => $evev) {
+				$break_ev=explode(";",$evev);
+				if(empty($break_ev[1])){
+					$break_ev[1]="";
+				}
+				$url=getenv('HOST_API')."/v1/document/download?key=".$break_ev[0];
+				$response_evev=json_decode($this->httpGet($url),true);
+				if(!empty($response_evev['url'])){
+					$this->data["event"][$v]['gambar_evidence'][$w]['url']=$response_evev['url'];
+					$this->data["event"][$v]['gambar_evidence'][$w]['time']=$break_ev[1];
+				}else{
+					$this->data["event"][$v]['gambar_evidence'][$w]['url']="";
+					$this->data["event"][$v]['gambar_evidence'][$w]['time']=$break_ev[1];
+				}
+				$w=$w+1;
+			}
+			$v=$v+1;
+		}
+		$this->data["data"] = $this->M_user->getById($this->data["absence"]["user_id"]);
+		$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
+		$this->data["address"] = json_decode($this->data["data"]["address"], true);
+		$this->data["document"] = json_decode($this->data["data"]["document"], true);
+		$this->data["pinpoint"] = json_decode($this->data["absence"]["pinpoint"], true);
+		$this->data["evidence"] = json_decode($this->data["absence"]["evidence"], true);
+		if(!empty($this->data["evidence"]['in'])){
+			$x=0;
+			foreach ($this->data["evidence"]['in'] as $key => $dtin) {
+				$url=getenv('HOST_API')."/v1/document/download?key=".$dtin;
+				$response_in=json_decode($this->httpGet($url),true);
+				$this->data["evidence"]['in'][$x]=$response_in['url'];
+				$x=$x+1;
+			}
+		}
+		if(!empty($this->data["evidence"]['out'])){
+			$y=0;
+			foreach ($this->data["evidence"]['out'] as $key => $dtout) {
+				$url=getenv('HOST_API')."/v1/document/download?key=".$dtout;
+				$response_out=json_decode($this->httpGet($url),true);
+				$this->data["evidence"]['out'][$y]=$response_out['url'];
+				$y=$y+1;
+			}
+		}
+		$this->load->view('v_detail_absence_download', $this->data);
 	}
 
 	public function add()
