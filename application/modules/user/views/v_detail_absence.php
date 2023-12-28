@@ -83,7 +83,7 @@
                                         <h5><?php 
                                         if(!empty($evidence['out'])){
                                             foreach ($this->data["evidence"]['out'] as $key => $dtout) {
-                                                echo "<img src='$dtout' width='300px'>>";
+                                                echo "<img src='$dtout' width='300px'>";
                                             }
                                         }else{
                                             echo "Foto Absen Tidak Ditemukan";
