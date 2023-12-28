@@ -2,7 +2,7 @@
  
  header("Content-type: application/vnd-ms-excel");
  
- header("Content-Disposition: attachment; filename=$title.xls");
+ header("Content-Disposition: attachment; filename=Report individu.xls");
  
  header("Pragma: no-cache");
  
@@ -125,7 +125,7 @@
                     }else{
                         echo "<td>";
                         foreach ($dtev['gambar_evidence'] as $key => $dtevev) {
-                            echo "<img src='".$dtevev['url']."' alt='user' width='100px'/><br>".$dtevev['time']."<br>";
+                            echo "<img src='".$dtevev['url']."' alt='user' width='50px'/><br>".$dtevev['time']."<br>";
                         }
                         echo "</td>";
                     }
