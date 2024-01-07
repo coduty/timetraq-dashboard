@@ -35,7 +35,7 @@
                                 </center>
                             </div>
                             <div class="col-md-8 p-20">
-                                <h3><?php $date=date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?><small class="pull-right"><a href="<?php echo base_url().'user/report_absence_detail/'.$absence['absence_id']; ?>"><i class="mdi mdi-cloud-download"></i> Download Report</small></a></h3> 
+                                <h3><?php $date=date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?><small class="pull-right"><a target="_blank" href="<?php echo base_url().'user/report_absence_detail/'.$absence['absence_id']; ?>"><i class="mdi mdi-cloud-download"></i> Download Report</small></a></h3> 
                                 <div class="card p-10">
                                     <h3 class="text-themecolor m-b-0 m-t-0">Absensi</h3>
                                     <h4>Absen Masuk</h4>

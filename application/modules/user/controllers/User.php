@@ -180,7 +180,7 @@ class User extends MX_Controller
 				$y=$y+1;
 			}
 		}
-		$this->load->view('v_detail_absence_download', $this->data);
+		$this->load->view('v_download_detail', $this->data);
 	}
 
 	public function add()
