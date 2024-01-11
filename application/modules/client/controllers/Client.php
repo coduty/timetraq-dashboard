@@ -61,7 +61,6 @@ class Client extends MX_Controller
 		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
 		$this->data["pinpoint"] = json_decode((string)$this->data["location_detail"]["pinpoint"], true);
 		$this->data["shift"] = json_decode((string)$this->data["location_detail"]["available_shifts"], true);
-		//var_dump($this->data["shift"]);die;
 		$this->load->view('v_detail_location', $this->data);
 	}
 
@@ -446,6 +445,27 @@ class Client extends MX_Controller
 		echo $return_str;return;
 
 	}
+
+	public function export_detail(){
+		$client_id = $this->input->post('client_id');
+		$location_id = $this->input->post('location_id');
+		$date_range = $this->input->post('daterange');
+		
+		$date_range_exp = explode(' - ',(string)$date_range);
+		$date_start = $date_range_exp[0];
+		$date_end = $date_range_exp[1];
+
+		$period = new DatePeriod( new DateTime($date_start), new DateInterval('P1D'), new DateTime($date_end));
+		
+		$this->data["date_range"] = $date_range;
+		$this->data["period"] = $period;
+		$this->data["data"] = $this->M_client->getLocationById($location_id);
+		$this->data["title"] = "Laporan detail absence ".$this->data["data"]['location_name']." - ".$date_range;
+		$this->data["data_absence"] = $this->M_client->getExportAbsences($location_id,$date_start,$date_end,0,1);
+		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
+		
+		$this->load->view('v_download_detail',$this->data);
+   }
 
 	public function export(){
 		$client_id = $this->input->post('client_id');

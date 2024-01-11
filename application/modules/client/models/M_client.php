@@ -111,7 +111,7 @@ class M_client extends CI_Model
 		return $result;
 	}
 
-	public function getExportAbsences($location_id, $date_start, $date_end,$user_id)
+	public function getExportAbsences($location_id, $date_start, $date_end,$user_id,$sort=0)
 	{
 		$result = array();
 		$this->db->select('*');
@@ -124,7 +124,12 @@ class M_client extends CI_Model
 		}
 		$this->db->where('absence_date >=', $date_start);
 		$this->db->where('absence_date <=', $date_end);
-		$this->db->order_by('absence_date','asc');
+		if($sort==0){
+			$this->db->order_by('absence_date','asc');
+		}else{
+			$this->db->order_by('employee_id','asc');
+			$this->db->order_by('absence_date','asc');
+		}
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {

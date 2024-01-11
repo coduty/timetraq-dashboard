@@ -494,7 +494,7 @@ class User extends MX_Controller
 		$this->data["period"] = $period;
 	    $this->data["data"] = $this->M_user->getById($user_id);
 		$this->data["data_absence"] = $this->M_client->getExportAbsences(0,$date_start,$date_end,$user_id);
-		$this->data["title"] = "Laporan Bulanan ";
+		$this->data["title"] = "Detail Absence ".$this->data["data"]["name"]." - ".$date_range;
 		$this->load->view('v_download',$this->data);
    }
 
