@@ -24,7 +24,7 @@ jobs:
           script: |
             cd ~/admin
             git pull origin master
-            
+
       # Send slack notification
       - name: Send slack notification
         uses: 8398a7/action-slack@v3
@@ -38,7 +38,7 @@ jobs:
   notify-slack:
     runs-on: ubuntu-22.04
     if: failure()
-    needs: [ notif ]
+    needs: [ deploy ]
     steps:
       - name: Notify slack if fail
         uses: rtCamp/action-slack-notify@v2
