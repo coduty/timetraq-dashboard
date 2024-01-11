@@ -1,32 +1,47 @@
 <?php
  
- header("Content-type: application/vnd-ms-excel");
+//  header("Content-type: application/vnd-ms-excel");
  
- header("Content-Disposition: attachment; filename=Report individu.xls");
+//  header("Content-Disposition: attachment; filename=coba.xls");
  
- header("Pragma: no-cache");
+//  header("Pragma: no-cache");
  
- header("Expires: 0");
+//  header("Expires: 0");
  
  ?>
- 
-<table id="tableData" class="table color-bordered-table muted-bordered-table">
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+.tableData {
+  border: 0px;
+  border-collapse: collapse;
+}
+.tableData1, th, td {
+  border: 1px solid black;
+  border-collapse: collapse;
+}
+</style>
+</head>
+
+<body>
+<table class="tableData">
      <thead>
           <tr>
-               <th>Attendance Report</th>
-               <td><?php echo $data['name']." - ".$data['email']; ?></td>
+               <th class="tableData">Attendance Report</th>
+               <td class="tableData" ><?php echo $data['name']." - ".$data['email']; ?></td>
           </tr>
           <tr>
-               <th>Tanggal</th>
-               <td><?php $date=date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?></td>
+               <th class="tableData" >Tanggal</th>
+               <td class="tableData" ><?php $date=date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?></td>
           </tr>
           <tr>
-               <th>Waktu Absen Masuk</th>
-               <td><?php echo ($absence['time_in'])?$absence['time_in']:"Tidak Ada Absen Pulang"; ?></td>
+               <th class="tableData" >Waktu Absen Masuk</th>
+               <td class="tableData" ><?php echo ($absence['time_in'])?$absence['time_in']:"Tidak Ada Absen Pulang"; ?></td>
           </tr>
           <tr>
-               <th>Lokasi Absen Masuk</th>
-                <td>
+               <th class="tableData" >Lokasi Absen Masuk</th>
+                <td class="tableData" >
                 <?php 
                     if(!empty($pinpoint)){
                         if($pinpoint['in']['lat']==""){
@@ -41,8 +56,8 @@
                 </td>
           </tr>
           <tr>
-               <th>Foto Absen Masuk</th>
-               <td>
+               <th class="tableData" >Foto Absen Masuk</th>
+               <td class="tableData" >
                    <?php 
                     if(!empty($evidence['in'])){
                         foreach ($this->data["evidence"]['in'] as $key => $dtin) {
@@ -55,12 +70,12 @@
                </td>
           </tr>
           <tr>
-               <th>Waktu Absen Pulang</th>
-               <td><?php echo ($absence['time_out'])?$absence['time_out']:"Tidak Ada Absen Pulang"; ?></td>
+               <th class="tableData" >Waktu Absen Pulang</th>
+               <td class="tableData" ><?php echo ($absence['time_out'])?$absence['time_out']:"Tidak Ada Absen Pulang"; ?></td>
           </tr>
           <tr>
-               <th>Lokasi Absen Pulang</th>
-                <td>
+               <th class="tableData" >Lokasi Absen Pulang</th>
+                <td class="tableData" >
                 <?php 
                     if(!empty($pinpoint)){
                         if($pinpoint['out']['lat']==""){
@@ -75,8 +90,8 @@
                 </td>
           </tr>
           <tr>
-               <th>Foto Absen Pulang</th>
-               <td>
+               <th class="tableData" >Foto Absen Pulang</th>
+               <td class="tableData" >
                    <?php 
                     if(!empty($evidence['out'])){
                         foreach ($this->data["evidence"]['out'] as $key => $dtin) {
@@ -89,14 +104,17 @@
                </td>
           </tr>
           <tr>
-               <th>Catatan</th>
-               <td><?php echo ($absence['notes'])?$absence['notes']:"-"; ?></td>
+               <th class="tableData" >Catatan</th>
+               <td class="tableData" ><?php echo ($absence['notes'])?$absence['notes']:"-"; ?></td>
           </tr>
+    </thead>
+</table>
+<br>
+<br>
+<table class="tableData1">
+    <thead>
           <tr>
-               <th></th>
-          </tr>
-          <tr>
-               <th>Checkpoint/Insiden</th>
+               <th colspan="5">Checkpoint/Insiden</th>
           </tr>
           <tr>
                 <th>Tipe</th>     
@@ -125,7 +143,8 @@
                     }else{
                         echo "<td>";
                         foreach ($dtev['gambar_evidence'] as $key => $dtevev) {
-                            echo "<img src='".$dtevev['url']."' alt='user' width='50px'/><br>".$dtevev['time']."<br>";
+                            echo $dtevev['time']."<br><img  src='".$dtevev['url']."' alt='user' width='200px'/><br>";
+                            // echo "<td style='background-image:url(".$dtevev['url'].");background-repeat:no-repeat;background-size:250px 180px;   width: 250px; height: 180px;'></td>";
                         }
                         echo "</td>";
                     }

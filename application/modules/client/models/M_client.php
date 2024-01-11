@@ -113,7 +113,7 @@ class M_client extends CI_Model
 	{
 		$result = array();
 		$this->db->select('*');
-		$this->db->from('vw_employee_absences');
+		$this->db->from('vw_employee_absence_n_leaves');
 		if($location_id!==0){
 			$this->db->where('location_id', $location_id);
 		}
@@ -122,6 +122,7 @@ class M_client extends CI_Model
 		}
 		$this->db->where('absence_date >=', $date_start);
 		$this->db->where('absence_date <=', $date_end);
+		$this->db->order_by('absence_date','asc');
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
