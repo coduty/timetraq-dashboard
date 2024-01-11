@@ -46,7 +46,7 @@
                     </div>
                 </div>
                 <div class="button-group">
-                    <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button>
+                    <!-- <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button> -->
                     <a type="button" href="<?=base_url(); ?>user/reset_device/<?=$data['id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
                     <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Laporan</a>
                 </div>
