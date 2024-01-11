@@ -451,7 +451,7 @@ class User extends MX_Controller
 					Left JOIN client_locations g on g.id=f.location_id 
 					";
 		$search = array('a.name', 'email', 'd.name', 'e.name', 'g.name');
-		$where = null;
+		$where  = array('b.deleted_at' => 'is null');
 		$isWhere = null;
 		$isGroupBy = null;
 		header('Content-Type: application/json');
@@ -473,7 +473,7 @@ class User extends MX_Controller
 					FROM vw_employee_absences";
 
 		$search = array('location_name');
-		$where  = array('user_id' => $user_id, 'EXTRACT(MONTH FROM absence_date)' => $month, 'EXTRACT(YEAR FROM absence_date)' => $year);
+		$where  = array('user_id' => '='.$user_id, 'EXTRACT(MONTH FROM absence_date)' => '='.$month, 'EXTRACT(YEAR FROM absence_date)' => '='.$year);
 		$isWhere = null;
 		$isGroupBy = null;
 		header('Content-Type: application/json');

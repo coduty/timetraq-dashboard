@@ -1,7 +1,5 @@
 <?php
 defined('BASEPATH') or exit('no direct script access allowed');
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 class Client extends MX_Controller
 {
 
@@ -408,9 +406,9 @@ class Client extends MX_Controller
 					from clients a 
 					Left JOIN (
 						SELECT account_client_id, COALESCE(count(id),0) as jumlah_location
-						FROM client_locations GROUP BY account_client_id) b on a.id=b.account_client_id";
-		$search = array('name', 'email');
-		$where = null;
+						FROM client_locations where deleted_at is null GROUP BY account_client_id) b on a.id=b.account_client_id";
+		$search = array('name');
+		$where  = array('a.deleted_at' => 'is null');
 		$isWhere = null;
 		$isGroupBy = null;
 		header('Content-Type: application/json');
@@ -461,7 +459,7 @@ class Client extends MX_Controller
 		$period = new DatePeriod( new DateTime($date_start), new DateInterval('P1D'), new DateTime($date_end));
 		
 		$this->data["period"] = $period;
-		$this->data["title"] = "Laporan Bulanan";
+		$this->data["title"] = "Laporan ".$date_range;
 	    $this->data["client_detail"] = $this->M_client->getClientById($client_id);
 		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
 		$this->data["data_absence"] = $this->M_client->getExportAbsences($location_id,$date_start,$date_end,0);
