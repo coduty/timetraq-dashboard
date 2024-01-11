@@ -9,11 +9,22 @@ env:
   SVC_NAME: timetraq-dashboard
 
 jobs:
-  notif:
-    name: Notif for push to master
+  deploy:
+    name: Deploying to server
     permissions: write-all
     runs-on: ubuntu-22.04
     steps:
+      - name: Get Last Master
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: web
+          key: ${{ secrets.SSH_KEY }}
+          port: 22
+          script: |
+            cd ~/admin
+            git pull origin master
+            
       # Send slack notification
       - name: Send slack notification
         uses: 8398a7/action-slack@v3
