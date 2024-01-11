@@ -14,7 +14,7 @@ class M_client_sgr extends CI_Model
 
 		$result = null;
 		$this->db->select('*');
-		$this->db->from('vw_employee_schedules');
+		$this->db->from('vw_employee_placement_location');
 		$this->db->where('user_id', $user_id);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {

@@ -311,7 +311,7 @@ class M_user extends CI_Model
 			$setWhere = array();
 			foreach ($where as $key => $value)
 			{
-				$setWhere[] = $key."='".$value."'";
+				$setWhere[] = $key." ".$value."";
 			}
 			$fwhere = implode(' AND ', $setWhere);
 

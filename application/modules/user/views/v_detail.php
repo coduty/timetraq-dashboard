@@ -18,7 +18,7 @@
                         <h3 class="text-themecolor">Profile</h3>
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
-                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Profile</a></li>
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>user">User</a></li>
                             <li class="breadcrumb-item active"><?=$data['name']?></li>
                         </ol>
                     </div>
@@ -37,9 +37,9 @@
                             <div class="col-md-8 p-20">
                                 <div class="card p-10">
                                     <small class="text-muted p-t-10 db">Phone</small>
-                                    <h6><?php echo $phone['no_hp']; ?></h6> 
+                                    <h6><?php if(!empty($phone)){echo $phone['no_hp'];}else{echo "-";} ?></h6> 
                                     <small class="text-muted p-t-10 db">Address</small>
-                                    <h6><?php echo $address["alamat_ktp"]; ?></h6>
+                                    <h6><?php if(!empty($address)){echo $address['alamat_ktp'];}else{echo "-";}?></h6>
                                 </div>
                             </div>
                         </div>
@@ -83,7 +83,7 @@
                                 <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#pekerjaan" role="tab">Info Pekerjaan</a> </li>
                                 <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#kontak" role="tab">Info Kontak Keluarga</a> </li>
                                 <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#payroll" role="tab">Info Payroll</a> </li>
-                                <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#document" role="tab">File Document</a> </li>
+                                <!-- <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#document" role="tab">File Document</a> </li> -->
                                 <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#absences" role="tab">Absensi</a> </li>
                             </ul>
                             <!-- Tab panes -->

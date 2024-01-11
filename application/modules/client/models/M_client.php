@@ -16,6 +16,7 @@ class M_client extends CI_Model
 		$this->db->select('*');
 		$this->db->from('client_locations');
 		$this->db->where('account_client_id', $client_id);
+		$this->db->where('deleted_at is NOT NULL', NULL, FALSE);
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
@@ -66,6 +67,7 @@ class M_client extends CI_Model
 		$this->db->select('*');
 		$this->db->from('clients');
 		$this->db->where('id', $client_id);
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
 		$this->db->limit(1);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {
@@ -141,8 +143,8 @@ class M_client extends CI_Model
 		SELECT a.*, b.jumlah_karyawan
 					from client_locations a 
 					Left JOIN (
-						SELECT location_id, count(id) as jumlah_karyawan
-						FROM employee_placements GROUP BY location_id) b on a.id=b.location_id where a.account_client_id='.$client_id);
+						SELECT location_id, count(user_id) as jumlah_karyawan
+						FROM vw_employee_placement_location where deleted_at is null GROUP BY location_id) b on a.id=b.location_id where deleted_at is null and a.account_client_id='.$client_id);
 
 		if ($query->num_rows() > 0) {
 			foreach ($query->result_array() as $row) {
