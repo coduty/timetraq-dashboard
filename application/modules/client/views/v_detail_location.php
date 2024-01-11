@@ -39,6 +39,7 @@
                         <div class="button-group">
                             <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Rekap</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addPinpoint" class="btn waves-effect waves-light btn-outline-secondary">Add Pinpoint</a>
+                            <a type="button" href="" data-toggle="modal" data-target="#downloadDetailReport" class="btn waves-effect waves-light btn-outline-primary">Download Detail Report</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addShift" class="btn waves-effect waves-light btn-outline-success">Add Shift</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addEmployee" class="btn waves-effect waves-light btn-outline-info">Add Employee Placement</a>
                         </div>
@@ -106,12 +107,35 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="modal fade" id="downloadDetailReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/export_detail">                                    
+                                        <div class="modal-header">
+                                            <h4 class="modal-title" id="exampleModalLabel3">Download Detail Report</h4>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div id="form-group" class="form-group">
+                                                <label for="recipient-name" class="control-label">Date Range</label>
+                                                <input type="hidden" class="form-control" id="client_id" name="client_id" value="<?php echo $location_detail['client_id']; ?>">
+                                                <input type="hidden" class="form-control" id="location_id" name="location_id" value="<?php echo $location_detail['location_id']; ?>">
+                                                <input class="form-control input-daterange-datepicker" type="text" name="daterange" value="<?php echo date("m/d/Y").' - '.date("m/d/Y");?>" />
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Download</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                         <div class="modal fade" id="downloadReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
                             <div class="modal-dialog" role="document">
                                 <div class="modal-content">
                                     <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/export">                                    
                                         <div class="modal-header">
-                                            <h4 class="modal-title" id="exampleModalLabel3">Download Reporting Shift</h4>
+                                            <h4 class="modal-title" id="exampleModalLabel3">Download Rekap Absence</h4>
                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                         </div>
                                         <div class="modal-body">

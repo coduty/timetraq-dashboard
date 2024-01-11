@@ -31,6 +31,7 @@
                <th>Shift</th>
                <th>Job Position</th>
                <th>Job Level</th>
+               <th>Absence Date</th>
                <th>Time In</th>
                <th>Time Out</th>
                <th>Notes</th>
@@ -49,6 +50,7 @@
                     echo "<td>". $dt['shift_name'] ."</td>";
                     echo "<td>". $dt['position'] ."</td>";
                     echo "<td>". $dt['level'] ."</td>";
+                    echo "<td>". $dt['absence_date'] ."</td>";
                     echo "<td>". $dt['time_in'] ."</td>";
                     echo "<td>". $dt['time_out'] ."</td>";
                     echo "<td>". $dt['notes'] ."</td>";
