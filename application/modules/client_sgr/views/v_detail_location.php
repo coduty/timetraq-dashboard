@@ -36,8 +36,10 @@
                             </div>
                         </div>
                         <div class="button-group">
-                            <a type="button" href="https://docs.google.com/spreadsheets/d/1K3RgRz6qaJO1tUBxRUSy_m1ktVx-iP7-/edit?usp=sharing&ouid=117074155973586406447&rtpof=true&sd=true" target="blank" class="btn waves-effect waves-light btn-outline-primary">Download Report</a>
-                            <a type="button" data-toggle="modal" href="#myModal" class="btn waves-effect waves-light btn-outline-primary"><i class="mdi mdi-map-marker"></i>Track Absences Today</a>
+                        <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Rekap</a>
+                            <a type="button" href="" data-toggle="modal" data-target="#downloadDetailReport" class="btn waves-effect waves-light btn-outline-primary">Download Detail Report</a>
+                            <!-- <a type="button" href="https://docs.google.com/spreadsheets/d/1K3RgRz6qaJO1tUBxRUSy_m1ktVx-iP7-/edit?usp=sharing&ouid=117074155973586406447&rtpof=true&sd=true" target="blank" class="btn waves-effect waves-light btn-outline-primary">Download Report</a> -->
+                            <!-- <a type="button" data-toggle="modal" href="#myModal" class="btn waves-effect waves-light btn-outline-primary"><i class="mdi mdi-map-marker"></i>Track Absences Today</a> -->
                             <!--<a type="button" href="<?php echo base_url()."client/export/".$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-primary">Donwload Report</a>-->
                             <!--<a type="button" href="<?=base_url(); ?>user/reset_device/<?=$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>-->
                         </div>
@@ -55,6 +57,52 @@
                                     <div class="modal-footer">
                                         <button data-dismiss="modal" class="btn btn-default" type="button">Close</button>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade" id="downloadDetailReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/export_detail">                                    
+                                        <div class="modal-header">
+                                            <h4 class="modal-title" id="exampleModalLabel3">Download Detail Report</h4>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div id="form-group" class="form-group">
+                                                <label for="recipient-name" class="control-label">Date Range</label>
+                                                <input type="hidden" class="form-control" id="client_id" name="client_id" value="<?php echo $location_detail['client_id']; ?>">
+                                                <input type="hidden" class="form-control" id="location_id" name="location_id" value="<?php echo $location_detail['location_id']; ?>">
+                                                <input class="form-control input-daterange-datepicker" type="text" name="daterange" value="<?php echo date("m/d/Y").' - '.date("m/d/Y");?>" />
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Download</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal fade" id="downloadReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/export">                                    
+                                        <div class="modal-header">
+                                            <h4 class="modal-title" id="exampleModalLabel3">Download Rekap Absence</h4>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div id="form-group" class="form-group">
+                                                <label for="recipient-name" class="control-label">Date Range</label>
+                                                <input type="hidden" class="form-control" id="client_id" name="client_id" value="<?php echo $location_detail['client_id']; ?>">
+                                                <input type="hidden" class="form-control" id="location_id" name="location_id" value="<?php echo $location_detail['location_id']; ?>">
+                                                <input class="form-control input-daterange-datepicker" type="text" name="daterange" value="<?php echo date("m/d/Y").' - '.date("m/d/Y");?>" />
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Download</button>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
                         </div>
@@ -180,17 +228,92 @@
 		echo "<script type='text/javascript'>alertify.alert('".$msg."');</script>";
 	}
 ?>
-
+<script src="<?php echo base_url(); ?>plugins/moment/moment.js"></script>
+<script src="<?php echo base_url(); ?>plugins/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js"></script>
+<!-- Clock Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/clockpicker/dist/jquery-clockpicker.min.js"></script>
+<!-- Color Picker Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/jquery-asColorPicker-master/libs/jquery-asColor.js"></script>
+<script src="<?php echo base_url(); ?>plugins/jquery-asColorPicker-master/libs/jquery-asGradient.js"></script>
+<script src="<?php echo base_url(); ?>plugins/jquery-asColorPicker-master/dist/jquery-asColorPicker.min.js"></script>
+<!-- Date Picker Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
+<!-- Date range Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/timepicker/bootstrap-timepicker.min.js"></script>
+<script src="<?php echo base_url(); ?>plugins/bootstrap-daterangepicker/daterangepicker.js"></script>
 <script>
-	function confirm_del(id){
-
-		alertify.confirm("Apakah anda ingin menghapus distributor ini?", function (e) {
-			if (e) {
-				var url = '<?php echo SITE_URI. "distributor/del/";?>'+id;
-				location.href=url;
-			}
-		});
-		return false;
-	}
-</script>
+    // MAterial Date picker    
+    $('#mdate').bootstrapMaterialDatePicker({ weekStart : 0, time: false });
+         $('#timepicker').bootstrapMaterialDatePicker({ format : 'HH:mm', time: true, date: false });
+    $('#date-format').bootstrapMaterialDatePicker({ format : 'dddd DD MMMM YYYY - HH:mm' });
+   
+        $('#min-date').bootstrapMaterialDatePicker({ format : 'DD/MM/YYYY HH:mm', minDate : new Date() });
+    // Clock pickers
+    $('#single-input').clockpicker({
+        placement: 'bottom',
+        align: 'left',
+        autoclose: true,
+        'default': 'now'
+    });
+    $('.clockpicker').clockpicker({
+        donetext: 'Done',
+    }).find('input').change(function() {
+        console.log(this.value);
+    });
+    $('#check-minutes').click(function(e) {
+        // Have to stop propagation here
+        e.stopPropagation();
+        input.clockpicker('show').clockpicker('toggleView', 'minutes');
+    });
+    if (/mobile/i.test(navigator.userAgent)) {
+        $('input').prop('readOnly', true);
+    }
+    // Colorpicker
+    $(".colorpicker").asColorPicker();
+    $(".complex-colorpicker").asColorPicker({
+        mode: 'complex'
+    });
+    $(".gradient-colorpicker").asColorPicker({
+        mode: 'gradient'
+    });
+    // Date Picker
+    jQuery('.mydatepicker, #datepicker').datepicker();
+    jQuery('#datepicker-autoclose').datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    jQuery('#date-range').datepicker({
+        toggleActive: true
+    });
+    jQuery('#datepicker-inline').datepicker({
+        todayHighlight: true
+    });
+    // Daterange picker
+    $('.input-daterange-datepicker').daterangepicker({
+        buttonClasses: ['btn', 'btn-sm'],
+        applyClass: 'btn-danger',
+        cancelClass: 'btn-inverse'
+    });
+    $('.input-daterange-timepicker').daterangepicker({
+        timePicker: true,
+        format: 'MM/DD/YYYY h:mm A',
+        timePickerIncrement: 30,
+        timePicker12Hour: true,
+        timePickerSeconds: false,
+        buttonClasses: ['btn', 'btn-sm'],
+        applyClass: 'btn-danger',
+        cancelClass: 'btn-inverse'
+    });
+    $('.input-limit-datepicker').daterangepicker({
+        format: 'MM/DD/YYYY',
+        minDate: '06/01/2015',
+        maxDate: '06/30/2015',
+        buttonClasses: ['btn', 'btn-sm'],
+        applyClass: 'btn-danger',
+        cancelClass: 'btn-inverse',
+        dateLimit: {
+            days: 6
+        }
+    });
+    </script>
 </html>
