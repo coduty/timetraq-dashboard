@@ -182,6 +182,7 @@
                                         <table id="tableData" class="table color-bordered-table muted-bordered-table">
                                             <thead>
                                                 <tr>
+                                                    <th style="width: 70px;">No</th>
                                                     <th style="width: 150px;">Nik</th>
                                                     <th style="width: 70px;">Name</th>
                                                     <th style="width: 70px;">Email</th>
@@ -193,8 +194,10 @@
                                             <tbody>
                                                 <?php
                                                 if (count($employee_list) > 0) {
+                                                    $x=1;
                                                     foreach ($employee_list as $elkey => $eldt) {
                                                         echo "<tr>";
+                                                        echo "<td>" . $x . "</td>";
                                                         echo "<td>" . $eldt['nik'] . "</td>";
                                                         echo "<td>" . $eldt['fullname'] . "</td>";
                                                         echo "<td>" . $eldt['email']."</td>";
@@ -202,6 +205,7 @@
                                                         echo "<td>" . $eldt['level'] . "</td>";
                                                         echo "<td><a title='Detail User' target='blank' href='".base_url()."user/detail/".$eldt['user_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
                                                         echo "</tr>";
+                                                        $x=$x+1;
                                                     }
                                                 } else {
                                                     echo "<tr><td colspan='3' align='center'>Tidak ada data</td></tr>";

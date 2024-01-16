@@ -50,6 +50,7 @@ class M_client_sgr extends CI_Model
 		$this->db->select('*');
 		$this->db->from('clients');
 		$this->db->where('id', $client_id);
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
 		$this->db->limit(1);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {
@@ -82,6 +83,7 @@ class M_client_sgr extends CI_Model
 		$this->db->select('*');
 		$this->db->from('vw_employee_placement_location');
 		$this->db->where('location_id', $location_id);
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
