@@ -433,6 +433,18 @@ class User extends MX_Controller
 	// 	redirect('user/detail/'.$user_id);
 	// }
 	
+	public function import_user()
+	{
+		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
+		redirect('user');
+	}
+	
+	public function import_approval()
+	{
+		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
+		redirect('user');
+	}
+
 	public function reset($user_id)
 	{
 		$body=array();

@@ -31,10 +31,22 @@
                     </div>
                 </div>
                 <!-- Row -->
+				<?php $message = $this->session->flashdata('success');
+                if (isset($message)) { ?>
+                    <div class="alert alert-success"> <i class="mdi mdi-comment-check"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('success'); } ?>
+                <?php $message = $this->session->flashdata('failed');
+                if (isset($message)) { ?>
+                    <div class="alert alert-danger"> <i class="mdi mdi-comment-remove-outline"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('failed'); } ?>
 				<div class="card">
 					<div class="card-body collapse show">
-						<a href='' data-toggle="modal" data-target="#ImportEmployee" type="button" class="btn btn-success btn-rounded"><i class="fa fa-plus"></i> Import Employee</a>
-						<a href='' data-toggle="modal" data-target="#ImportApproval" type="button" class="btn btn-info btn-rounded"><i class="fa fa-check"></i> Import Approval Line</a>
+						<a href='' data-toggle="modal" data-target="#ImportEmployee" type="button" class="btn btn-success"><i class="fa fa-plus"></i> Import Employee</a>
+						<a href='' data-toggle="modal" data-target="#ImportApproval" type="button" class="btn btn-info"><i class="fa fa-check"></i> Import Approval Line</a>
 					</div>
 				</div>
 				<div class="modal fade" id="ImportEmployee" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">

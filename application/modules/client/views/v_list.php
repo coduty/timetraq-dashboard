@@ -23,6 +23,18 @@
                     </div>
                 </div>
                 <!-- Row -->
+				<?php $message = $this->session->flashdata('success');
+                if (isset($message)) { ?>
+                    <div class="alert alert-success"> <i class="mdi mdi-comment-check"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('success'); } ?>
+                <?php $message = $this->session->flashdata('failed');
+                if (isset($message)) { ?>
+                    <div class="alert alert-danger"> <i class="mdi mdi-comment-remove-outline"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('failed'); } ?>
                 <div class="card">
 					<div class="card-body">
 						<a class="btn btn-success" href='<?php echo base_url();?>client/add'>Add Client</a>
@@ -30,7 +42,7 @@
 						<div class="modal fade" id="ImportJadwal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
 							<div class="modal-dialog" role="document">
 								<div class="modal-content">
-									<form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/import_jadwal">                                    
+									<form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/import_jadwal">                                    
 										<div class="modal-header">
 											<h4 class="modal-title" id="exampleModalLabel3">Input Jadwal</h4>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
