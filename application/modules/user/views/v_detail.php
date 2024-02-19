@@ -250,6 +250,7 @@
                                 </div>
                                 <div class="tab-pane" id="kontak" role="tabpanel">
                                     <div class="card-body">
+                                        <?php if (!empty($data['family_data'])){ ?>
                                         <form method="POST" enctype="multipart/form-data" action="<?php echo base_url();?>profile/save" class="form-horizontal form-material">
 											<div class="form-group">
                                                 <label class="col-md-12">Nama Keluarga</label>
@@ -271,6 +272,11 @@
                                             </div>
                                             <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Keluarga</button>
                                         </form>
+                                        <?php }else{ ?>
+                                            <div class="form-group">
+                                                <label class="col-md-12">Data Keluarga Kosong</label>
+                                            </div>                                            
+                                            <?php } ?>
                                     </div>
                                 </div>
                                 <div class="tab-pane" id="payroll" role="tabpanel">
