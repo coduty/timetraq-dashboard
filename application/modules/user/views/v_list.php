@@ -33,7 +33,50 @@
                 <!-- Row -->
 				<div class="card">
 					<div class="card-body collapse show">
-					<a href='<?php echo base_url();?>user/add' type="button" class="btn btn-success btn-rounded"><i class="fa fa-check"></i> Add Employee</a>
+						<a href='' data-toggle="modal" data-target="#ImportEmployee" type="button" class="btn btn-success btn-rounded"><i class="fa fa-plus"></i> Import Employee</a>
+						<a href='' data-toggle="modal" data-target="#ImportApproval" type="button" class="btn btn-info btn-rounded"><i class="fa fa-check"></i> Import Approval Line</a>
+					</div>
+				</div>
+				<div class="modal fade" id="ImportEmployee" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+					<div class="modal-dialog" role="document">
+						<div class="modal-content">
+							<form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/import_user">                                    
+								<div class="modal-header">
+									<h4 class="modal-title" id="exampleModalLabel3">Input Employee</h4>
+									<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+								</div>
+								<div class="modal-body">
+									<div id="form-group" class="form-group">
+										<label for="recipient-name" class="control-label">Input File</label>
+										<input type="file" class="form-control" id="userfile" name="userfile">
+ 									</div>
+								</div>
+								<div class="modal-footer">
+									<button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Process</button>
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+				<div class="modal fade" id="ImportApproval" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+					<div class="modal-dialog" role="document">
+						<div class="modal-content">
+							<form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/import_approval">                                    
+								<div class="modal-header">
+									<h4 class="modal-title" id="exampleModalLabel3">Input Approval Line</h4>
+									<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+								</div>
+								<div class="modal-body">
+									<div id="form-group" class="form-group">
+										<label for="recipient-name" class="control-label">Input File</label>
+										<input type="file" class="form-control" id="approval" name="approval">
+									</div>
+								</div>
+								<div class="modal-footer">
+									<button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Process</button>
+								</div>
+							</form>
+						</div>
 					</div>
 				</div>
                 <div class="card">
@@ -140,8 +183,7 @@
 					var fname = fname.split(" ");
 					var fname = fname[0];
 					var 
-					action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.id+"'><i class='mdi mdi-account-card-details'></i></a>&nbsp;&nbsp;";
-					action += "<a title='Update User' href='<?=base_url();?>user/edit/"+row.id+"'><i class='fa fa-edit'></i></a>&nbsp;&nbsp;";
+					action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.id+"'><i class='mdi mdi-account-card-details'></i> Detail</a>&nbsp;&nbsp;";
 					return action;
                 }
 				},
