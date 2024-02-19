@@ -24,6 +24,19 @@
                     </div>
                 </div>
                 <!-- Row -->
+                <?php $message = $this->session->flashdata('success');
+                if (isset($message)) { ?>
+                    <div class="alert alert-success"> <i class="mdi mdi-comment-check"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('success'); } ?>
+                <?php $message = $this->session->flashdata('failed');
+                if (isset($message)) { ?>
+                    <div class="alert alert-danger"> <i class="mdi mdi-comment-remove-outline"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('failed'); } ?>
+
                 <div class="card">
                     <div class="card-body">
                         <div class="row">
@@ -32,6 +45,7 @@
                                     <h4 class="card-title m-t-10"><?php echo $data['name']; ?></h4>
                                     <h5 class="card-title"><?php echo $data['email']; ?></h5>
                                     <h5 class="card-subtitle"><?php echo $data['employee_id']; ?></h5>
+                                    <?php if(!empty($data['resign_date'])){ ?><span class="label label-danger">Resign</span><?php } ?>
                                 </center>
                             </div>
                             <div class="col-md-8 p-20">
@@ -40,6 +54,12 @@
                                     <h6><?php if(!empty($phone)){echo $phone['no_hp'];}else{echo "-";} ?></h6> 
                                     <small class="text-muted p-t-10 db">Address</small>
                                     <h6><?php if(!empty($address)){echo $address['alamat_ktp'];}else{echo "-";}?></h6>
+                                    <small class="text-muted p-t-10 db">Join Date</small>
+                                    <h6><?php if(!empty($data['join_date'])){echo date_format(date_create($data['join_date']),"d F Y");}else{echo "-";} ?></h6> 
+                                    <?php if(!empty($data['resign_date'])){ ?>
+                                        <small class="text-muted p-t-10 db">Resign Date</small>
+                                        <h6><?=date_format(date_create($data['resign_date']),"d F Y")?></h6> 
+                                    <?php } ?>
                                 </div>
                             </div>
                         </div>
@@ -47,7 +67,12 @@
                 </div>
                 <div class="button-group">
                     <!-- <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button> -->
-                    <a type="button" href="<?=base_url(); ?>user/reset_device/<?=$data['id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
+                    <a type="button" href="<?=base_url(); ?>user/reset/<?=$data['id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
+                    <?php if(empty($data['resign_date'])){ ?>
+                        <a type="button" href="<?=base_url(); ?>user/resign/<?php echo $data['employee_id']."/".$data['id']; ?>" onclick="return confirm('Anda yakin pegawai ini akan di set resign hari ini?');" class="btn waves-effect waves-light btn-outline-danger">Set Resign</a>
+                    <?php }else{ ?>
+                        <a type="button" href="<?=base_url(); ?>user/reactivate/<?php echo $data['employee_id']."/".$data['id']; ?>" onclick="return confirm('Anda yakin pegawai ini akan di set aktifkan kembali?');" class="btn waves-effect waves-light btn-outline-primary">Set Active</a>
+                    <?php } ?>
                     <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Laporan</a>
                 </div>
                 <div class="modal fade" id="downloadReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
@@ -101,87 +126,88 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nama</label>
                                                 <div class="col-md-12">
-                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Email</label>
                                                 <div class="col-md-12">
-                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor handphone</label>
                                                 <div class="col-md-12">
-                                                    <input name="no_hp" id="no_hp" type="text" value="<?php if(!empty($phone['no_hp'])){echo $phone['no_hp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="no_hp" id="no_hp" type="text" value="<?php if(!empty($phone['no_hp'])){echo $phone['no_hp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Telpon Rumah</label>
                                                 <div class="col-md-12">
-                                                    <input name="home_phone" id="home_phone" type="text" value="<?php if(!empty($phone['telp_rumah'])){echo $phone['telp_rumah'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="home_phone" id="home_phone" type="text" value="<?php if(!empty($phone['telp_rumah'])){echo $phone['telp_rumah'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nama Ibu Kandung</label>
                                                 <div class="col-md-12">
-                                                    <input name="ibu_kandung" id="ibu_kandung" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="ibu_kandung" id="ibu_kandung" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Identitas (KTP)</label>
                                                 <div class="col-md-12">
-                                                    <input name="ktp" id="ktp" type="text" value="<?php if(!empty($document['ktp'])){echo $document['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="ktp" id="ktp" type="text" value="<?php if(!empty($document['ktp'])){echo $document['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Kartu Keluarga</label>
                                                 <div class="col-md-12">
-                                                    <input name="kk" id="kk" type="text" value="<?php if(!empty($document['kk'])){echo $document['kk'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="kk" id="kk" type="text" value="<?php if(!empty($document['kk'])){echo $document['kk'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Tempat Lahir</label>
                                                 <div class="col-md-12">
-                                                    <input name="tempat_lahir" id="tempat_lahir" type="text" value="<?php if(!empty($data['birthplace'])){echo $data['birthplace'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="tempat_lahir" id="tempat_lahir" type="text" value="<?php if(!empty($data['birthplace'])){echo $data['birthplace'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Tanggal Lahir</label>
                                                 <div class="col-md-12">
-                                                    <input name="tanggal_lahir" id="tanggal_lahir" type="text" value="<?php if(!empty($data['birthdate'])){echo $data['birthdate'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="tanggal_lahir" id="tanggal_lahir" type="text" value="<?php if(!empty($data['birthdate'])){echo date_format(date_create($data['join_date']),"d F Y");}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Alamat Sesuai KTP</label>
                                                 <div class="col-md-12">
-                                                    <input name="alamat_ktp" id="alamat_ktp" type="text" value="<?php if(!empty($address['alamat_ktp'])){echo $address['alamat_ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="alamat_ktp" id="alamat_ktp" type="text" value="<?php if(!empty($address['alamat_ktp'])){echo $address['alamat_ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Alamat Domisili</label>
                                                 <div class="col-md-12">
-                                                    <input name="alamat_dom" id="alamat_dom" type="text" value="<?php if(!empty($address['alamat_domisili'])){echo $address['alamat_domisili'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="alamat_dom" id="alamat_dom" type="text" value="<?php if(!empty($address['alamat_domisili'])){echo $address['alamat_domisili'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Jenis Kelamin</label>
                                                 <div class="col-md-12">
-                                                    <input name="gender" id="gender" type="text" value="<?php if(!empty($data['gender'])){echo $data['gender'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="gender" id="gender" type="text" value="<?php if(!empty($data['gender'])){echo $data['gender'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Status Pernikahan</label>
                                                 <div class="col-md-12">
-                                                    <input name="marital" id="marital" type="text" value="<?php if(!empty($data['marital_status'])){echo $data['marital_status'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="marital" id="marital" type="text" value="<?php if(!empty($data['marital_status'])){echo $data['marital_status'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Agama</label>
                                                 <div class="col-md-12">
-                                                    <input name="religion" id="religion" type="text" value="<?php if(!empty($data['religion'])){echo $data['religion'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="religion" id="religion" type="text" value="<?php if(!empty($data['religion'])){echo $data['religion'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
+                                            <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Personal</button>
                                         </form>
                                     </div>
                                 </div>
@@ -191,33 +217,34 @@
                                             <div class="form-group">
                                                 <label class="col-md-12">ID Karyawan</label>
                                                 <div class="col-md-12">
-                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-12">Posisi Pekerjaan</label>
                                                 <div class="col-md-12">
-                                                    <input name="position" id="position" type="text" value="<?php if(!empty($data['position_name'])){echo $data['position_name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="position" id="position" type="text" value="<?php if(!empty($data['position'])){echo $data['position'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-12">Level Pekerjaan</label>
                                                 <div class="col-md-12">
-                                                    <input name="level" id="level" type="text" value="<?php if(!empty($data['level_name'])){echo $data['level_name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="level" id="level" type="text" value="<?php if(!empty($data['level'])){echo $data['level'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Status Karyawan</label>
                                                 <div class="col-md-12">
-                                                    <input name="status" id="status" type="text" value="<?php echo $data['status']; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="status" id="status" type="text" value="<?php echo $data['status']; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Tanggal Bergabung</label>
                                                 <div class="col-md-12">
-                                                    <input name="join" id="join" type="text" value="<?php if(!empty($data['join_date'])){echo $data['join_date'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="join" id="join" type="text" value="<?php if(!empty($data['join_date'])){echo date_format(date_create($data['join_date']),"d F Y");}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
+                                            <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Pekerjaan</button>
                                         </form>
                                     </div>
                                 </div>
@@ -227,21 +254,22 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nama Keluarga</label>
                                                 <div class="col-md-12">
-                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Status Keluarga</label>
                                                 <div class="col-md-12">
-                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Handphone</label>
                                                 <div class="col-md-12">
-                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
+                                            <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Keluarga</button>
                                         </form>
                                     </div>
                                 </div>
@@ -251,45 +279,46 @@
 											<div class="form-group">
                                                 <label class="col-md-12">BJPS Ketenagakerjaan</label>
                                                 <div class="col-md-12">
-                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="name" id="name" type="text" value="<?php if(!empty($data['bpjs']['ketenagakerjaan'])){echo $data['bpjs']['ketenagakerjaan'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">BPJS Kesehatan</label>
                                                 <div class="col-md-12">
-                                                    <input name="emp_id" id="emp_id" type="text" value="<?php echo $data['employee_id']; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="emp_id" id="emp_id" type="text" value="<?php if(!empty($data['bpjs']['kesehatan'])){echo $data['bpjs']['kesehatan'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">NPWP</label>
                                                 <div class="col-md-12">
-                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="npwp" id="npwp" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nama Bank</label>
                                                 <div class="col-md-12">
-                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="bank" id="bank" type="text" value="<?php if(!empty($data['bank']['name'])){echo $data['bank']['name'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Rekening</label>
                                                 <div class="col-md-12">
-                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['bank']['account'])){echo $data['bank']['account'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nama Pemilik Rekening</label>
                                                 <div class="col-md-12">
-                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['bank']['account_holder'])){echo $data['bank']['account_holder'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Status PTKP</label>
                                                 <div class="col-md-12">
-                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="email" id="email" type="text" value="<?php if(!empty($data['tax']['ptkp_status'])){echo $data['tax']['ptkp_status'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
+                                            <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Payroll</button>
                                         </form>
                                     </div>
                                 </div>

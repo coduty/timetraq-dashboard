@@ -446,6 +446,12 @@ class Client extends MX_Controller
 
 	}
 
+	public function import_jadwal()
+	{
+		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
+		redirect('user');
+	}
+
 	public function export_detail(){
 		$client_id = $this->input->post('client_id');
 		$location_id = $this->input->post('location_id');

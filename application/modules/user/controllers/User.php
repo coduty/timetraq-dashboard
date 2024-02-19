@@ -49,14 +49,18 @@ class User extends MX_Controller
 	
 	public function detail($user_id = 0)
 	{
-		$this->data["data"] = $this->M_user->getById($user_id);
+		$url=getenv('HOST_API')."/v1/employee/".$user_id;
+		$this->data["data"] = json_decode($this->httpGet($url),true);
 		if (empty($this->data['data'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
 			$this->data["absences"] = $this->M_user->getAbsenceById($user_id,date('n'),date('Y'));
-			$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
-			$this->data["address"] = json_decode($this->data["data"]["address"], true);
-			$this->data["document"] = json_decode($this->data["data"]["document"], true);
+			// $this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
+			// $this->data["address"] = json_decode($this->data["data"]["address"], true);
+			// $this->data["document"] = json_decode($this->data["data"]["document"], true);
+			$this->data["phone"] = $this->data["data"]["phone_number"];
+			$this->data["address"] = $this->data["data"]["address"];
+			$this->data["document"] = $this->data["data"]["document"];
 			$this->load->view('v_detail', $this->data);
 		}
 	}
@@ -400,6 +404,85 @@ class User extends MX_Controller
 		}
 	}
 
+	// public function import_user()
+	// {
+	// 	$tmpfile = $_FILES['userfile']['tmp_name'];
+	// 	$filename = basename($_FILES['userfile']['name']);
+	// 	$data1 = array(
+	// 		'uploaded_file' => curl_file_create($tmpfile, $_FILES['userfile']['type'], $filename)
+	// 	);
+	// 	$data = array('uploaded_file'=> new CURLFILE($tmpfile.'/'.$_FILES['userfile']['tmp_name']));
+	// 	$url=getenv('HOST_API')."/v1/user/import";
+	// 	print_r($_FILES);
+	// 	echo "<br>";
+	// 	$curl = curl_init($url);
+	// 	$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);
+	// 	curl_setopt($curl, CURLOPT_POST, true);
+	// 	curl_setopt($curl, CURLOPT_POSTFIELDS, $data1);
+	// 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+	// 	curl_setopt($curl, CURLOPT_HTTPHEADER, $token);
+	// 	$response = curl_exec($curl);
+	// 	curl_close($curl);
+	// 	var_dump($response);die;
+		
+	// 	if($result['message']=="device id successful to reset"){
+	// 		$this->session->set_flashdata('success', 'Selamat, Reset Device Berhasil!');
+	// 	}else{
+	// 		$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+	// 	}
+	// 	redirect('user/detail/'.$user_id);
+	// }
+	
+	public function import_user()
+	{
+		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
+		redirect('user');
+	}
+	
+	public function import_approval()
+	{
+		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
+		redirect('user');
+	}
+
+	public function reset($user_id)
+	{
+		$body=array();
+		$body['user_id']=(int)$user_id;
+		$body_str=json_encode($body,true);
+		$url=getenv('HOST_API')."/v1/user/device/reset";
+		$result=json_decode($this->httpSend($url,"POST",$body_str),true);
+		if($result['message']=="device id successful to reset"){
+			$this->session->set_flashdata('success', 'Selamat, Reset Device Berhasil!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+		}
+		redirect('user/detail/'.$user_id);
+	}
+
+	public function resign($employee_id,$user_id)
+	{
+	   	$url=getenv('HOST_API')."/v1/employee/resign?nik=".$employee_id;
+		$token=json_decode($this->httpSend($url,"PUT"),true);
+		if(!empty($token['status'])){
+			$this->session->set_flashdata('success', 'Selamat, Pegawai berhasil diubah menjadi resign!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+		}
+		redirect('user/detail/'.$user_id);
+	}
+
+	public function reactivate($employee_id,$user_id)
+	{
+	   	$url=getenv('HOST_API')."/v1/employee/re-activate?nik=".$employee_id;
+		$token=json_decode($this->httpSend($url,"PUT"),true);
+		if(!empty($token['status'])){
+			$this->session->set_flashdata('success', 'Selamat, Pegawai berhasil di aktifkan kembali!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+		}
+		redirect('user/detail/'.$user_id);
+	}
 
 	//Chained select dropdown for Security Coverage	related with Product id
 	public function publish($id, $tipe)
@@ -513,6 +596,23 @@ class User extends MX_Controller
 
 		$response = curl_exec($curl);
 
+		curl_close($curl);
+		return $response;
+	}
+	
+	public function httpSend($url,$method, $data="")
+	{
+		$curl = curl_init($url);
+		$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);
+		if($method=="POST"){
+			curl_setopt($curl, CURLOPT_POST, true);
+			curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+		}else{
+			curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
+		}
+		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($curl, CURLOPT_HTTPHEADER, $token);
+		$response = curl_exec($curl);
 		curl_close($curl);
 		return $response;
 	}
