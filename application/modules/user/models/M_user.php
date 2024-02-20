@@ -42,6 +42,19 @@ class M_user extends CI_Model
 
 		return $result;
 	}
+	
+	public function getCountAll()
+	{
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
+		return $this->db->count_all_results('employees');
+	}
+
+	public function getCountActive()
+	{
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
+		$this->db->where('resign_date is NULL', NULL, FALSE);
+		return $this->db->count_all_results('employees');
+	}
 
 	public function insert_user($arr)
 	{

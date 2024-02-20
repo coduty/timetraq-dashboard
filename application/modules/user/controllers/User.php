@@ -43,6 +43,8 @@ class User extends MX_Controller
 		if (empty($this->data['access_privillege'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
+			$this->data["alldata"] = $this->M_user->getCountAll();
+			$this->data["activedata"] = $this->M_user->getCountActive();
 			$this->load->view('v_list', $this->data);
 		}
 	}
