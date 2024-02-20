@@ -51,9 +51,9 @@
                             <div class="col-md-8 p-20">
                                 <div class="card p-10">
                                     <small class="text-muted p-t-10 db">Phone</small>
-                                    <h6><?php if(!empty($phone)){echo $phone['no_hp'];}else{echo "-";} ?></h6> 
+                                    <h6><?php if(!empty($data['phone_number']['no_hp'])){echo $data['phone_number']['no_hp'];}else{echo "-";} ?></h6> 
                                     <small class="text-muted p-t-10 db">Address</small>
-                                    <h6><?php if(!empty($address)){echo $address['alamat_ktp'];}else{echo "-";}?></h6>
+                                    <h6><?php if(!empty($data['address']['alamat_ktp'])){echo $data['address']['alamat_ktp'];}else{echo "-";}?></h6>
                                     <small class="text-muted p-t-10 db">Join Date</small>
                                     <h6><?php if(!empty($data['join_date'])){echo date_format(date_create($data['join_date']),"d F Y");}else{echo "-";} ?></h6> 
                                     <?php if(!empty($data['resign_date'])){ ?>
