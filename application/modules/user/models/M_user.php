@@ -45,7 +45,6 @@ class M_user extends CI_Model
 	
 	public function getCountAll()
 	{
-		$this->db->where('deleted_at is NULL', NULL, FALSE);
 		return $this->db->count_all_results('employees');
 	}
 

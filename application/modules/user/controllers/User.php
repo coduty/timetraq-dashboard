@@ -529,7 +529,6 @@ class User extends MX_Controller
 					Left JOIN client_locations g on g.id=f.location_id 
 					";
 		$search = array('a.name', 'email', 'd.name', 'e.name', 'g.name');
-		$where  = array('b.deleted_at' => 'is null');
 		$isWhere = null;
 		$isGroupBy = null;
 		header('Content-Type: application/json');
