@@ -195,7 +195,7 @@
 					var fname = fname.split(" ");
 					var fname = fname[0];
 					var 
-					action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.id+"'><i class='mdi mdi-account-card-details'></i> Detail</a>&nbsp;&nbsp;";
+					action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.emp_id+"'><i class='mdi mdi-account-card-details'></i> Detail</a>&nbsp;&nbsp;";
 					return action;
                 }
 				},

@@ -47,20 +47,13 @@ class User extends MX_Controller
 		}
 	}
 	
-	public function detail($user_id = 0)
+	public function detail($employee_id = 0)
 	{
-		$url=getenv('HOST_API')."/v1/employee/".$user_id;
+		$url=getenv('HOST_API')."/v1/employee/".$employee_id;
 		$this->data["data"] = json_decode($this->httpGet($url),true);
 		if (empty($this->data['data'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
-			$this->data["absences"] = $this->M_user->getAbsenceById($user_id,date('n'),date('Y'));
-			// $this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
-			// $this->data["address"] = json_decode($this->data["data"]["address"], true);
-			// $this->data["document"] = json_decode($this->data["data"]["document"], true);
-			$this->data["phone"] = $this->data["data"]["phone_number"];
-			$this->data["address"] = $this->data["data"]["address"];
-			$this->data["document"] = $this->data["data"]["document"];
 			$this->load->view('v_detail', $this->data);
 		}
 	}
@@ -524,7 +517,7 @@ class User extends MX_Controller
 
 	function view_data_query()
 	{
-		$query  = "SELECT a.*, b.join_date, d.name as position_name, e.name as position_level_name, g.name as location_name
+		$query  = "SELECT a.*, b.id as emp_id, b.join_date, d.name as position_name, e.name as position_level_name, g.name as location_name
 					from users a 
 					Left JOIN employees b ON b.user_id=a.id 
 					Left JOIN job_position_level c on b.position_level_id=c.id 
