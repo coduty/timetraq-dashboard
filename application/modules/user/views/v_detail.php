@@ -138,13 +138,13 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor handphone</label>
                                                 <div class="col-md-12">
-                                                    <input name="no_hp" id="no_hp" type="text" value="<?php if(!empty($phone['no_hp'])){echo $phone['no_hp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input name="no_hp" id="no_hp" type="text" value="<?php if(!empty($data['phone']['no_hp'])){echo $data['phone']['no_hp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Telpon Rumah</label>
                                                 <div class="col-md-12">
-                                                    <input name="home_phone" id="home_phone" type="text" value="<?php if(!empty($phone['telp_rumah'])){echo $phone['telp_rumah'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input name="home_phone" id="home_phone" type="text" value="<?php if(!empty($data['phone']['telp_rumah'])){echo $data['phone']['telp_rumah'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
@@ -156,13 +156,13 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Identitas (KTP)</label>
                                                 <div class="col-md-12">
-                                                    <input name="ktp" id="ktp" type="text" value="<?php if(!empty($document['ktp'])){echo $document['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input name="ktp" id="ktp" type="text" value="<?php if(!empty($data['document']['ktp'])){echo $data['document']['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Kartu Keluarga</label>
                                                 <div class="col-md-12">
-                                                    <input name="kk" id="kk" type="text" value="<?php if(!empty($document['kk'])){echo $document['kk'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input name="kk" id="kk" type="text" value="<?php if(!empty($data['document']['kk'])){echo $data['document']['kk'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
@@ -180,13 +180,13 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Alamat Sesuai KTP</label>
                                                 <div class="col-md-12">
-                                                    <input name="alamat_ktp" id="alamat_ktp" type="text" value="<?php if(!empty($address['alamat_ktp'])){echo $address['alamat_ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input name="alamat_ktp" id="alamat_ktp" type="text" value="<?php if(!empty($data['address']['alamat_ktp'])){echo $data['address']['alamat_ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Alamat Domisili</label>
                                                 <div class="col-md-12">
-                                                    <input name="alamat_dom" id="alamat_dom" type="text" value="<?php if(!empty($address['alamat_domisili'])){echo $address['alamat_domisili'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input name="alamat_dom" id="alamat_dom" type="text" value="<?php if(!empty($data['address']['alamat_domisili'])){echo $data['address']['alamat_domisili'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
