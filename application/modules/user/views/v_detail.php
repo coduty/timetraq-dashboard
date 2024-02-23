@@ -297,7 +297,7 @@
 											<div class="form-group">
                                                 <label class="col-md-12">NPWP</label>
                                                 <div class="col-md-12">
-                                                    <input name="npwp" id="npwp" type="text" value="<?php if(!empty($data['email'])){echo $data['email'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input name="npwp" id="npwp" type="text" value="<?php if(!empty($data['document']['npwp'])){echo $data['document']['npwp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
 											<div class="form-group">
