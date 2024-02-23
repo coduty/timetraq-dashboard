@@ -203,7 +203,7 @@
                                                         echo "<td>" . $eldt['email']."</td>";
                                                         echo "<td>" . $eldt['position'] . "</td>";
                                                         echo "<td>" . $eldt['level'] . "</td>";
-                                                        echo "<td><a title='Detail User' target='blank' href='".base_url()."user/detail/".$eldt['user_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
+                                                        echo "<td><a title='Detail User' target='blank' href='".base_url()."user/detail/".$eldt['employee_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
                                                         echo "</tr>";
                                                         $x=$x+1;
                                                     }
