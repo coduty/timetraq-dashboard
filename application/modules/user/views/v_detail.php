@@ -513,7 +513,7 @@
             "order": [[ 1, 'desc' ]], // Default sortingnya berdasarkan kolom / field ke 0 (paling pertama)
             "ajax": {
                 data: {
-							user_id: <?=$data['id']?>,
+                            employee_id: <?=$data['id']?>,
 							month: bulan,
                             year: tahun
 						},
