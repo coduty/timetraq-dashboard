@@ -538,7 +538,7 @@ class User extends MX_Controller
 
 	function view_data_query_absence()
 	{
-		$user_id = $this->input->post('user_id');
+		$employee_id = $this->input->post('employee_id');
 		if($month=0){
 			$month=date('n');
 			$year=date('Y');
@@ -551,7 +551,7 @@ class User extends MX_Controller
 					FROM vw_employee_absences";
 
 		$search = array('location_name');
-		$where  = array('user_id' => '='.$user_id, 'EXTRACT(MONTH FROM absence_date)' => '='.$month, 'EXTRACT(YEAR FROM absence_date)' => '='.$year);
+		$where  = array('employee_id' => '='.$employee_id, 'EXTRACT(MONTH FROM absence_date)' => '='.$month, 'EXTRACT(YEAR FROM absence_date)' => '='.$year);
 		$isWhere = null;
 		$isGroupBy = null;
 		header('Content-Type: application/json');
