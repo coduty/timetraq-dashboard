@@ -56,6 +56,8 @@
                                     <h6><?php if(!empty($data['address']['alamat_ktp'])){echo $data['address']['alamat_ktp'];}else{echo "-";}?></h6>
                                     <small class="text-muted p-t-10 db">Join Date</small>
                                     <h6><?php if(!empty($data['join_date'])){echo date_format(date_create($data['join_date']),"d F Y");}else{echo "-";} ?></h6> 
+                                    <small class="text-muted p-t-10 db">Device</small>
+                                    <h6><?php if(!empty($data['device_id'])){echo $data['device_id'];}else{echo "-";} ?></h6> 
                                     <?php if(!empty($data['resign_date'])){ ?>
                                         <small class="text-muted p-t-10 db">Resign Date</small>
                                         <h6><?=date_format(date_create($data['resign_date']),"d F Y")?></h6> 
@@ -67,7 +69,7 @@
                 </div>
                 <div class="button-group">
                     <!-- <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button> -->
-                    <a type="button" href="<?=base_url(); ?>user/reset/<?=$data['id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
+                    <a type="button" href="<?=base_url(); ?>user/reset/<?=$data['user_id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
                     <?php if(empty($data['resign_date'])){ ?>
                         <a type="button" href="<?=base_url(); ?>user/resign/<?php echo $data['employee_id']."/".$data['id']; ?>" onclick="return confirm('Anda yakin pegawai ini akan di set resign hari ini?');" class="btn waves-effect waves-light btn-outline-danger">Set Resign</a>
                     <?php }else{ ?>
