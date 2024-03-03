@@ -88,7 +88,7 @@
                foreach ($employee_list as $key => $dt) {
                     echo "<tr>";
                     echo "<td>". $x ."</td>";
-                    echo "<td>". $dt['employee_id'] ."</td>";
+                    echo "<td>". $dt['nik'] ."</td>";
                     echo "<td>". $dt['fullname'] ."</td>";
                     echo "<td>". $dt['email'] ."</td>";
                     echo "<td>". $location_detail['location_name'] ."</td>";
