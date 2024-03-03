@@ -43,7 +43,7 @@
                $x=0;
                foreach ($data_absence as $key => $dt) {
                     echo "<tr>";
-                    echo "<td>". $dt['employee_id'] ."</td>";
+                    echo "<td>". $dt['nik'] ."</td>";
                     echo "<td>". $dt['fullname'] ."</td>";
                     echo "<td>". $dt['email'] ."</td>";
                     echo "<td>". $dt['location_name'] ."</td>";
