@@ -71,34 +71,58 @@
                     <!-- <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button> -->
                     <a type="button" href="<?=base_url(); ?>user/reset/<?=$data['user_id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
                     <?php if(empty($data['resign_date'])){ ?>
-                        <a type="button" href="<?=base_url(); ?>user/resign/<?php echo $data['employee_id']."/".$data['id']; ?>" onclick="return confirm('Anda yakin pegawai ini akan di set resign hari ini?');" class="btn waves-effect waves-light btn-outline-danger">Set Resign</a>
+                        <a type="button" href="" data-toggle="modal" data-target="#setResign" class="btn waves-effect waves-light btn-outline-danger">Set Resign</a>
                     <?php }else{ ?>
                         <a type="button" href="<?=base_url(); ?>user/reactivate/<?php echo $data['employee_id']."/".$data['id']; ?>" onclick="return confirm('Anda yakin pegawai ini akan di set aktifkan kembali?');" class="btn waves-effect waves-light btn-outline-primary">Set Active</a>
                     <?php } ?>
                     <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Laporan</a>
                 </div>
                 <div class="modal fade" id="downloadReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
-                            <div class="modal-dialog" role="document">
-                                <div class="modal-content">
-                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/export">                                    
-                                        <div class="modal-header">
-                                            <h4 class="modal-title" id="exampleModalLabel3">Download Reporting Shift</h4>
-                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div id="form-group" class="form-group">
-                                                <label for="recipient-name" class="control-label">Date Range</label>
-                                                <input type="hidden" class="form-control" id="user_id" name="user_id" value="<?php echo $data['id']; ?>">
-                                                <input class="form-control input-daterange-datepicker" type="text" name="daterange" value="<?php echo date("m/d/Y").' - '.date("m/d/Y");?>" />
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Download</button>
-                                        </div>
-                                    </form>
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/export">                                    
+                                <div class="modal-header">
+                                    <h4 class="modal-title" id="exampleModalLabel3">Download Reporting Shift</h4>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                 </div>
-                            </div>
+                                <div class="modal-body">
+                                    <div id="form-group" class="form-group">
+                                        <label for="recipient-name" class="control-label">Date Range</label>
+                                        <input type="hidden" class="form-control" id="user_id" name="user_id" value="<?php echo $data['id']; ?>">
+                                        <input class="form-control input-daterange-datepicker" type="text" name="daterange" value="<?php echo date("m/d/Y").' - '.date("m/d/Y");?>" />
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Download</button>
+                                </div>
+                            </form>
                         </div>
+                    </div>
+                </div>
+                <div class="modal fade" id="setResign" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/resign">                                    
+                                <div class="modal-header">
+                                    <h4 class="modal-title" id="exampleModalLabel3">Set Resign</h4>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="form-group">
+                                        <label class="col-md-12">Tanggal Resign</label>
+                                        <div class="col-md-12">
+                                            <input name="resign_date" id="example-date-input" type="date" value="<?=date("Y-m-d");?>" class="form-control form-control-line" >
+                                            <input type="hidden" class="form-control" id="employee_id" name="employee_id" value="<?php echo $data['id']; ?>">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Submit</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
                 <hr>
                 <div class="row">
                     <!-- Column -->
