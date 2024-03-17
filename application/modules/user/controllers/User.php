@@ -446,16 +446,22 @@ class User extends MX_Controller
 		redirect('user/detail/'.$user_id);
 	}
 
-	public function resign($employee_id,$user_id)
+	public function resign()
 	{
-	   	$url=getenv('HOST_API')."/v1/employee/resign?nik=".$employee_id;
-		$token=json_decode($this->httpSend($url,"PUT"),true);
-		if(!empty($token['status'])){
-			$this->session->set_flashdata('success', 'Selamat, Pegawai berhasil diubah menjadi resign!');
+		$employee_id = $this->input->post('employee_id');
+		
+		$body=array();
+		$body['resign_date']=$this->input->post('resign_date');
+		$body['deleted_at']=date("Y-m-d h:i:s");
+		$body_str=json_encode($body,true);
+		$url=getenv('HOST_API')."/v1/employee/".$employee_id;
+		$result=json_decode($this->httpSend($url,"PUT",$body_str),true);
+		if($result['status']==true){
+			$this->session->set_flashdata('success', 'Selamat, Status pegawai berhasil diubah menjadi resign!');
 		}else{
 			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
 		}
-		redirect('user/detail/'.$user_id);
+		redirect('user/detail/'.$employee_id);
 	}
 
 	public function reactivate($employee_id,$user_id)
@@ -463,7 +469,7 @@ class User extends MX_Controller
 	   	$url=getenv('HOST_API')."/v1/employee/re-activate?nik=".$employee_id;
 		$token=json_decode($this->httpSend($url,"PUT"),true);
 		if(!empty($token['status'])){
-			$this->session->set_flashdata('success', 'Selamat, Pegawai berhasil di aktifkan kembali!');
+			$this->session->set_flashdata('success', 'Selamat, Status pegawai berhasil di aktifkan kembali!');
 		}else{
 			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
 		}
