@@ -199,158 +199,97 @@ class User extends MX_Controller
 
 	public function save()
 	{
-
 		$btnSubmit = $this->input->post('btnSubmit');
 		$user_id = $this->input->post('user_id');
-		$username = $this->input->post('username');
-		$password = $this->input->post('password');
-		$description = $this->input->post('description');
-		$active = $this->input->post('active');
-		$user_group_id = $this->input->post('user_group_id');
-
-		$email = $this->input->post('email');
-		$first_name = $this->input->post('first_name');
-		$last_name = $this->input->post('last_name');
-		$mobile_number = $this->input->post('mobile_number');
-		$address = $this->input->post('address');
-
-		if ($btnSubmit == 'save') {
-			$this->load->library('form_validation');
-			$conf_rules = array(
-				array(
-					'field' => 'username',
-					'label' => 'Username',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'password',
-					'label' => 'Password',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'description',
-					'label' => 'Description',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'email',
-					'label' => 'Email User',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'first_name',
-					'label' => 'First Name',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'last_name',
-					'label' => 'Last Name',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'mobile_number',
-					'label' => 'Mobile Number',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'address',
-					'label' => 'Address',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-				array(
-					'field' => 'user_group_id',
-					'label' => 'User Group',
-					'rules' => 'required',
-					'errors' => array(
-						'required' => "<small class='form-control-feedback'>Please insert %s</small>"
-					)
-				),
-			);
-			$this->form_validation->set_rules($conf_rules);
-
-			if ($this->form_validation->run() == false) {
-				$this->load->library('form_validation');
-				if ($user_id != 0) {
-					$this->data["data"] = $this->M_user->getById($user_id);
-				}
-				$this->load->view('v_form', $this->data);
-			} else   if ($user_id == 0) {
-				//process insert
-				$dataInsert = array();
-				$dataInsert['username'] = $username;
-				$dataInsert['password'] = $password;
-				$dataInsert['description'] = $description;
-				$dataInsert['active'] = $active;
-				$dataInsert['user_group_id'] = $user_group_id;
-
-				if ($this->M_user->insert_user($dataInsert)) {
-					$userid = $this->M_user->getUserByUsername($dataInsert['username']);
-					$dataInsert1 = array();
-					$dataInsert1['email'] = $email;
-					$dataInsert1['first_name'] = $first_name;
-					$dataInsert1['last_name'] = $last_name;
-					$dataInsert1['mobile_number'] = $mobile_number;
-					$dataInsert1['address'] = $address;
-					$dataInsert1['user_id'] = $userid['user_id'];
-
-					if ($this->M_user->insert_user_profile($dataInsert1)) {
-						redirect('user');
-					}
-				} else {
-					$this->load->library('form_validation');
-					$this->load->view('v_form', $this->data);
-				}
-			} else {
-				//process update
-				$dataUpdate = array();
-				$dataUpdate['user_id'] = $user_id;
-				$dataUpdate['user_group_id'] = $user_group_id;
-
-				if ($this->M_user->update_user($dataUpdate)) {
-					$dataUpdate1 = array();
-					$dataUpdate1['user_id'] = $user_id;
-					$dataUpdate1['email'] = $email;
-					$dataUpdate1['first_name'] = $first_name;
-					$dataUpdate1['last_name'] = $last_name;
-					$dataUpdate1['mobile_number'] = $mobile_number;
-					$dataUpdate1['address'] = $address;
-
-					if ($this->M_user->update($dataUpdate1)) {
-						redirect('user');
-					}
-				} else {
-					$this->load->library('form_validation');
-					$this->data["data"] = $this->M_user->getById($user_id);
-					$this->load->view('v_form', $this->data);
-				}
-			}
-		} else {
-			redirect('user');
+		
+		$body=array();
+		$body['user_id']=(int)$user_id;
+		if($this->input->post('nama')!=''){
+			$body['name']=$this->input->post('nama');
 		}
+		if($this->input->post('email')!=''){
+			$body['email']=$this->input->post('email');
+		}
+		if($this->input->post('no_hp')!=''){
+			$body['phone_number']['no_hp']=$this->input->post('no_hp');
+		}
+		if($this->input->post('home_phone')!=''){
+			$body['phone_number']['telp_rumah']=$this->input->post('home_phone');
+		}
+		if($this->input->post('tempat_lahir')!=''){
+			$body['birthplace']=$this->input->post('tempat_lahir');
+		}
+		if($this->input->post('tanggal_lahir')!=''){
+			$body['birthdate']=$this->input->post('tanggal_lahir');
+		}
+		if($this->input->post('alamat_ktp')!=''){
+			$body['address']['alamat_ktp']=$this->input->post('alamat_ktp');
+		}
+		if($this->input->post('alamat_dom')!=''){
+			$body['address']['alamat_domisili']=$this->input->post('alamat_dom');
+		}
+		if($this->input->post('ktp')!=''){
+			$body['document']['ktp']=$this->input->post('ktp');
+		}
+		if($this->input->post('kk')!=''){
+			$body['document']['kk']=$this->input->post('kk');
+		}
+		if($this->input->post('npwp')!=''){
+			$body['document']['npwp']=$this->input->post('npwp');
+		}
+		if($this->input->post('gender')!=''){
+			$body['gender']=$this->input->post('gender');
+		}
+		if($this->input->post('religion')!=''){
+			$body['religion']=$this->input->post('religion');
+		}
+		if($this->input->post('marital_status')!=''){
+			$body['marital_status']=$this->input->post('marital_status');
+		}
+		if($this->input->post('blood_type')!=''){
+			$body['blood_type']=$this->input->post('blood_type');
+		}
+		$body_str=json_encode($body,true);
+		$url=getenv('HOST_API')."/v1/user/".$user_id;
+		$result=json_decode($this->httpSend($url,"PUT",$body_str),true);
+		if($result['status']==true){
+			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+		}
+		redirect('user/detail/'.$user_id);
+	
+	}
+	public function save_work()
+	{
+		$btnSubmit = $this->input->post('btnSubmit');
+		$id = $this->input->post('employee_id');
+		
+		$body=array();
+		if($this->input->post('emp_id')!=''){
+			$body['employee_id']=$this->input->post('emp_id');
+		}
+		if($this->input->post('status')!=''){
+			$body['status']=$this->input->post('status');
+		}
+		if($this->input->post('join')!=''){
+			$body['join_date']=$this->input->post('join');
+		}
+		if($this->input->post('manager_id')!=''){
+			$body['manager_id']=$this->input->post('manager_id');
+		}
+		$body_str=json_encode($body,true);
+		$url=getenv('HOST_API')."/v1/employee/".$id;
+		$result=json_decode($this->httpSend($url,"PUT",$body_str),true);
+		// echo $body_str."<br>";
+		// var_dump($result);die;
+		if($result['status']==true){
+			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+		}
+		redirect('user/detail/'.$id);
+	
 	}
 
 	public function reset_device($id)
@@ -398,46 +337,98 @@ class User extends MX_Controller
 			$this->load->view('v_list', $this->data);
 		}
 	}
-
-	// public function import_user()
-	// {
-	// 	$tmpfile = $_FILES['userfile']['tmp_name'];
-	// 	$filename = basename($_FILES['userfile']['name']);
-	// 	$data1 = array(
-	// 		'uploaded_file' => curl_file_create($tmpfile, $_FILES['userfile']['type'], $filename)
-	// 	);
-	// 	$data = array('uploaded_file'=> new CURLFILE($tmpfile.'/'.$_FILES['userfile']['tmp_name']));
-	// 	$url=getenv('HOST_API')."/v1/user/import";
-	// 	print_r($_FILES);
-	// 	echo "<br>";
-	// 	$curl = curl_init($url);
-	// 	$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);
-	// 	curl_setopt($curl, CURLOPT_POST, true);
-	// 	curl_setopt($curl, CURLOPT_POSTFIELDS, $data1);
-	// 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-	// 	curl_setopt($curl, CURLOPT_HTTPHEADER, $token);
-	// 	$response = curl_exec($curl);
-	// 	curl_close($curl);
-	// 	var_dump($response);die;
-		
-	// 	if($result['message']=="device id successful to reset"){
-	// 		$this->session->set_flashdata('success', 'Selamat, Reset Device Berhasil!');
-	// 	}else{
-	// 		$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
-	// 	}
-	// 	redirect('user/detail/'.$user_id);
-	// }
-	
-	public function import_user()
-	{
-		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
-		redirect('user');
-	}
 	
 	public function import_approval()
 	{
-		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
-		redirect('user');
+		// This is the entire file that was uploaded to a temp location.
+		$tmpfile = $_FILES['approval']['tmp_name'];
+		$filename = basename($_FILES['approval']['name']);
+		$data = array(
+			'file' => curl_file_create($tmpfile, $_FILES['approval']['type'], $filename)
+		);
+		$data1 = array(
+			'file' => '@'.$tmpfile.';filename='.$filename,
+		);
+		// This is the entire file that was uploaded to a temp location.
+		$localFile = $_FILES['approval']['tmp_name'];
+
+		$fp = fopen($localFile, 'r');
+
+		$body_str=json_encode($data,true);
+		$url=getenv('HOST_API')."/v1/employee/approval-line/import";
+
+			$curl = curl_init();
+			$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_ENCODING => '',
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 0,
+				CURLOPT_FOLLOWLOCATION => true,
+				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_POSTFIELDS => $data,
+				CURLOPT_HTTPHEADER => $token,
+			));
+			
+			$response = curl_exec($curl);
+			curl_close($curl);
+			$result=json_decode($response,true);
+			
+			if($result['message']=="ok"){
+				$this->session->set_flashdata('warning', 'Upload berhasil, Silahkan tunggu beberapa saat untuk mengetahui apakah insert data berhasil atau tidak!');
+			}else{
+				$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+			}
+			redirect('user');
+	}
+
+	public function import_user()
+	{
+		// This is the entire file that was uploaded to a temp location.
+		$tmpfile = $_FILES['userfile']['tmp_name'];
+		$filename = basename($_FILES['userfile']['name']);
+		$data = array(
+			'file' => curl_file_create($tmpfile, $_FILES['userfile']['type'], $filename)
+		);
+		$data1 = array(
+			'file' => '@'.$tmpfile.';filename='.$filename,
+		);
+		// This is the entire file that was uploaded to a temp location.
+		$localFile = $_FILES['userfile']['tmp_name'];
+
+		$fp = fopen($localFile, 'r');
+
+		$body_str=json_encode($data,true);
+		$url=getenv('HOST_API')."/v1/user/import";
+
+			$curl = curl_init();
+			$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_ENCODING => '',
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 0,
+				CURLOPT_FOLLOWLOCATION => true,
+				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_POSTFIELDS => $data,
+				CURLOPT_HTTPHEADER => $token,
+			));
+			
+			$response = curl_exec($curl);
+			curl_close($curl);
+			
+			$result=json_decode($response,true);
+			
+			if($result['message']=="ok"){
+				$this->session->set_flashdata('warning', 'Upload berhasil, Silahkan tunggu beberapa saat untuk mengetahui apakah insert data berhasil atau tidak!');
+			}else{
+				$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+			}
+			redirect('user');
 	}
 
 	public function reset($user_id)
@@ -604,9 +595,32 @@ class User extends MX_Controller
 			curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
 		}else{
 			curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
+			curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
 		}
 		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 		curl_setopt($curl, CURLOPT_HTTPHEADER, $token);
+		$response = curl_exec($curl);
+		curl_close($curl);
+		return $response;
+	}
+	
+	public function httpSendFile($url,$method, $data="")
+	{
+		$curl = curl_init();
+		$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+		curl_setopt_array($curl, array(
+			CURLOPT_URL => $url,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_ENCODING => '',
+			CURLOPT_MAXREDIRS => 10,
+			CURLOPT_TIMEOUT => 0,
+			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+			CURLOPT_CUSTOMREQUEST => 'POST',
+			CURLOPT_POSTFIELDS => $data,
+			CURLOPT_HTTPHEADER => $token,
+		));
+		
 		$response = curl_exec($curl);
 		curl_close($curl);
 		return $response;

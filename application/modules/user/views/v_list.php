@@ -31,18 +31,26 @@
                     </div>
                 </div>
                 <!-- Row -->
+				<!-- Error or Success Message -->
 				<?php $message = $this->session->flashdata('success');
                 if (isset($message)) { ?>
                     <div class="alert alert-success"> <i class="mdi mdi-comment-check"></i> <?=$message?>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
                     </div>
                 <?php $this->session->unset_userdata('success'); } ?>
+				<?php $message = $this->session->flashdata('warning');
+                if (isset($message)) { ?>
+                    <div class="alert alert-warning"> <i class="fa fa-exclamation-triangle"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('warning'); } ?>
                 <?php $message = $this->session->flashdata('failed');
                 if (isset($message)) { ?>
                     <div class="alert alert-danger"> <i class="mdi mdi-comment-remove-outline"></i> <?=$message?>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
                     </div>
                 <?php $this->session->unset_userdata('failed'); } ?>
+				<!-- End of Error or Success Message -->
 				<div class="card">
 					<div class="card-body">
 						<div class="row">
@@ -72,6 +80,9 @@
 										<label for="recipient-name" class="control-label">Input File</label>
 										<input type="file" class="form-control" id="userfile" name="userfile">
  									</div>
+									<div id="form-group" class="form-group">
+										<label for="recipient-name" class="control-label"><a target="blank" href="https://docs.google.com/spreadsheets/d/1QPD_GEt_25O074S4Po6WV5GFonLkwiCE/edit#gid=1424042531">Download Sample File</a></label>
+ 									</div>
 								</div>
 								<div class="modal-footer">
 									<button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Process</button>
@@ -93,6 +104,9 @@
 										<label for="recipient-name" class="control-label">Input File</label>
 										<input type="file" class="form-control" id="approval" name="approval">
 									</div>
+									<div id="form-group" class="form-group">
+										<label for="recipient-name" class="control-label"><a target="blank" href="https://docs.google.com/spreadsheets/d/1ley6cS4clHGT3KOZEsN6Et0n6a8eJt_f">Download Sample File</a></label>
+ 									</div>
 								</div>
 								<div class="modal-footer">
 									<button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Process</button>

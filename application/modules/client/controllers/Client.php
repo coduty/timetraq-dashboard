@@ -174,6 +174,52 @@ class Client extends MX_Controller
 			redirect('client');
 		}
 	}
+	
+	public function import_jadwal()
+	{
+		// This is the entire file that was uploaded to a temp location.
+		$tmpfile = $_FILES['jadwal']['tmp_name'];
+		$filename = basename($_FILES['jadwal']['name']);
+		$data = array(
+			'file' => curl_file_create($tmpfile, $_FILES['jadwal']['type'], $filename)
+		);
+		$data1 = array(
+			'file' => '@'.$tmpfile.';filename='.$filename,
+		);
+		// This is the entire file that was uploaded to a temp location.
+		$localFile = $_FILES['jadwal']['tmp_name'];
+
+		$fp = fopen($localFile, 'r');
+
+		$body_str=json_encode($data,true);
+		$url=getenv('HOST_API')."/v1/employee/schedule/import";
+
+			$curl = curl_init();
+			$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_ENCODING => '',
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 0,
+				CURLOPT_FOLLOWLOCATION => true,
+				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_POSTFIELDS => $data,
+				CURLOPT_HTTPHEADER => $token,
+			));
+			
+			$response = curl_exec($curl);
+			curl_close($curl);
+			$result=json_decode($response,true);
+			
+			if($result['message']=="ok"){
+				$this->session->set_flashdata('warning', 'Upload berhasil, Silahkan tunggu beberapa saat untuk mengetahui apakah insert data berhasil atau tidak!');
+			}else{
+				$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+			}
+			redirect('user');
+	}
 
 	public function save_location()
 	{
@@ -445,13 +491,7 @@ class Client extends MX_Controller
 		echo $return_str;return;
 
 	}
-
-	public function import_jadwal()
-	{
-		$this->session->set_flashdata('failed', 'Maaf fitur sedang dalam pengembangan.');
-		redirect('user');
-	}
-
+	
 	public function export_detail(){
 		$client_id = $this->input->post('client_id');
 		$location_id = $this->input->post('location_id');

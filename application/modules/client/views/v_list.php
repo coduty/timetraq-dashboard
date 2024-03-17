@@ -23,18 +23,26 @@
                     </div>
                 </div>
                 <!-- Row -->
+				<!-- Error or Success Message -->
 				<?php $message = $this->session->flashdata('success');
                 if (isset($message)) { ?>
                     <div class="alert alert-success"> <i class="mdi mdi-comment-check"></i> <?=$message?>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
                     </div>
                 <?php $this->session->unset_userdata('success'); } ?>
+				<?php $message = $this->session->flashdata('warning');
+                if (isset($message)) { ?>
+                    <div class="alert alert-warning"> <i class="fa fa-exclamation-triangle"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('warning'); } ?>
                 <?php $message = $this->session->flashdata('failed');
                 if (isset($message)) { ?>
                     <div class="alert alert-danger"> <i class="mdi mdi-comment-remove-outline"></i> <?=$message?>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
                     </div>
                 <?php $this->session->unset_userdata('failed'); } ?>
+				<!-- End of Error or Success Message -->
                 <div class="card">
 					<div class="card-body">
 						<a class="btn btn-success" href='<?php echo base_url();?>client/add'>Add Client</a>
@@ -50,7 +58,10 @@
 										<div class="modal-body">
 											<div id="form-group" class="form-group">
 												<label for="recipient-name" class="control-label">Input File</label>
-												<input type="file" class="form-control" id="user" name="user">
+												<input type="file" class="form-control" id="jadwal" name="jadwal">
+											</div>
+											<div id="form-group" class="form-group">
+												<label for="recipient-name" class="control-label"><a target="blank" href="https://docs.google.com/spreadsheets/d/1GQfmHUZYrXiphIuVPbJ9UsZk7E2rdD7rnj26VKL6Lhs">Download Sample File</a></label>
 											</div>
 										</div>
 										<div class="modal-footer">
