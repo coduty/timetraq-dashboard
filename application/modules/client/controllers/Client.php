@@ -373,15 +373,15 @@ class Client extends MX_Controller
 			$dataUpdate['location_id'] = $location_id;
 			$dataUpdate['pinpoint'] = $pinpoint_str;
 			if ($this->M_client->update_pinpoint($dataUpdate)) {
-				redirect('client/detail_location/'.$location_id);
+				$this->session->set_flashdata('success', 'Selamat, Data Berhasil Ditambahkan!');
 			} else {
-				redirect('client/detail_location/'.$location_id);
+				$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
 			}
 		}else{
-			redirect('client/detail_location/'.$location_id);
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin!');
 		}
+		redirect('client/detail_location/'.$location_id);
 	}
-
 	public function del($id)
 	{
 

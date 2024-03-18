@@ -189,7 +189,7 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Kartu Keluarga</label>
                                                 <div class="col-md-12">
-                                                    <input name="kk" id="kk" type="text" value="<?php if(!empty($data['document']['kk'])){echo $data['document']['kk'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <input name="kk" id="kk" type="text" value="<?php if(!empty($data['document']['kk'])){echo $data['document']['kk'];}else{echo "-";}; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
 											<div class="form-group">
@@ -304,6 +304,12 @@
                                                 <label class="col-md-12">Tanggal Bergabung</label>
                                                 <div class="col-md-12">
                                                     <input name="join" id="example-date-input" type="date" value="<?php if(!empty($data['join_date'])){echo date_format(date_create($data['join_date']),"Y-m-d");}else{echo "-";}; ?>" class="form-control form-control-line" >
+												</div>
+                                            </div>
+											<div class="form-group">
+                                                <label class="col-md-12">Tanggal Selesai Kontrak</label>
+                                                <div class="col-md-12">
+                                                    <input name="end_date" id="example-date-input" type="date" value="<?php if(!empty($data['end_date'])){echo date_format(date_create($data['end_date']),"Y-m-d");}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
                                             <div class="form-group">
