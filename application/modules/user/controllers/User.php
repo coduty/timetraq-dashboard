@@ -278,6 +278,9 @@ class User extends MX_Controller
 		if($this->input->post('manager_id')!=''){
 			$body['manager_id']=$this->input->post('manager_id');
 		}
+		if($this->input->post('end_date')!=''){
+			$body['end_date']=$this->input->post('end_date');
+		}
 		$body_str=json_encode($body,true);
 		$url=getenv('HOST_API')."/v1/employee/".$id;
 		$result=json_decode($this->httpSend($url,"PUT",$body_str),true);

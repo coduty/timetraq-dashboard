@@ -24,6 +24,26 @@
                         </ol>
                     </div>
                 </div>
+                <!-- Error or Success Message -->
+                <?php $message = $this->session->flashdata('success');
+                if (isset($message)) { ?>
+                    <div class="alert alert-success"> <i class="mdi mdi-comment-check"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('success'); } ?>
+                <?php $message = $this->session->flashdata('warning');
+                if (isset($message)) { ?>
+                    <div class="alert alert-warning"> <i class="fa fa-exclamation-triangle"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('warning'); } ?>
+                <?php $message = $this->session->flashdata('failed');
+                if (isset($message)) { ?>
+                    <div class="alert alert-danger"> <i class="mdi mdi-comment-remove-outline"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('failed'); } ?>
+                <!-- End of Error or Success Message -->
                 <!-- Row -->
                 <div class="row">
                     <!-- Column -->
@@ -209,7 +229,7 @@
                                             </thead>
                                             <tbody>
                                                 <?php
-                                                if (count($pinpoint) > 0) {
+                                                if (count($pinpoint) > 0 && !empty($pinpoint[0])) {
                                                     foreach ($pinpoint as $ppkey => $ppdt) {
                                                         echo "<tr>";
                                                         echo "<td>" . $ppdt['point_name'] . "</td>";
