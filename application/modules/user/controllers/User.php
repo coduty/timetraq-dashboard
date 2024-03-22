@@ -598,7 +598,7 @@ class User extends MX_Controller
 	public function httpSend($url,$method, $data="")
 	{
 		$curl = curl_init($url);
-		$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);
+		$token= array('Content-Type: application/json','Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);
 		if($method=="POST"){
 			curl_setopt($curl, CURLOPT_POST, true);
 			curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
