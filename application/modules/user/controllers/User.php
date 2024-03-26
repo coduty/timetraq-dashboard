@@ -434,7 +434,7 @@ class User extends MX_Controller
 			redirect('user');
 	}
 
-	public function reset($user_id)
+	public function reset($user_id,$emp_id)
 	{
 		$body=array();
 		$body['user_id']=(int)$user_id;
@@ -446,7 +446,7 @@ class User extends MX_Controller
 		}else{
 			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
 		}
-		redirect('user/detail/'.$user_id);
+		redirect('user/detail/'.$emp_id);
 	}
 
 	public function resign()

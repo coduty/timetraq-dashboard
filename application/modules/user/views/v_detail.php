@@ -69,7 +69,7 @@
                 </div>
                 <div class="button-group">
                     <!-- <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button> -->
-                    <a type="button" href="<?=base_url(); ?>user/reset/<?=$data['user_id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
+                    <a type="button" href="<?=base_url(); ?>user/reset/<?php echo $data['user_id'].'/'.$data['id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
                     <?php if(empty($data['resign_date'])){ ?>
                         <a type="button" href="" data-toggle="modal" data-target="#setResign" class="btn waves-effect waves-light btn-outline-danger">Set Resign</a>
                     <?php }else{ ?>
