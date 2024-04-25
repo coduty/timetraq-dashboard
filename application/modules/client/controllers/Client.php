@@ -528,8 +528,12 @@ class Client extends MX_Controller
 		$this->data["title"] = "Laporan ".$date_range;
 	    $this->data["client_detail"] = $this->M_client->getClientById($client_id);
 		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
-		$this->data["data_absence"] = $this->M_client->getExportAbsences($location_id,$date_start,$date_end,0);
 		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
+		$user_list=array();
+		foreach ($this->data["employee_list"] as $users){
+			array_push($user_list,$users['email']);
+		}
+		$this->data["data_absence"] = $this->M_client->getExportAbsences($user_list,$date_start,$date_end,0);
 		
 		$this->load->view('v_download',$this->data);
    }
