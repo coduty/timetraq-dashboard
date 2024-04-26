@@ -200,6 +200,7 @@ class User extends MX_Controller
 	public function save()
 	{
 		$btnSubmit = $this->input->post('btnSubmit');
+		$emp_id = $this->input->post('emp_id');
 		$user_id = $this->input->post('user_id');
 		
 		$body=array();
@@ -257,7 +258,7 @@ class User extends MX_Controller
 		}else{
 			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
 		}
-		redirect('user/detail/'.$user_id);
+		redirect('user/detail/'.$emp_id);
 	
 	}
 	public function save_work()
