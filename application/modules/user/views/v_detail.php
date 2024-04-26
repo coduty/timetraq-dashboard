@@ -152,7 +152,8 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nama</label>
                                                 <div class="col-md-12">
-                                                    <input type="hidden" class="form-control" id="user_id" name="user_id" value="<?php echo $data['id']; ?>">
+                                                    <input type="hidden" class="form-control" id="user_id" name="user_id" value="<?php echo $data['user_id']; ?>">
+                                                    <input type="hidden" class="form-control" id="emp_id" name="emp_id" value="<?php echo $data['id']; ?>">
                                                     <input name="nama" id="nama" type="text" value="<?php if(!empty($data['name'])){echo $data['name'];}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
