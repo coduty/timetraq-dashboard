@@ -139,16 +139,18 @@
                                              if($dtabs['time_in']==null){
                                                   $code .="/NCI";
                                                   $NCI=$NCI+1;
-                                             }else if($dtabs['time_out']==null){
-                                                  $code .="/NCO";
-                                                  $NCO=$NCO+1;
                                              }else if($dtabs['time_in']>$dtabs['time_start']){
                                                   $code .="/LI";
                                                   $LI=$LI+1;
+                                             }
+                                             if($dtabs['time_out']==null){
+                                                  $code .="/NCO";
+                                                  $NCO=$NCO+1;
                                              }else if($dtabs['time_out']<$dtabs['time_end']){
                                                   $code .="/EO";
                                                   $EO=$EO+1;
-                                             }else if($dtabs['is_overtime']==true){
+                                             }
+                                             if($dtabs['is_overtime']==true){
                                                   $code .="/OT";
                                                   $OT=$OT+1;
                                              }
