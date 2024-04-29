@@ -43,13 +43,12 @@ class M_client extends CI_Model
 		return $result;
 	}
 	
-	public function getDuplicateUserLocation($employee_id,$location_id)
+	public function getUserPlacementExist($employee_id)
 	{
 		$result = array();
 		$this->db->select('*');
 		$this->db->from('employee_placements');
 		$this->db->where('employee_id', $employee_id);
-		$this->db->where('location_id', $location_id);
 		$this->db->limit(1);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {
@@ -276,6 +275,34 @@ class M_client extends CI_Model
 		return $result;
 	}
 
+	public function update_employee_placement($arr)
+	{
+		$result = false;
+		if (count($arr) > 0) {
+			$this->db->trans_start();
+
+			//delete employee plcements
+			$this->db->set('employee_id', $arr['employee_id']);
+			$this->db->set('location_id', $arr['location_id']);
+			$this->db->set('absence_type', $arr['absence_type']);
+			$this->db->set('updated_at', date("Y-m-d H:i:s"));
+			$this->db->where('id', $arr['employee_placement_id']);
+			$this->db->update('employee_placements');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
+
 	public function insert_shift_location($arr)
 	{
 		$result = false;
@@ -313,31 +340,6 @@ class M_client extends CI_Model
 			$this->db->set('pinpoint', $arr['pinpoint']);
 			$this->db->where('id', $arr['location_id']);
 			$this->db->update('client_locations');
-		}
-
-		$this->db->trans_complete();
-
-		if ($this->db->trans_status() === false) {
-			$this->db->trans_rollback();
-			$result = false;
-		} else {
-			$this->db->trans_commit();
-			$result = true;
-		}
-
-		return $result;
-	}
-
-	public function delete_employee_placement($employee_id = 0)
-	{
-		$result = false;
-		if ($employee_id != 0) {
-			$this->db->trans_start();
-
-			//delete employee plcements
-			$this->db->set('deleted_at', date('Y-m-d H:i:s'));
-			$this->db->where('employee_id', $employee_id);
-			$this->db->update('employee_placements');
 		}
 
 		$this->db->trans_complete();
