@@ -131,40 +131,40 @@
                                                   echo "CUTI";
                                                   $CT=$CT+1;
                                              }
-                                        }else if($dtabs['leave_type']!==null){
+                                        }
+                                        if($dtabs['leave_type']!==null){
                                              echo "L";
                                              $L=$L+1;
+                                        }
+                                        if($dtabs['bko']>0){
+                                             echo "BKO";
+                                             $BKO=$BKO+1;
+                                        }
+                                        if($dtabs['time_out']!==null || $dtabs['time_in']!==null){
+                                             $code .="H";
+                                             $H=$H+1;
+                                             if($dtabs['time_in']==null){
+                                                  $code .="/NCI";
+                                                  $NCI=$NCI+1;
+                                             }else if($dtabs['time_in']>$dtabs['time_start']){
+                                                  $code .="/LI";
+                                                  $LI=$LI+1;
+                                             }
+                                             if($dtabs['time_out']==null){
+                                                  $code .="/NCO";
+                                                  $NCO=$NCO+1;
+                                             }else if($dtabs['time_out']<$dtabs['time_end']){
+                                                  $code .="/EO";
+                                                  $EO=$EO+1;
+                                             }
+                                             if($dtabs['is_overtime']==1){
+                                                  $code .="/OT";
+                                                  $OT=$OT+1;
+                                             }
+                                             echo $code;
                                         }else{
-                                             if($dtabs['bko']>0){
-                                                  echo "BKO";
-                                                  $BKO=$BKO+1;
-                                             }
-                                             if($dtabs['time_out']!==null || $dtabs['time_in']!==null){
-                                                  $code .="H";
-                                                  $H=$H+1;
-                                                  if($dtabs['time_in']==null){
-                                                       $code .="/NCI";
-                                                       $NCI=$NCI+1;
-                                                  }else if($dtabs['time_in']>$dtabs['time_start']){
-                                                       $code .="/LI";
-                                                       $LI=$LI+1;
-                                                  }
-                                                  if($dtabs['time_out']==null){
-                                                       $code .="/NCO";
-                                                       $NCO=$NCO+1;
-                                                  }else if($dtabs['time_out']<$dtabs['time_end']){
-                                                       $code .="/EO";
-                                                       $EO=$EO+1;
-                                                  }
-                                                  if($dtabs['is_overtime']==1){
-                                                       $code .="/OT";
-                                                       $OT=$OT+1;
-                                                  }
-                                                  echo $code;
-                                             }else{
-                                                  echo "A";
-                                                  $A=$A+1;
-                                             }
+                                             echo "A";
+                                             $A=$A+1;
                                         }
                                    }
                               }
