@@ -328,6 +328,31 @@ class M_client extends CI_Model
 		return $result;
 	}
 
+	public function delete_employee_placement($employee_id = 0)
+	{
+		$result = false;
+		if ($employee_id != 0) {
+			$this->db->trans_start();
+
+			//delete employee plcements
+			$this->db->set('deleted_at', date('Y-m-d H:i:s'));
+			$this->db->where('employee_id', $employee_id);
+			$this->db->update('employee_placements');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
+
 	public function delete($user_id = 0)
 	{
 		$result = false;
