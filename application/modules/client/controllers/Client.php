@@ -470,9 +470,9 @@ class Client extends MX_Controller
 		
 		$exist = $this->M_auth->getEmployeeUserByEmail($email);
 		if(!empty($exist)){
-			$placement_exist = $this->M_client->getDuplicateUserLocation($exist['employee_id'],$location_id);
-			if(!empty($placement_exist)){
-				$return = array("success"=>0,"message"=>"Employee sudah ada penempaan dilokasi ini");
+			$placement_exist = $this->M_client->delete_employee_placement($exist['employee_id']);
+			if(!$placement_exist){
+				$return = array("success"=>0,"message"=>"Maaf ada kesalahan, silahkan coba lagi");
 			}else{
 				$dataInsert = array();
 				$dataInsert['location_id'] = $location_id;
