@@ -115,29 +115,29 @@
                          $code ="";
                          foreach ($data_absence as $key => $dtabs) {
                               if($dtabs['employee_id']==$dt['employee_id']){                    
-                                   if($tgl->format("Y-m-d")==$dtabs['absence_date']){
+                                   if($tgl->format("Y-m-d")==$dtabs['schedule_date']){
                                         if($dtabs['shift_name']=="dayoff" || $dtabs['shift_name']=="National Holiday"|| $dtabs['shift_name']=="CT"){
                                              //echo "<pcolor='red'>-</p>";
                                              //echo " bgcolor='red'>";
                                              if($dtabs['shift_name']=="National Holiday"){
-                                                  echo "DAYOFF";
+                                                  echo "DAYOFF ";
                                                   $SPECIAL_HOLIDAY=$SPECIAL_HOLIDAY+1;
                                              }
                                              if($dtabs['shift_name']=="dayoff"){
-                                                  echo "DAYOFF";
+                                                  echo "DAYOFF ";
                                                   $DO=$DO+1;
                                              }
                                              if($dtabs['shift_name']=="CT"){
-                                                  echo "CUTI";
+                                                  echo "CUTI ";
                                                   $CT=$CT+1;
                                              }
                                         }
                                         if($dtabs['leave_type']!==null){
-                                             echo "L";
+                                             echo "L ";
                                              $L=$L+1;
                                         }
                                         if($dtabs['bko']>0){
-                                             echo "BKO";
+                                             echo "BKO ";
                                              $BKO=$BKO+1;
                                         }
                                         if($dtabs['time_out']!==null || $dtabs['time_in']!==null){
