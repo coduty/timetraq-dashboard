@@ -65,6 +65,7 @@
                <th rowspan=2>Total Dayoff</th>
                <th rowspan=2>Total Absence</th>
                <th rowspan=2>Total BKO</th>
+               <th rowspan=2>Total Cuti</th>
                <th rowspan=2>Total Unpaid Leave</th>
                <th rowspan=2>Total Late In</th>
                <th rowspan=2>Total Early Out</th>
@@ -108,56 +109,62 @@
                     //      $y=$y+1;
                     // }
                     $y=1;
-                    $BKO=0;$LI=0;$EO=0;$OT=0;$NCO=0;$NCI=0;$H=0;$L=0;$A=0;$SPECIAL_HOLIDAY=0;$DO=0;
+                    $BKO=0;$LI=0;$EO=0;$OT=0;$NCO=0;$NCI=0;$H=0;$L=0;$A=0;$SPECIAL_HOLIDAY=0;$DO=0;$CT=0;
                     foreach ($period as $tgl) {
                          echo "<td>";
                          $code ="";
                          foreach ($data_absence as $key => $dtabs) {
                               if($dtabs['employee_id']==$dt['employee_id']){                    
                                    if($tgl->format("Y-m-d")==$dtabs['absence_date']){
-                                        if($dtabs['shift_name']=="dayoff" || $dtabs['shift_name']=="National Holiday"){
+                                        if($dtabs['shift_name']=="dayoff" || $dtabs['shift_name']=="National Holiday"|| $dtabs['shift_name']=="CT"){
                                              //echo "<pcolor='red'>-</p>";
                                              //echo " bgcolor='red'>";
                                              if($dtabs['shift_name']=="National Holiday"){
+                                                  echo "DAYOFF";
                                                   $SPECIAL_HOLIDAY=$SPECIAL_HOLIDAY+1;
                                              }
                                              if($dtabs['shift_name']=="dayoff"){
+                                                  echo "DAYOFF";
                                                   $DO=$DO+1;
                                              }
-                                        }
-                                        if($dtabs['bko']>0){
-                                             echo "BKO";
-                                             $BKO=$BKO+1;
-                                        }
-                                        if($dtabs['leave_type']!==null){
+                                             if($dtabs['shift_name']=="CT"){
+                                                  echo "CUTI";
+                                                  $CT=$CT+1;
+                                             }
+                                        }else if($dtabs['leave_type']!==null){
                                              echo "L";
                                              $L=$L+1;
-                                        }
-                                        if($dtabs['time_out']!==null || $dtabs['time_in']!==null){
-                                             $code .="H";
-                                             $H=$H+1;
-                                             if($dtabs['time_in']==null){
-                                                  $code .="/NCI";
-                                                  $NCI=$NCI+1;
-                                             }else if($dtabs['time_in']>$dtabs['time_start']){
-                                                  $code .="/LI";
-                                                  $LI=$LI+1;
-                                             }
-                                             if($dtabs['time_out']==null){
-                                                  $code .="/NCO";
-                                                  $NCO=$NCO+1;
-                                             }else if($dtabs['time_out']<$dtabs['time_end']){
-                                                  $code .="/EO";
-                                                  $EO=$EO+1;
-                                             }
-                                             if($dtabs['is_overtime']==true){
-                                                  $code .="/OT";
-                                                  $OT=$OT+1;
-                                             }
-                                             echo $code;
                                         }else{
-                                             echo "A";
-                                             $A=$A+1;
+                                             if($dtabs['bko']>0){
+                                                  echo "BKO";
+                                                  $BKO=$BKO+1;
+                                             }
+                                             if($dtabs['time_out']!==null || $dtabs['time_in']!==null){
+                                                  $code .="H";
+                                                  $H=$H+1;
+                                                  if($dtabs['time_in']==null){
+                                                       $code .="/NCI";
+                                                       $NCI=$NCI+1;
+                                                  }else if($dtabs['time_in']>$dtabs['time_start']){
+                                                       $code .="/LI";
+                                                       $LI=$LI+1;
+                                                  }
+                                                  if($dtabs['time_out']==null){
+                                                       $code .="/NCO";
+                                                       $NCO=$NCO+1;
+                                                  }else if($dtabs['time_out']<$dtabs['time_end']){
+                                                       $code .="/EO";
+                                                       $EO=$EO+1;
+                                                  }
+                                                  if($dtabs['is_overtime']==1){
+                                                       $code .="/OT";
+                                                       $OT=$OT+1;
+                                                  }
+                                                  echo $code;
+                                             }else{
+                                                  echo "A";
+                                                  $A=$A+1;
+                                             }
                                         }
                                    }
                               }
@@ -169,6 +176,7 @@
                     echo "<td>". $DO ."</td>";
                     echo "<td>". $A ."</td>";
                     echo "<td>". $BKO ."</td>";
+                    echo "<td>". $CT ."</td>";
                     echo "<td>0</td>";
                     echo "<td>". $LI ."</td>";
                     echo "<td>". $EO ."</td>";
