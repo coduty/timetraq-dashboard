@@ -120,7 +120,7 @@ class M_client extends CI_Model
 			$this->db->where_in('email', $users);
 		}
 		if($user_id!==0){
-			$this->db->where('user_id', $user_id);
+			$this->db->where('employee_id', $user_id);
 		}
 		$this->db->where('absence_date >=', $date_start);
 		$this->db->where('absence_date <=', $date_end);

@@ -195,7 +195,7 @@ class M_user extends CI_Model
 		$this->db->join('job_positions d', 'c.position_id=d.id', 'left');
 		$this->db->join('job_levels e', 'c.level_id=e.id', 'left');
 		
-		$this->db->where('a.id', $user_id);
+		$this->db->where('b.id', $user_id);
 		$this->db->limit(1);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {

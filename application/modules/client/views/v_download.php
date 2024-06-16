@@ -95,19 +95,6 @@
                     echo "<td>". $location_detail['location_name'] ."</td>";
                     echo "<td>". $dt['position'] ."</td>";
                     echo "<td>". $dt['level'] ."</td>";
-                    // $y=1;
-                    // foreach ($period as $tgl) {
-                    //      echo "<td>";
-                    //      foreach ($data_absence as $key => $dtabs) {
-                    //           if($dtabs['employee_id']==$dt['employee_id']){      
-                    //                if($tgl->format("Y-m-d")==$dtabs['absence_date']){
-                    //                     echo $y." + ".$dtabs['employee_id']." + ".$dtabs['absence_date']." + ".$tgl->format('Y-m-d');
-                    //                }
-                    //           }
-                    //      }
-                    //      echo "</td>";
-                    //      $y=$y+1;
-                    // }
                     $y=1;
                     $BKO=0;$LI=0;$EO=0;$OT=0;$NCO=0;$NCI=0;$H=0;$L=0;$A=0;$SPECIAL_HOLIDAY=0;$DO=0;$CT=0;
                     foreach ($period as $tgl) {
