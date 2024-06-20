@@ -122,13 +122,13 @@ class M_client extends CI_Model
 		if($user_id!==0){
 			$this->db->where('employee_id', $user_id);
 		}
-		$this->db->where('absence_date >=', $date_start);
-		$this->db->where('absence_date <=', $date_end);
+		$this->db->where('schedule_date >=', $date_start);
+		$this->db->where('schedule_date <=', $date_end);
 		if($sort==0){
-			$this->db->order_by('absence_date','asc');
+			$this->db->order_by('schedule_date','asc');
 		}else{
 			$this->db->order_by('employee_id','asc');
-			$this->db->order_by('absence_date','asc');
+			$this->db->order_by('schedule_date','asc');
 		}
 		$query = $this->db->get();
 
