@@ -86,7 +86,6 @@ class User extends MX_Controller
 			}
 			$v=$v+1;
 		}
-		$this->data["document"] = json_decode($this->data["data"]["document"], true);
 		$this->data["pinpoint"] = json_decode($this->data["absence"]["pinpoint"], true);
 		$this->data["evidence"] = json_decode($this->data["absence"]["evidence"], true);
 		if(!empty($this->data["evidence"]['in'])){
