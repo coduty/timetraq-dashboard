@@ -86,9 +86,6 @@ class User extends MX_Controller
 			}
 			$v=$v+1;
 		}
-		$this->data["data"] = $this->M_user->getById($this->data["absence"]["user_id"]);
-		$this->data["phone"] = json_decode($this->data["data"]["phone_number"], true);
-		$this->data["address"] = json_decode($this->data["data"]["address"], true);
 		$this->data["document"] = json_decode($this->data["data"]["document"], true);
 		$this->data["pinpoint"] = json_decode($this->data["absence"]["pinpoint"], true);
 		$this->data["evidence"] = json_decode($this->data["absence"]["evidence"], true);

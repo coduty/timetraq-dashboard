@@ -19,7 +19,7 @@
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>user">User</a></li>
-                            <li class="breadcrumb-item active"><a href="<?php echo base_url().'user/detail/'.$absence['user_id'] ?>"><?=$data['name']?></a></li>
+                            <li class="breadcrumb-item active"><a href="<?php echo base_url().'user/detail/'.$absence['user_id'] ?>"><?=$absence['name']?></a></li>
                         </ol>
                     </div>
                 </div>
@@ -29,9 +29,9 @@
                         <div class="row">
                             <div class="col-md-3 col-sm-6 p-20">
                                 <center class="m-t-30"> <img src="<?php echo base_url(); ?>assets/user.png" class="img-circle" width="80" />
-                                    <h4 class="card-title m-t-10"><?php echo $data['name']; ?></h4>
-                                    <h5 class="card-title"><?php echo $data['email']; ?></h5>
-                                    <h5 class="card-subtitle"><?php echo $data['employee_id']; ?></h5>
+                                    <h4 class="card-title m-t-10"><?php echo $absence['fullname']; ?></h4>
+                                    <h5 class="card-title"><?php echo $absence['email']; ?></h5>
+                                    <h5 class="card-subtitle"><?php echo $absence['nik']; ?></h5>
                                 </center>
                             </div>
                             <div class="col-md-8 p-20">
@@ -56,7 +56,7 @@
                                         <small class="text-muted p-t-10 db">Foto Absen Masuk</small>
                                         <h5><?php 
                                         if(!empty($evidence['in'])){
-                                            foreach ($this->data["evidence"]['in'] as $key => $dtin) {
+                                            foreach ($this->absence["evidence"]['in'] as $key => $dtin) {
                                                 echo "<img src='".$dtin."' width='300px'>";
                                             }
                                         }else{
@@ -82,7 +82,7 @@
                                         <small class="text-muted p-t-10 db">Foto Absen Pulang</small>
                                         <h5><?php 
                                         if(!empty($evidence['out'])){
-                                            foreach ($this->data["evidence"]['out'] as $key => $dtout) {
+                                            foreach ($this->absence["evidence"]['out'] as $key => $dtout) {
                                                 echo "<img src='$dtout' width='300px'>";
                                             }
                                         }else{
