@@ -56,7 +56,7 @@
                                         <small class="text-muted p-t-10 db">Foto Absen Masuk</small>
                                         <h5><?php 
                                         if(!empty($evidence['in'])){
-                                            foreach ($this->evidence['in'] as $key => $dtin) {
+                                            foreach ($evidence['in'] as $key => $dtin) {
                                                 echo "<img src='".$dtin."' width='300px'>";
                                             }
                                         }else{
@@ -82,7 +82,7 @@
                                         <small class="text-muted p-t-10 db">Foto Absen Pulang</small>
                                         <h5><?php 
                                         if(!empty($evidence['out'])){
-                                            foreach ($this->evidence['out'] as $key => $dtout) {
+                                            foreach ($evidence['out'] as $key => $dtout) {
                                                 echo "<img src='$dtout' width='300px'>";
                                             }
                                         }else{
