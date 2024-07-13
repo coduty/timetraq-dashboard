@@ -19,7 +19,7 @@
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>user">User</a></li>
-                            <li class="breadcrumb-item active"><a href="<?php echo base_url().'user/detail/'.$absence['user_id'] ?>"><?=$absence['name']?></a></li>
+                            <li class="breadcrumb-item active"><a href="<?php echo base_url().'user/detail/'.$absence['user_id'] ?>"><?=$absence['fullname']?></a></li>
                         </ol>
                     </div>
                 </div>
@@ -56,7 +56,7 @@
                                         <small class="text-muted p-t-10 db">Foto Absen Masuk</small>
                                         <h5><?php 
                                         if(!empty($evidence['in'])){
-                                            foreach ($this->absence["evidence"]['in'] as $key => $dtin) {
+                                            foreach ($this->evidence['in'] as $key => $dtin) {
                                                 echo "<img src='".$dtin."' width='300px'>";
                                             }
                                         }else{
@@ -82,7 +82,7 @@
                                         <small class="text-muted p-t-10 db">Foto Absen Pulang</small>
                                         <h5><?php 
                                         if(!empty($evidence['out'])){
-                                            foreach ($this->absence["evidence"]['out'] as $key => $dtout) {
+                                            foreach ($this->evidence['out'] as $key => $dtout) {
                                                 echo "<img src='$dtout' width='300px'>";
                                             }
                                         }else{
