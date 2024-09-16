@@ -64,6 +64,14 @@ class Client extends MX_Controller
 		$this->load->view('v_detail_location', $this->data);
 	}
 
+	public function import_jadwal($location_id=0)
+	{
+		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
+		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
+		// $this->data["shift"] = json_decode((string)$this->data["location_detail"]["available_shifts"], true);
+		$this->load->view('v_import_jadwal', $this->data);
+	}
+
 	public function add()
 	{
 		$this->load->library('form_validation');
@@ -175,7 +183,45 @@ class Client extends MX_Controller
 		}
 	}
 	
-	public function import_jadwal()
+	public function import_jadwal_val()
+	{
+		// This is the entire file that was uploaded to a temp location.
+		$tmpfile = $_FILES['jadwal']['tmp_name'];
+		$filename = basename($_FILES['jadwal']['name']);
+		$data = array(
+			'file' => curl_file_create($tmpfile, $_FILES['jadwal']['type'], $filename)
+		);
+		$data1 = array(
+			'file' => '@'.$tmpfile.';filename='.$filename,
+		);
+		// This is the entire file that was uploaded to a temp location.
+		$localFile = $_FILES['jadwal']['tmp_name'];
+		$fp = fopen($localFile, 'r');
+
+		$body_str=json_encode($data,true);
+		$url=getenv('HOST_API')."/v1/employee/schedule/import/validate";
+
+			$curl = curl_init();
+			$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_ENCODING => '',
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 0,
+				CURLOPT_FOLLOWLOCATION => true,
+				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+				CURLOPT_CUSTOMREQUEST => 'PUT',
+				CURLOPT_POSTFIELDS => $data,
+				CURLOPT_HTTPHEADER => $token,
+			));
+			
+			$response = curl_exec($curl);
+			curl_close($curl);
+			print_r($response);
+	}
+
+	public function import_jadwal_confirm()
 	{
 		// This is the entire file that was uploaded to a temp location.
 		$tmpfile = $_FILES['jadwal']['tmp_name'];
@@ -204,7 +250,7 @@ class Client extends MX_Controller
 				CURLOPT_TIMEOUT => 0,
 				CURLOPT_FOLLOWLOCATION => true,
 				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_CUSTOMREQUEST => 'PUT',
 				CURLOPT_POSTFIELDS => $data,
 				CURLOPT_HTTPHEADER => $token,
 			));
@@ -212,13 +258,7 @@ class Client extends MX_Controller
 			$response = curl_exec($curl);
 			curl_close($curl);
 			$result=json_decode($response,true);
-			
-			if($result['message']=="ok"){
-				$this->session->set_flashdata('warning', 'Upload berhasil, Silahkan tunggu beberapa saat untuk mengetahui apakah insert data berhasil atau tidak!');
-			}else{
-				$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
-			}
-			redirect('user');
+			print_r($response);
 	}
 
 	public function save_location()
@@ -521,6 +561,29 @@ class Client extends MX_Controller
 		
 		$this->load->view('v_download_detail',$this->data);
    }
+
+   public function download_shift(){
+	   $location_id = $this->input->post('location_id');
+	   $date_range = $this->input->post('daterange');
+	   
+	   $date_range_exp = explode(' - ',(string)$date_range);
+	   $date_start = $date_range_exp[0];
+	   $date_end = $date_range_exp[1];
+
+	   $period = new DatePeriod( new DateTime($date_start), new DateInterval('P1D'), new DateTime($date_end));
+	   
+	   $this->data["period"] = $period;
+	   $this->data["location_detail"] = $this->M_client->getLocationById($location_id);
+	   $this->data["title"] = "Shift_".$this->data["location_detail"]['location_name']."_".$date_range;
+	   $this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
+	   $user_list=array();
+	   foreach ($this->data["employee_list"] as $users){
+		   array_push($user_list,$users['email']);
+	   }
+	   $this->data["data_absence"] = $this->M_client->getExportAbsences($user_list,$date_start,$date_end,0);
+	   
+	   $this->load->view('v_download_shift',$this->data);
+  }
 
 	public function export(){
 		$client_id = $this->input->post('client_id');

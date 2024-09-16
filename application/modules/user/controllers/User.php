@@ -52,7 +52,7 @@ class User extends MX_Controller
 	public function detail($employee_id = 0)
 	{
 		$url=getenv('HOST_API')."/v1/employee/".$employee_id;
-		$this->data["data"] = json_decode($this->httpGet($url),true);
+		$this->data["data"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'],$url),true);
 		if (empty($this->data['data'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
@@ -64,6 +64,7 @@ class User extends MX_Controller
 	{
 		$this->data["absence"] = $this->M_user->getAbsenceByAbsenceId($absence_id);
 		$this->data["event"] = $this->M_user->getEventByAbsenceId($absence_id);
+		$token=$this->session->userdata('logged_in')['TOKEN'];
 		$v=0;
 		foreach ($this->data["event"] as $key => $ev) {
 			$w=0;
@@ -74,7 +75,7 @@ class User extends MX_Controller
 					$break_ev[1]="";
 				}
 				$url=getenv('HOST_API')."/v1/document/download?key=".$break_ev[0];
-				$response_evev=json_decode($this->httpGet($url),true);
+				$response_evev=json_decode(httpGet($token,$url),true);
 				if(!empty($response_evev['url'])){
 					$this->data["event"][$v]['gambar_evidence'][$w]['url']=$response_evev['url'];
 					$this->data["event"][$v]['gambar_evidence'][$w]['time']=$break_ev[1];
@@ -92,7 +93,7 @@ class User extends MX_Controller
 			$x=0;
 			foreach ($this->data["evidence"]['in'] as $key => $dtin) {
 				$url=getenv('HOST_API')."/v1/document/download?key=".$dtin;
-				$response_in=json_decode($this->httpGet($url),true);
+				$response_in=json_decode(httpGet($token,$url),true);
 				if(!empty($response_in['url'])){
 					$this->data["evidence"]['in'][$x]=$response_in['url'];
 				}else{
@@ -105,7 +106,7 @@ class User extends MX_Controller
 			$y=0;
 			foreach ($this->data["evidence"]['out'] as $key => $dtout) {
 				$url=getenv('HOST_API')."/v1/document/download?key=".$dtout;
-				$response_out=json_decode($this->httpGet($url),true);
+				$response_out=json_decode(httpGet($token,$url),true);
 				if(!empty($response_in['url'])){
 					$this->data["evidence"]['out'][$y]=$response_out['url'];
 				}else{
@@ -121,6 +122,7 @@ class User extends MX_Controller
 	{
 		$this->data["absence"] = $this->M_user->getAbsenceByAbsenceId($absence_id);
 		$this->data["event"] = $this->M_user->getEventByAbsenceId($absence_id);
+		$token=$this->session->userdata('logged_in')['TOKEN'];
 		$v=0;
 		foreach ($this->data["event"] as $key => $ev) {
 			$w=0;
@@ -131,7 +133,7 @@ class User extends MX_Controller
 					$break_ev[1]="";
 				}
 				$url=getenv('HOST_API')."/v1/document/download?key=".$break_ev[0];
-				$response_evev=json_decode($this->httpGet($url),true);
+				$response_evev=json_decode(httpGet($token,$url),true);
 				if(!empty($response_evev['url'])){
 					$this->data["event"][$v]['gambar_evidence'][$w]['url']=$response_evev['url'];
 					$this->data["event"][$v]['gambar_evidence'][$w]['time']=$break_ev[1];
@@ -153,7 +155,7 @@ class User extends MX_Controller
 			$x=0;
 			foreach ($this->data["evidence"]['in'] as $key => $dtin) {
 				$url=getenv('HOST_API')."/v1/document/download?key=".$dtin;
-				$response_in=json_decode($this->httpGet($url),true);
+				$response_in=json_decode(httpGet($token,$url),true);
 				if(!empty($response_in['url'])){
 					$this->data["evidence"]['in'][$x]=$response_in['url'];
 				}else{
@@ -166,7 +168,7 @@ class User extends MX_Controller
 			$y=0;
 			foreach ($this->data["evidence"]['out'] as $key => $dtout) {
 				$url=getenv('HOST_API')."/v1/document/download?key=".$dtout;
-				$response_out=json_decode($this->httpGet($url),true);
+				$response_out=json_decode(httpGet($token,$url),true);
 				if(!empty($response_out['url'])){
 					$this->data["evidence"]['out'][$y]=$response_out['url'];
 				}else{
@@ -248,7 +250,7 @@ class User extends MX_Controller
 		}
 		$body_str=json_encode($body,true);
 		$url=getenv('HOST_API')."/v1/user/".$user_id;
-		$result=json_decode($this->httpSend($url,"PUT",$body_str),true);
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$body_str),true);
 		if($result['status']==true){
 			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
 		}else{
@@ -280,7 +282,7 @@ class User extends MX_Controller
 		}
 		$body_str=json_encode($body,true);
 		$url=getenv('HOST_API')."/v1/employee/".$id;
-		$result=json_decode($this->httpSend($url,"PUT",$body_str),true);
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$body_str),true);
 		// echo $body_str."<br>";
 		// var_dump($result);die;
 		if($result['status']==true){
@@ -437,7 +439,7 @@ class User extends MX_Controller
 		$body['user_id']=(int)$user_id;
 		$body_str=json_encode($body,true);
 		$url=getenv('HOST_API')."/v1/user/device/reset";
-		$result=json_decode($this->httpSend($url,"POST",$body_str),true);
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$body_str),true);
 		if($result['message']=="device id successful to reset"){
 			$this->session->set_flashdata('success', 'Selamat, Reset Device Berhasil!');
 		}else{
@@ -455,7 +457,7 @@ class User extends MX_Controller
 		$body['deleted_at']=date("Y-m-d h:i:s");
 		$body_str=json_encode($body,true);
 		$url=getenv('HOST_API')."/v1/employee/".$employee_id;
-		$result=json_decode($this->httpSend($url,"PUT",$body_str),true);
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$body_str),true);
 		if($result['status']==true){
 			$this->session->set_flashdata('success', 'Selamat, Status pegawai berhasil diubah menjadi resign!');
 		}else{
@@ -467,7 +469,7 @@ class User extends MX_Controller
 	public function reactivate($employee_id,$user_id)
 	{
 	   	$url=getenv('HOST_API')."/v1/employee/re-activate?nik=".$employee_id;
-		$token=json_decode($this->httpSend($url,"PUT"),true);
+		$token=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT"),true);
 		if(!empty($token['status'])){
 			$this->session->set_flashdata('success', 'Selamat, Status pegawai berhasil di aktifkan kembali!');
 		}else{
@@ -572,63 +574,4 @@ class User extends MX_Controller
 		$this->data["title"] = "Detail Absence ".$this->data["data"]["email"]." - ".$date_range;
 		$this->load->view('v_download',$this->data);
    }
-
-	public function httpGet($url)
-	{
-		$curl = curl_init();
-
-		curl_setopt_array($curl, array(
-		CURLOPT_URL => $url,
-		CURLOPT_RETURNTRANSFER => true,
-		CURLOPT_CUSTOMREQUEST => 'GET',
-		CURLOPT_HTTPHEADER => array(
-			'Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']
-		),
-		));
-
-		$response = curl_exec($curl);
-
-		curl_close($curl);
-		return $response;
-	}
-	
-	public function httpSend($url,$method, $data="")
-	{
-		$curl = curl_init($url);
-		$token= array('Content-Type: application/json','Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);
-		if($method=="POST"){
-			curl_setopt($curl, CURLOPT_POST, true);
-			curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
-		}else{
-			curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
-			curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
-		}
-		curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($curl, CURLOPT_HTTPHEADER, $token);
-		$response = curl_exec($curl);
-		curl_close($curl);
-		return $response;
-	}
-	
-	public function httpSendFile($url,$method, $data="")
-	{
-		$curl = curl_init();
-		$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
-		curl_setopt_array($curl, array(
-			CURLOPT_URL => $url,
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_ENCODING => '',
-			CURLOPT_MAXREDIRS => 10,
-			CURLOPT_TIMEOUT => 0,
-			CURLOPT_FOLLOWLOCATION => true,
-			CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-			CURLOPT_CUSTOMREQUEST => 'POST',
-			CURLOPT_POSTFIELDS => $data,
-			CURLOPT_HTTPHEADER => $token,
-		));
-		
-		$response = curl_exec($curl);
-		curl_close($curl);
-		return $response;
-	}
 }
