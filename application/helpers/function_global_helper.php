@@ -107,4 +107,62 @@ function string_shorten($text, $char) {
     return $text; //Return the value
 }
 
+function httpGet($token,$url)
+{
+	$curl = curl_init();
+
+	curl_setopt_array($curl, array(
+	CURLOPT_URL => $url,
+	CURLOPT_RETURNTRANSFER => true,
+	CURLOPT_CUSTOMREQUEST => 'GET',
+	CURLOPT_HTTPHEADER => array(
+		'Authorization: Bearer '.$token
+	),
+	));
+
+	$response = curl_exec($curl);
+
+	curl_close($curl);
+	return $response;
+}
+
+function httpSend($token,$url,$method, $data="")
+{
+	$curl = curl_init($url);
+	$token= array('Content-Type: application/json','Authorization: Bearer '.$token);
+	if($method=="POST"){
+		curl_setopt($curl, CURLOPT_POST, true);
+		curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+	}else{
+		curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
+		curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+	}
+	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+	curl_setopt($curl, CURLOPT_HTTPHEADER, $token);
+	$response = curl_exec($curl);
+	curl_close($curl);
+	return $response;
+}
+	
+function httpSendFile($token,$url,$method, $data="")
+{
+	$curl = curl_init();
+	$token= array('Authorization: Bearer '.$token);	
+	curl_setopt_array($curl, array(
+		CURLOPT_URL => $url,
+		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_ENCODING => '',
+		CURLOPT_MAXREDIRS => 10,
+		CURLOPT_TIMEOUT => 0,
+		CURLOPT_FOLLOWLOCATION => true,
+		CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+		CURLOPT_CUSTOMREQUEST => 'POST',
+		CURLOPT_POSTFIELDS => $data,
+		CURLOPT_HTTPHEADER => $token,
+	));
+	
+	$response = curl_exec($curl);
+	curl_close($curl);
+	return $response;
+}
 ?>

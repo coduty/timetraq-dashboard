@@ -62,7 +62,37 @@
                             <a type="button" href="" data-toggle="modal" data-target="#downloadDetailReport" class="btn waves-effect waves-light btn-outline-primary">Download Detail Report</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addShift" class="btn waves-effect waves-light btn-outline-success">Add Shift</a>
                             <a type="button" href="" data-toggle="modal" data-target="#addEmployee" class="btn waves-effect waves-light btn-outline-info">Add Employee Placement</a>
+                            <a href="<?php echo base_url().'client/import_jadwal/'.$location_detail['location_id'];?>" type="button" class="btn btn-info">Import Jadwal</a>
                         </div>
+                        <div class="modal fade" id="ImportJadwal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
+							<div class="modal-dialog" role="document">
+								<div class="modal-content">
+									<form method="POST" enctype="multipart/form-data">                                    
+										<div class="modal-header">
+											<h4 class="modal-title" id="exampleModalLabel3">Input Jadwal</h4>
+											<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+										</div>
+										<div class="modal-body">
+											<div id="form-group" class="form-group">
+												<label for="recipient-name" class="control-label">Input File</label>
+												<input type="file" class="form-control" id="jadwal" name="jadwal">
+                                                <span id="warningempty" class="text-warning" style="display:none;">File tidak boleh kosong</span>
+											</div>
+											<div id="form-group" class="form-group">
+												<label for="recipient-name" class="control-label"><a target="blank" href="https://docs.google.com/spreadsheets/d/1GQfmHUZYrXiphIuVPbJ9UsZk7E2rdD7rnj26VKL6Lhs">Download Sample File</a></label>
+                                                <label for="recipient-name" class="control-label">Download Sample File</a></label>
+											</div>
+											<div class="form-group" id="loadingbar" name="loadingbar" style="text-align:center;display:none;">
+												<img src="<?php echo base_url(); ?>assets/loading3.gif" width="50%"/>
+											</div>
+										</div>
+										<div class="modal-footer">
+                                            <a onclick="valImportJadwal()" name="btnSubmit" id="btnSubmit" class="btn waves-effect waves-light btn-outline-success"> <i class="fa fa-check"></i> Processs</a>
+										</div>
+									</form>
+								</div>
+							</div>
+						</div>
                         <div class="modal fade" id="addPinpoint" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel1">
                             <div class="modal-dialog" role="document">
                                 <div class="modal-content">
@@ -448,6 +478,70 @@
 					alert("Maaf terjadi kendala dalam system kami.");
 				}
 			});
+		}
+
+        function valImportJadwal() {
+            $("#btnSubmitLoading").show();
+            $("#loadingbar").show();
+            $("#btnSubmit").hide();
+            var file_data = $('#jadwal').prop('files')[0];   
+            
+            if(file_data==undefined){
+                $("#warningempty").show();
+                $("#btnSubmitLoading").hide();
+                $("#loadingbar").hide();
+                $("#btnSubmit").show();
+            }
+            const fileupload = $('#jadwal').prop('files')[0];
+  
+            let formData = new FormData();
+            formData.append('jadwal', fileupload);
+
+            $.ajax({
+                type: 'POST',
+                url: "<?php echo base_url() . 'client/import_jadwal' ?>",
+                data: formData,
+                cache: false,
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                    const feedback = JSON.parse(data);
+                    console.log(feedback);
+                    //alert(feedback.error.unregister_shift);
+                    $("#btnSubmitLoading").hide();
+                    $("#loadingbar").hide();
+                    $("#btnSubmit").show();
+                },
+                error: function () {
+                    alert("Data Gagal Diupload");
+                }
+            });
+            // var formData = new FormData($('#upload_form')[0]);
+            // formData.append('jadwal', $('input[type=file]')[0].files[0]);
+			// console.log(formData);
+            // $.ajax({
+			// 	url: "<?php echo base_url() . 'client/import_jadwal' ?>",
+			// 	method: "POST",
+            //     enctype: 'multipart/form-data',
+			// 	data: formData,
+			// 	success: function(data) {
+            //         const feedback = JSON.parse(data);
+			// 		if (feedback.error !== "") {
+            //             // $("#form_add_employee").removeClass("has-success");
+            //             // $("#form_add_employee").addClass("has-danger");
+            //             // $('#feedback').text(feedback.message);
+            //             alert("ga error.");
+			// 		} else {
+            //             // $("#form_add_employee").addClass("has-success");
+            //             // $("#form_add_employee").removeClass("has-danger");
+            //             // $('#feedback').text(feedback.message);
+            //             alert("Error");
+			// 		}
+			// 	},
+			// 	error: function() {
+			// 		alert("Maaf terjadi kendala dalam system kami.");
+			// 	}
+			// });
 		}
     </script>
 </html>
