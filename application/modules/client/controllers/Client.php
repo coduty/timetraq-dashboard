@@ -582,7 +582,7 @@ class Client extends MX_Controller
 	   }
 	   $this->data["data_absence"] = $this->M_client->getExportAbsences($user_list,$date_start,$date_end,0);
 	   
-	   $this->load->view('v_download_shift',$this->data);
+	   $this->load->view('v_download_shift_csv',$this->data);
   }
 
 	public function export(){

@@ -1,0 +1,24 @@
+<?php
+ 
+ header("Content-type: text/csv");
+ 
+ header("Content-Disposition: attachment; filename=$title.csv");
+ 
+ header("Pragma: no-cache");
+ 
+ header("Expires: 0");
+ 
+echo "Import Shift,".$location_detail['location_name'];
+echo "\n";
+echo "\n";
+echo "Employee ID, Employee Name, ";
+foreach ($period as $date) {
+     echo date_format($date,"Y-m-d").",";
+}
+echo "\n";
+if (count($employee_list) > 0) {
+     foreach ($employee_list as $key => $dt) {
+          echo $dt['nik'].",".$dt['fullname'];
+          echo "\n";
+     }    
+}
