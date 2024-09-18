@@ -2,7 +2,7 @@
  
  header("Content-type: application/vnd-ms-excel");
  
- header("Content-Disposition: attachment; filename=$title.xls");
+ header("Content-Disposition: attachment; filename=$title.xlsx");
  
  header("Pragma: no-cache");
  
@@ -28,10 +28,8 @@
 <table>
      <thead>
           <tr>
-               <th class="tableData" colspan="20">Import Shift</th>
-          </tr>
-          <tr>
-               <th class="tableData" colspan="20"><?=$location_detail['location_name']?></th>
+               <th class="tableData">Import Shift</th>
+               <th class="tableData"><?=$location_detail['location_name']?></th>
           </tr>
           <tr>
                <th class="tableData"></th>
