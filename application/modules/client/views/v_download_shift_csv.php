@@ -1,13 +1,16 @@
 <?php
+ob_flush();
 error_reporting(0);
 header("Content-type: text/csv");
 header("Content-Disposition: attachment; filename=$title.csv");
-header("Pragma: no-cache");
-header("Expires: 0");
 // clean output buffer
-ob_end_clean();
-echo trim("Import Shift," . $location_detail["location_name"]);
-echo ",";
+ob_start();
+echo ",,";
+foreach ($period as $date) {
+    echo ",";
+}
+echo "\n";
+echo trim("Import Shift," . $location_detail["location_name"]). ",";
 foreach ($period as $date) {
     echo ",";
 }
@@ -35,4 +38,4 @@ if (count($employee_list) > 0) {
 // flush buffer
 ob_flush();
 exit();
-?>
+
