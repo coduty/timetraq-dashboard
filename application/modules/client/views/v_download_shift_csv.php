@@ -5,11 +5,6 @@ header("Content-type: text/csv");
 header("Content-Disposition: attachment; filename=$title.csv");
 // clean output buffer
 ob_start();
-echo ",,";
-foreach ($period as $date) {
-    echo ",";
-}
-echo "\n";
 echo trim("Import Shift," . $location_detail["location_name"]). ",";
 foreach ($period as $date) {
     echo ",";
