@@ -7,7 +7,15 @@ header("Pragma: no-cache");
 header("Expires: 0");
 
 echo "Import Shift," . $location_detail["location_name"];
+echo ",";
+foreach ($period as $date) {
+    echo ",";
+}
 echo "\n";
+echo ",,";
+foreach ($period as $date) {
+    echo ",";
+}
 echo "\n";
 echo "Employee ID, Employee Name, ";
 foreach ($period as $date) {
@@ -17,6 +25,10 @@ echo "\n";
 if (count($employee_list) > 0) {
     foreach ($employee_list as $key => $dt) {
         echo $dt["nik"] . "," . $dt["fullname"];
+        echo ",";
+        foreach ($period as $date) {
+            echo ",";
+        }
         echo "\n";
     }
 }
