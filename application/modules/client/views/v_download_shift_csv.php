@@ -1,6 +1,7 @@
 <?php
 
 ob_clean();
+ob_start();
 header("Content-type: text/csv");
 header("Content-Disposition: attachment; filename=$title.csv");
 header("Pragma: no-cache");
@@ -32,3 +33,5 @@ if (count($employee_list) > 0) {
         echo "\n";
     }
 }
+ob_flush();
+?>
