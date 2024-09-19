@@ -4,6 +4,8 @@ header("Content-type: text/csv");
 header("Content-Disposition: attachment; filename=$title.csv");
 header("Pragma: no-cache");
 header("Expires: 0");
+// clean output buffer
+ob_end_clean();
 echo trim("Import Shift," . $location_detail["location_name"]);
 echo ",";
 foreach ($period as $date) {
@@ -30,5 +32,7 @@ if (count($employee_list) > 0) {
         echo "\n";
     }
 }
+// flush buffer
+ob_flush();
 exit();
 ?>
