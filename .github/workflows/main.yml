@@ -23,7 +23,9 @@ jobs:
           port: 22
           script: |
             cd ~/admin
+            rm -rf vendor
             git pull origin master
+            composer install
 
       # Send slack notification
       - name: Send slack notification
