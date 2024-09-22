@@ -1,5 +1,9 @@
 <?php
 defined('BASEPATH') or exit('no direct script access allowed');
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
 class Client extends MX_Controller
 {
 
@@ -610,28 +614,22 @@ class Client extends MX_Controller
 		$this->load->view('v_download',$this->data);
 	}
 
-// 	public function export_bck($location_id)
-//      {
-//         $spreadsheet = new Spreadsheet(); // instantiate Spreadsheet
+	public function export_bck($location_id)
+     {
+		$spreadsheet = new Spreadsheet();
+		$sheet = $spreadsheet->getActiveSheet();
 
-//         $sheet = $spreadsheet->getActiveSheet();
-
-//         // manually set table data value
-//         $sheet->setCellValue('A1', 'Gipsy Danger'); 
-//         $sheet->setCellValue('A2', 'Gipsy Avenger');
-//         $sheet->setCellValue('A3', 'Striker Eureka');
-        
-        
-		
-// 		$writer = new Xlsx($spreadsheet); // instantiate Xlsx
+        // manually set table data value
+        $sheet->setCellValue('A1', 'Gipsy Danger'); 
+        $sheet->setCellValue('A2', 'Gipsy Avenger');
+        $sheet->setCellValue('A3', 'Striker Eureka');
  
-//         $filename = 'list-of-jaegers.xlsx'; // set filename for excel file to be exported
- 
-// 		ob_end_clean();
-//         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-//         header('Content-Disposition: attachment;filename="'. $filename );
-//         header('Cache-Control: max-age=0');
+        // $filename = 'list-of-jaegers.xlsx'; // set filename for excel file to be exported
 
-//         $writer->save('php://output'); // download file
-//      }
+		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+		header('Content-Disposition: attachment; filename="Nilai Siswa.xlsx"'); // Set nama file excel nya
+		header('Cache-Control: max-age=0');
+		$writer = new Xlsx($spreadsheet);
+		$writer->save('php://output');
+     }
 }

@@ -7,7 +7,6 @@ namespace Composer\Autoload;
 class ComposerStaticInitf892599efa161687f079ffc1aebd2a7c
 {
     public static $files = array (
-        '2cffec82183ee1cea088009cef9a6fc3' => __DIR__ . '/..' . '/ezyang/htmlpurifier/library/HTMLPurifier.composer.php',
         '320cde22f66dd4f5d3fd621d3e88b98f' => __DIR__ . '/..' . '/symfony/polyfill-ctype/bootstrap.php',
     );
 
@@ -86,16 +85,6 @@ class ComposerStaticInitf892599efa161687f079ffc1aebd2a7c
         ),
     );
 
-    public static $prefixesPsr0 = array (
-        'H' => 
-        array (
-            'HTMLPurifier' => 
-            array (
-                0 => __DIR__ . '/..' . '/ezyang/htmlpurifier/library',
-            ),
-        ),
-    );
-
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
     );
@@ -105,7 +94,6 @@ class ComposerStaticInitf892599efa161687f079ffc1aebd2a7c
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInitf892599efa161687f079ffc1aebd2a7c::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInitf892599efa161687f079ffc1aebd2a7c::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInitf892599efa161687f079ffc1aebd2a7c::$prefixesPsr0;
             $loader->classMap = ComposerStaticInitf892599efa161687f079ffc1aebd2a7c::$classMap;
 
         }, null, ClassLoader::class);
