@@ -36,6 +36,7 @@
                                 <div class="modal fade" id="ImportJadwal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
                                     <div class="modal-dialog" role="document">
                                         <div class="modal-content">
+                                            <!-- <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/download_shift"> -->
                                             <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>client/export_bck/<?= $location_detail['location_id'];?>">
                                                 <div class="modal-header">
                                                     <h4 class="modal-title" id="exampleModalLabel3">Input Jadwal</h4>
