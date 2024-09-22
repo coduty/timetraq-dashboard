@@ -5,3 +5,4 @@ vendor/
 bin/
 deploy/_output
 .idea
+vendor
