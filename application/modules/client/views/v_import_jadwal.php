@@ -234,18 +234,15 @@
                 contentType: false,
                 success: function (data) {
                     const feedback = JSON.parse(data);
-                    // alert(feedback.error.unregistered_shift);
-                    console.log(feedback.error.unregistered_shift);
-                    if(feedback.error.unregistered_shift===undefined){
+                    if($.isEmptyObject(feedback.error)){
                         $("#btnSubmitCheck").show();
                         $("#loadingbar").hide();
                         $("#failed_output_area").hide();
                         $("#success_output_area").show();
                     }else{
-                        var error= feedback.error.unregistered_shift;
                         var blkstr = [];
-                        $.each(error, function(idx2,val2) {                    
-                            blkstr.push(val2);
+                        $.each(feedback.error, function(idx,val) {
+                            blkstr.push(...val);
                         });
 
                         $("#btnSubmitCheck").show();
