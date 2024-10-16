@@ -127,7 +127,6 @@
                 contentType: false,
                 success: function (data) {
                     const feedback = JSON.parse(data);
-                    console.log({feedback});
                     if(feedback.total_data == 0){
                         $("#btnSubmitCheck").show();
                         $("#error_output").text("No data input, please check the file");
@@ -141,8 +140,17 @@
                         $("#success_output_area").show();
                     }else{
                         var blkstr = [];
-                        $.each(feedback.error, function(idx,val) {
-                            blkstr.push(...val);
+                        $.each(feedback.failed_list, function(idx,val) {
+                            $.each(val, function(idx2,val2) {
+                                if (val2?.validation_error) {
+                                    const error_message = (val2?.validation_error ?? []).map((e) => `${e.field.replace("ImportField.", "")} [Expected: ${e.value}]`).join(", ");
+                                    blkstr.push(`Employee Name: ${val2?.data?.fullname ?? "~"} with ID: ${val2?.data?.employee_id ?? "~"} - ${idx2} - ${error_message}`);
+                                } else if (val2?.manager_name) {
+                                    blkstr.push(`${idx2} - Manager Name: ${val2?.manager_name} - Manager NIK: ${val2?.manager_nik}`);
+                                } else {
+                                    blkstr.push(`Unknown Error`);
+                                }
+                            })
                         });
 
                         $("#btnSubmitCheck").show();
