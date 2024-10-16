@@ -573,5 +573,91 @@ class User extends MX_Controller
 		$this->data["data_absence"] = $this->M_client->getExportAbsences(0,$date_start,$date_end,$user_id);
 		$this->data["title"] = "Detail Absence ".$this->data["data"]["email"]." - ".$date_range;
 		$this->load->view('v_download',$this->data);
-   }
+   	}
+	
+	public function import_employee(){
+		$this->data["title"] = "Import Employee";
+		$this->load->view('v_import_employee', $this->data);
+	}
+
+   	public function download_template(){
+		$this->data["title"] = "Import_Employee";
+		$this->load->view('v_download_template', $this->data);
+	}
+
+	public function import_employee_val() {
+		// This is the entire file that was uploaded to a temp location.
+		$tmpfile = $_FILES['employee']['tmp_name'];
+		$filename = basename($_FILES['employee']['name']);
+		$data = array(
+			'file' => curl_file_create($tmpfile, $_FILES['employee']['type'], $filename)
+		);
+		$data1 = array(
+			'file' => '@'.$tmpfile.';filename='.$filename,
+		);
+		// This is the entire file that was uploaded to a temp location.
+		$localFile = $_FILES['employee']['tmp_name'];
+		$fp = fopen($localFile, 'r');
+
+		$body_str=json_encode($data,true);
+		$url=getenv('HOST_API')."/v1/user/import/validate";
+
+			$curl = curl_init();
+			$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_ENCODING => '',
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 0,
+				CURLOPT_FOLLOWLOCATION => true,
+				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_POSTFIELDS => $data,
+				CURLOPT_HTTPHEADER => $token,
+			));
+			
+			$response = curl_exec($curl);
+			curl_close($curl);
+			print_r($response);
+	}
+
+	public function import_employee_confirm() {
+		// This is the entire file that was uploaded to a temp location.
+		$tmpfile = $_FILES['employee']['tmp_name'];
+		$filename = basename($_FILES['employee']['name']);
+		$data = array(
+			'file' => curl_file_create($tmpfile, $_FILES['employee']['type'], $filename)
+		);
+		$data1 = array(
+			'file' => '@'.$tmpfile.';filename='.$filename,
+		);
+		// This is the entire file that was uploaded to a temp location.
+		$localFile = $_FILES['employee']['tmp_name'];
+
+		$fp = fopen($localFile, 'r');
+
+		$body_str=json_encode($data,true);
+		$url=getenv('HOST_API')."/v1/user/import";
+
+			$curl = curl_init();
+			$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+			curl_setopt_array($curl, array(
+				CURLOPT_URL => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_ENCODING => '',
+				CURLOPT_MAXREDIRS => 10,
+				CURLOPT_TIMEOUT => 0,
+				CURLOPT_FOLLOWLOCATION => true,
+				CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+				CURLOPT_CUSTOMREQUEST => 'POST',
+				CURLOPT_POSTFIELDS => $data,
+				CURLOPT_HTTPHEADER => $token,
+			));
+			
+			$response = curl_exec($curl);
+			curl_close($curl);
+			$result=json_decode($response,true);
+			print_r($response);
+	}
 }

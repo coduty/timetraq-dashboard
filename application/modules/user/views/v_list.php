@@ -55,7 +55,7 @@
 					<div class="card-body">
 						<div class="row">
 							<div class="col-md-3 col-xs-6 b-r"> 
-								<a href='' data-toggle="modal" data-target="#ImportEmployee" type="button" class="btn btn-success"><i class="fa fa-plus"></i> Import Employee</a>
+								<a href='<?php echo base_url(); ?>user/import_employee' type="button" class="btn btn-success"><i class="fa fa-plus"></i> Import Employee</a>
 								<a href='' data-toggle="modal" data-target="#ImportApproval" type="button" class="btn btn-info"><i class="fa fa-check"></i> Import Approval Line</a>
 							</div>
 							<div class="col-md-3 col-xs-6 b-r"></div>
