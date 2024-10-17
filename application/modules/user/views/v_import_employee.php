@@ -133,7 +133,7 @@
                         $("#loadingbar").hide();
                         $("#failed_output_area").show();
                         $("#success_output_area").hide();
-                    } else if($.isEmptyObject(feedback.error)){
+                    } else if($.isEmptyObject(feedback.failed_list)){
                         $("#btnSubmitCheck").show();
                         $("#loadingbar").hide();
                         $("#failed_output_area").hide();
