@@ -27,50 +27,50 @@
 <table class="tableData1">
      <thead>
           <tr>
-               <th>Employee ID*</th>
-               <th>Employee Name*</th>
-               <th>Barcode</th>
-               <th>Organization*</th>
-               <th>Location ID</th>
-               <th>Job Level*</th>
-               <th>Job Position*</th>
-               <th>Position Level ID</th>
-               <th>Join Date*</th>
-               <th>Resign Date</th>
-               <th>Status*</th>
-               <th>End Date</th>
-               <th>Sign Date*</th>
-               <th>Email*</th>
-               <th>Birthdate</th>
-               <th>Birthplace</th>
-               <th>Citizen ID Address*</th>
-               <th>Residential Address</th>
-               <th>NPWP</th>
-               <th>PTKP Status</th>
-               <th>Employee Tax Status</th>
-               <th>Tax Config</th>
-               <th>Bank Name</th>
-               <th>Bank Account</th>
-               <th>Bank Account Holder</th>
-               <th>BPJS Ketenagakerjaan</th> 
-               <th>BPJS Kesehatan</th>
-               <th>Citizen ID*</th>
-               <th>No HP*</th>
-               <th>Telp Rumah</th>
-               <th>Branch Name</th>
-               <th>Religion*</th>
-               <th>Gender*</th>
-               <th>Marital Status*</th>
-               <th>Nationality Code</th>
-               <th>Currency</th>
-               <th>Length Of Service</th>
-               <th>Payment Schedule</th>
-               <th>Approval Line</th>
-               <th>Manager</th>
-               <th>Grade</th>
-               <th>Class</th>
-               <th>Profile Picture</th> 
-               <th>Group FFI</th>
+                <th>employee_id*</th>
+                <th>fullname*</th>
+                <th>barcode</th>
+                <th>organization*</th>
+                <th>location_id</th>
+                <th>job_level*</th>
+                <th>job_position*</th>
+                <th>position_level_id</th>
+                <th>join_date*</th>
+                <th>resign_date</th>
+                <th>status*</th>
+                <th>end_date</th>
+                <th>sign_date*</th>
+                <th>email*</th>
+                <th>birthdate</th>
+                <th>birthplace</th>
+                <th>citizen_id_address*</th>
+                <th>residential_address</th>
+                <th>npwp</th>
+                <th>ptkp_status</th>
+                <th>employee_tax_status</th>
+                <th>tax_config</th>
+                <th>bank_name</th>
+                <th>bank_account</th>
+                <th>bank_account_holder</th>
+                <th>bpjs_ketenagakerjaan</th>
+                <th>bpjs_kesehatan</th>
+                <th>citizen_id*</th>
+                <th>no_hp*</th>
+                <th>telp_rumah</th>
+                <th>branch_name</th>
+                <th>religion*</th>
+                <th>gender*</th>
+                <th>marital_status*</th>
+                <th>nationality_code</th>
+                <th>currency</th>
+                <th>length_of_service</th>
+                <th>payment_schedule</th>
+                <th>manager_name</th>
+                <th>manager_nik</th>
+                <th>grade</th>
+                <th>class</th>
+                <th>profile_picture</th>
+                <th>group_ffi</th>
           </tr>
      </thead>
      <tbody>
