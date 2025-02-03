@@ -375,7 +375,8 @@ class Client extends MX_Controller
 			$dataInsert['time_end'] = $time_end;
 			if ($this->M_client->insert_shift($dataInsert)) {
 				$getLastId = $this->M_client->getLastShiftId();
-				
+				print_r($getLastId);
+				echo $getLastId['id']."<br>";
 				$dataInsertSL = array();
 				$dataInsertSL['shift_id'] = $getLastId['id'];
 				$dataInsertSL['effective_date'] = $effective_date;
