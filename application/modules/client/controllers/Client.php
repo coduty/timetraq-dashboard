@@ -374,6 +374,10 @@ class Client extends MX_Controller
 			$dataInsert['time_start'] = $time_start;
 			$dataInsert['time_end'] = $time_end;
 			if ($this->M_client->insert_shift($dataInsert)) {
+				echo "<br>keluar ini <br>";
+				print_r($this->db->insert_id());
+				die;
+
 				$dataInsertSL = array();
 				$dataInsertSL['shift_id'] = $this->db->insert_id();
 				$dataInsertSL['effective_date'] = $effective_date;
