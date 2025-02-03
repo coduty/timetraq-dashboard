@@ -377,7 +377,7 @@ class Client extends MX_Controller
 				$getLastId = $this->M_client->getLastShiftId();
 				
 				$dataInsertSL = array();
-				$dataInsertSL['shift_id'] = $getLastId;
+				$dataInsertSL['shift_id'] = $getLastId['id'];
 				$dataInsertSL['effective_date'] = $effective_date;
 				$dataInsertSL['location_id'] = $location_id;
 				$dataInsertSL['active'] = $active;
