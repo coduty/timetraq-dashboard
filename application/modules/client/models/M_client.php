@@ -244,7 +244,8 @@ class M_client extends CI_Model
 			$this->db->trans_commit();
 			$result = true;
 		}
-		print_r($result);
+		echo "ada nggak ya idnya <br>";
+		print_r($this->db->insert_id());
 		return $result;
 	}
 
