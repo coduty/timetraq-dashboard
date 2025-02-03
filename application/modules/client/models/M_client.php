@@ -244,8 +244,22 @@ class M_client extends CI_Model
 			$this->db->trans_commit();
 			$result = true;
 		}
-		echo "ada nggak ya idnya <br>";
-		print_r($this->db->insert_id());
+		return $result;
+	}
+
+	public function getLastShiftId()
+	{
+		$result = array();
+		$this->db->select('id');
+		$this->db->from('shifts');
+		$this->db->order_by('id', 'DESC');
+		$this->db->limit(1);
+		$query = $this->db->get();
+
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
 		return $result;
 	}
 
