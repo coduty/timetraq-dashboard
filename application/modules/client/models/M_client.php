@@ -244,7 +244,7 @@ class M_client extends CI_Model
 			$this->db->trans_commit();
 			$result = true;
 		}
-
+		print_r($result);
 		return $result;
 	}
 
