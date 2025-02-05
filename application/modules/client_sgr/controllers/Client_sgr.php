@@ -27,9 +27,10 @@ class Client_sgr extends MX_Controller
 
 		//Get Group Action Privillege
 		$menu_id = $this->M_menu->getSubMenuId($menuPrivillege, $this->uri->segment(1));
-		$accessPrivillege = $this->M_menu->getAccessPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
-		$this->data['access_privillege'] = $accessPrivillege;
+		$this->data['access_privillege'] = $this->M_menu->getAccessPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
+		$this->data['element_privillege'] = $this->M_menu->getAccessElementPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
 		//--End User Group Privillege
+		
 		$this->data['msg'] = "";
 
 		$this->load->model('M_client_sgr');
@@ -39,12 +40,16 @@ class Client_sgr extends MX_Controller
 
 	public function index()
 	{
-		$user_detail = $this->M_client_sgr->getdetailuser($this->session->userdata('logged_in')['USER_ID']);
-		$this->data["client_detail"] = $this->M_client_sgr->getClientById($user_detail['client_id']);
-		$this->data["location_list"] = $this->M_client_sgr->getListClientLocation($user_detail['client_id']);
-		$this->data["address"] = json_decode($this->data["client_detail"]["address"], true);
-		$this->data["pic"] = json_decode($this->data["client_detail"]["pic"], true);
-		$this->load->view('v_detail', $this->data);
+		if (empty($this->data['access_privillege'])) {
+			$this->load->view('partial/v_forbidden', $this->data);
+		} else {
+			$user_detail = $this->M_client_sgr->getdetailuser($this->session->userdata('logged_in')['USER_ID']);
+			$this->data["client_detail"] = $this->M_client_sgr->getClientById($user_detail['client_id']);
+			$this->data["location_list"] = $this->M_client_sgr->getListClientLocation($user_detail['client_id']);
+			$this->data["address"] = json_decode($this->data["client_detail"]["address"], true);
+			$this->data["pic"] = json_decode($this->data["client_detail"]["pic"], true);
+			$this->load->view('v_detail', $this->data);
+		}
 	}
 
 	public function detail_location($location_id=0)
