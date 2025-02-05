@@ -27,9 +27,10 @@ class Announcement extends MX_Controller
 
 		//Get Group Action Privillege
 		$menu_id = $this->M_menu->getSubMenuId($menuPrivillege, $this->uri->segment(1));
-		$accessPrivillege = $this->M_menu->getAccessPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
-		$this->data['access_privillege'] = $accessPrivillege;
+		$this->data['access_privillege'] = $this->M_menu->getAccessPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
+		$this->data['element_privillege'] = $this->M_menu->getAccessElementPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
 		//--End User Group Privillege
+
 		$this->data['msg'] = "";
 
 		$this->load->model('M_announcement');
@@ -39,8 +40,12 @@ class Announcement extends MX_Controller
 
 	public function index()
 	{
-		$this->data["announcement_list"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'],getenv('HOST_API')."/v1/announcement"),true);
-		$this->load->view('v_list', $this->data);
+		if (empty($this->data['access_privillege'])) {
+			$this->load->view('partial/v_forbidden', $this->data);
+		} else {
+			$this->data["announcement_list"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'],getenv('HOST_API')."/v1/announcement"),true);
+			$this->load->view('v_list', $this->data);
+		}
 	}
 
 	public function detail_location($location_id=0)

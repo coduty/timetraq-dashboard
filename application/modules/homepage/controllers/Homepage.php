@@ -20,14 +20,13 @@
 			
 			//Group Menu Privillege
 			$menuPrivillege = $this->M_menu->getMenuByGroup($this->session->userdata('logged_in')['USER_GROUP_ID']);
-			//echo "ini nih ".$this->session->userdata('logged_in')['USER_GROUP_ID']."<br>";
-			//var_dump($menuPrivillege);die;
 			$this->data['menu_privillege'] = $menuPrivillege;		
 			$this->data['user_profile'] = $this->session->userdata('logged_in');
+
 			//Get Group Action Privillege
-			$menu_id = $this->M_menu->getSubMenuId($menuPrivillege,$this->uri->segment(1));
-			$accessPrivillege = $this->M_menu->getAccessPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'],$menu_id);
-			$this->data['access_privillege'] = $accessPrivillege;
+			$menu_id = $this->M_menu->getSubMenuId($menuPrivillege, $this->uri->segment(1));
+			$this->data['access_privillege'] = $this->M_menu->getAccessPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
+			$this->data['element_privillege'] = $this->M_menu->getAccessElementPrivellege($this->session->userdata('logged_in')['USER_GROUP_ID'], $menu_id);
 			//--End User Group Privillege
 			
 			$this->data['msg'] = "";

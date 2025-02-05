@@ -41,7 +41,7 @@ class M_user_group extends CI_Model {
 		$result = array();
 		$this->db->select('*');
 		$this->db->from('user_group');
-		$this->db->where('user_group_id', $user_group_id);
+		$this->db->where('id', $user_group_id);
 		$this->db->limit(1);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {
