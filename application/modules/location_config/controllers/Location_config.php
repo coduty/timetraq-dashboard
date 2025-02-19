@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') or exit('no direct script access allowed');
 
-class Payroll extends MX_Controller
+class Location_config extends MX_Controller
 {
 	
 	public function __construct()
@@ -33,8 +33,9 @@ class Payroll extends MX_Controller
 
 		$this->data['msg'] = "";
 
-		$this->load->model('M_Payroll');
+		$this->load->model('M_location_config');
 		$this->load->model('user/M_user');
+		$this->load->model('client/M_client');
 
 	}
 
@@ -43,22 +44,26 @@ class Payroll extends MX_Controller
 		if (empty($this->data['access_privillege'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
-			$this->data["Payroll_list"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'],getenv('HOST_API')."/v1/account/1"),true);
-			$this->data["payroll"] = $this->data["Payroll_list"]["config"]["payroll"];
-			$this->data["deduction"] = $this->data["Payroll_list"]["config"]["payroll"]["deduction"];
-			$this->data["allowance"] = $this->data["Payroll_list"]["config"]["payroll"]["allowance"];
+			$this->data["location_list"] = $this->M_location_config->getListLocation(0);
+			
 			$this->load->view('v_list', $this->data);
 		}
 	}
 
 	public function detail_location($location_id=0)
 	{
-		$this->data["location_detail"] = $this->M_client_sgr->getLocationById($location_id);
-		$this->data["employee_list"] = $this->M_client_sgr->getListEmployeeByLocationId($location_id);
-		//print_r($this->data["employee_list"]);echo '<br>';
-		$this->data["pinpoint"] = json_decode($this->data["location_detail"]["pinpoint"], true);
-		//print_r($this->data["pinpoint"]);die;
-		$this->data["shift"] = json_decode($this->data["location_detail"]["available_shifts"], true);
+		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
+		$this->data["location_id"] = $location_id;
+		// Master Config
+		$this->data["Payroll_list"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'], getenv('HOST_API') . "/v1/account/config"), true);
+		$this->data["allowance"] = isset($this->data["Payroll_list"]["payroll"]["allowance"]) ? $this->data["Payroll_list"]["payroll"]["allowance"] : [];
+		$this->data["deduction"] = isset($this->data["Payroll_list"]["payroll"]["deduction"]) ? $this->data["Payroll_list"]["payroll"]["deduction"] : [];
+
+		// Location Config
+		$this->data["Location_Payroll_list"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'], getenv('HOST_API') . "/v1/location/config/" . $location_id), true);
+		$this->data["location_allowance"] = isset($this->data["Location_Payroll_list"]["payroll"]["allowance"]) ? $this->data["Location_Payroll_list"]["payroll"]["allowance"] : [];
+		$this->data["location_deduction"] = isset($this->data["Location_Payroll_list"]["payroll"]["deduction"]) ? $this->data["Location_Payroll_list"]["payroll"]["deduction"] : [];
+
 		$this->load->view('v_detail_location', $this->data);
 	}
 
@@ -79,36 +84,20 @@ class Payroll extends MX_Controller
 
 	public function save()
 	{
+		$data["payroll"]["allowance"] = json_decode($this->input->post('checked_allowance'), true);
+		$data["payroll"]["deduction"] = json_decode($this->input->post('checked_deduction'), true);
+		$location_id = $this->input->post('location_id');
+		$data = json_encode($data,1);
 
-		$btnSubmit = $this->input->post('btnSubmit');
-		$name = $this->input->post('judul');
-		$content = $this->input->post('content');
-		$active = ($this->input->post('active')=='on' ? "active" : "inactive");
-		$date_range = $this->input->post('daterange');
-		$date_range_exp = explode(' - ',(string)$date_range);
-		$active_start = $date_range_exp[0];
-		$active_end = $date_range_exp[1];
-
-		if ($btnSubmit == 'save') {
-
-			//process insert
-			$dataInsert = array();
-			$dataInsert['name'] = $name;
-			$dataInsert['content'] = $content;
-			$dataInsert['status'] = $active;
-			$dataInsert['active_start'] = $active_start;
-			$dataInsert['active_end'] = $active_end;
-
-			$body_str=json_encode($dataInsert,true);
-			$url=getenv('HOST_API')."/v1/Payroll";
-			$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$body_str),true);
-			if($result['status']==true){
-				$this->session->set_flashdata('success', 'Selamat, Pengumuman Berhasil Diinput!');
-			}else{
-				$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
-			}
-			redirect('Payroll');
+		// Hit update config
+		$url=getenv('HOST_API')."/v1/location/config/".$location_id;
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$data),true);
+		if($result['status']==true){
+			$this->session->set_flashdata('success', 'Selamat, Config Lokasi Berhasil Diubah!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
 		}
+		redirect('location_config/detail_location/'.$location_id);
 	}
 
 	public function del($id)
@@ -143,16 +132,29 @@ class Payroll extends MX_Controller
 
 	function view_data_query()
 	{
-		$query  = "SELECT a.*, b.jumlah_location
-					from clients a 
-					Left JOIN (
-						SELECT account_client_id, count(id) as jumlah_location
-						FROM client_locations GROUP BY account_client_id) b on a.id=b.account_client_id";
-		$search = array('name', 'email');
+		$location = $this->input->post('location');
+		$query  = "SELECT *
+					from vw_employee_placement_location";
+		$search = array('fullname', 'email');
 		$where = null;
-		$isWhere = null;
+		$isWhere = "location_id=".$location;
 		$isGroupBy = null;
 		header('Content-Type: application/json');
 		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
+	}
+
+	function get_allowance_deduction()
+	{
+		$location_id = $this->input->post('location');
+
+		// Location Config
+		$this->data["Location_Payroll_list"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'], getenv('HOST_API') . "/v1/location/config/" . $location_id), true);
+		$this->data["location_allowance"] = isset($this->data["Location_Payroll_list"]["payroll"]["allowance"]) ? $this->data["Location_Payroll_list"]["payroll"]["allowance"] : [];
+		$this->data["location_deduction"] = isset($this->data["Location_Payroll_list"]["payroll"]["deduction"]) ? $this->data["Location_Payroll_list"]["payroll"]["deduction"] : [];
+		
+		// Set header response sebagai JSON
+		header('Content-Type: application/json');
+		echo json_encode($this->data["Location_Payroll_list"]);
+		exit; // Pastikan tidak ada output tambahan
 	}
 }
