@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') or exit('no direct script access allowed');
 
-class M_payroll extends CI_Model
+class M_location_config extends CI_Model
 {
 
 	public function __construct()
@@ -26,13 +26,15 @@ class M_payroll extends CI_Model
 		return $result;
 	}
 
-	public function getListLocation($client_id)
+	public function getListLocation($client_id=0)
 	{
 
 		$result = null;
 		$this->db->select('*');
 		$this->db->from('client_locations');
-		$this->db->where('account_client_id', $client_id);
+		if($client_id!=0){
+			$this->db->where('account_client_id', $client_id);
+		}
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
