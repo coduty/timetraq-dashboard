@@ -134,10 +134,10 @@ class Location_config extends MX_Controller
 	{
 		$location = $this->input->post('location');
 		$query  = "SELECT *
-					from vw_employee_placement_location";
+					from vw_employee_placement_location_resign";
 		$search = array('fullname', 'email');
 		$where = null;
-		$isWhere = "location_id=".$location;
+		$isWhere = "location_id=".$location." AND resign_date is null";
 		$isGroupBy = null;
 		header('Content-Type: application/json');
 		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
