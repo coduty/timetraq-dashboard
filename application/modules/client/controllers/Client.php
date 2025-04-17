@@ -161,8 +161,15 @@ class Client extends MX_Controller
 				$dataInsert['email'] = $email;
 				$dataInsert['phone_number'] = $phone_number;
 				$dataInsert['address'] = $arr_address;
-				if ($this->M_client->insert_client($dataInsert)) {
-					redirect('client');
+				$new_client_id = $this->M_client->insert_client($dataInsert);
+				if ($new_client_id) {
+					$dataInsert['client_id'] = $new_client_id;
+					if ($this->M_client->insert_account_client($dataInsert)) {
+						redirect('client');
+					} else {
+						$this->load->library('form_validation');
+						$this->load->view('v_form', $this->data);
+					}
 				} else {
 					$this->load->library('form_validation');
 					$this->load->view('v_form', $this->data);

@@ -173,6 +173,9 @@ class M_client extends CI_Model
 			$this->db->set('phone_number', $arr['phone_number']);
 			$this->db->set('created_at', date("Y-m-d H:i:s"));
 			$this->db->insert('clients');
+
+			$insert_id = $this->db->insert_id(); // ambil ID dari insert terakhir
+        	$this->db->trans_complete();
 		}
 
 		$this->db->trans_complete();
@@ -182,7 +185,7 @@ class M_client extends CI_Model
 			$result = false;
 		} else {
 			$this->db->trans_commit();
-			$result = true;
+			$result = $insert_id;
 		}
 
 		return $result;
@@ -201,6 +204,26 @@ class M_client extends CI_Model
 			$this->db->set('pinpoint', $arr['pinpoint']);
 			$this->db->set('created_at', date("Y-m-d H:i:s"));
 			$this->db->insert('client_locations');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}
+
+	public function insert_account_client($arr)
+	{
+		$result = false;
+		if (count($arr) > 0) {
+			$this->db->trans_start();
 
 			$this->db->set('account_id', 1);
 			$this->db->set('client_id', $arr['client_id']);
