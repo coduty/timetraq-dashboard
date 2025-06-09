@@ -64,6 +64,7 @@
                                         <div id="form-group" class="form-group">
                                             <label for="recipient-name" class="control-label">Import Jadwal</label>
                                             <input type="file" class="form-control" id="jadwal" name="jadwal" required>
+                                            <input type="hidden" class="form-control" id="process_id" name="process_id">
                                             <span id="warningempty" class="text-danger" style="display:none;">File tidak boleh kosong</span>
                                         </div>
                                         <div class="form-group" id="loadingbar" name="loadingbar" style="text-align:center;display:none;">
@@ -153,9 +154,9 @@
         e.stopPropagation();
         input.clockpicker('show').clockpicker('toggleView', 'minutes');
     });
-    if (/mobile/i.test(navigator.userAgent)) {
-        $('input').prop('readOnly', true);
-    }
+    // if (/mobile/i.test(navigator.userAgent)) {
+    //     $('input').prop('readOnly', true);
+    // }
     // Colorpicker
     $(".colorpicker").asColorPicker();
     $(".complex-colorpicker").asColorPicker({
@@ -239,6 +240,7 @@
                         $("#loadingbar").hide();
                         $("#failed_output_area").hide();
                         $("#success_output_area").show();
+                        $('#process_id').val(feedback.process_id);
                     }else{
                         var blkstr = [];
                         $.each(feedback.error, function(idx,val) {
@@ -257,21 +259,19 @@
      function ImportJadwal() {
             $("#loadingbar_import").show();
             $("#btnSubmitCheck").hide();
-            var file_data = $('#jadwal').prop('files')[0];   
             
-            if(file_data==undefined){
-                $("#warningempty").show();
-                $("#loadingbar_import").hide();
-                $("#btnSubmitCheck").show();
-            }
-            const fileupload = $('#jadwal').prop('files')[0];
-  
+            var process_id = $('#process_id').val();
+            // if(process_id==undefined){
+            //     $("#warningempty").show();
+            //     $("#loadingbar_import").hide();
+            //     $("#btnSubmitCheck").show();
+            // }
             let formData = new FormData();
-            formData.append('jadwal', fileupload);
+            formData.append('process_id', process_id);
 
             $.ajax({
                 type: 'POST',
-                url: "<?php echo base_url() . 'client/import_jadwal_confirm' ?>",
+                url: "<?php echo base_url() . 'client/import_jadwal_confirm_new' ?>",
                 data: formData,
                 cache: false,
                 processData: false,

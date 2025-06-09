@@ -232,6 +232,35 @@ class Client extends MX_Controller
 			print_r($response);
 	}
 
+	public function import_jadwal_confirm_new()
+	{
+		$import_unique_key = $this->input->post('process_id');
+		$postData = array('process_id' => $import_unique_key);
+
+		$body_str=json_encode($postData,true);
+		$url=getenv('HOST_API')."/v2/employee/schedule/import";
+
+		$curl = curl_init();
+		$token= array('Authorization: Bearer '.$this->session->userdata('logged_in')['TOKEN']);	
+		curl_setopt_array($curl, array(
+			CURLOPT_URL => $url,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_ENCODING => '',
+			CURLOPT_MAXREDIRS => 10,
+			CURLOPT_TIMEOUT => 0,
+			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+			CURLOPT_CUSTOMREQUEST => 'PUT',
+			CURLOPT_POSTFIELDS => $body_str,
+			CURLOPT_HTTPHEADER => $token,
+		));
+		
+		$response = curl_exec($curl);
+		curl_close($curl);
+		$result=json_decode($response,true);
+		print_r($response);
+	}
+
 	public function import_jadwal_confirm()
 	{
 		// This is the entire file that was uploaded to a temp location.
