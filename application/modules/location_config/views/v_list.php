@@ -60,6 +60,7 @@
 					<div class="card-body">
 						<div class="table-responsive">
                             <h4 class="card-title" style="color:green;font-weight: bold;" name="location_name" id="location_name"></h4>
+                            <button id="reloadButton" class="btn btn-sm btn-primary">Reload</button>
                             <hr>
                             <h4 class="card-title" style="font-weight:bold;">Allowance & Deduction</h4>
                             <div id="allowance-deduction-section" class="card">
@@ -98,17 +99,20 @@
 
                             <h4 class="card-title" style="font-weight:bold;">List Employee</h4>
                             <h5 class="card-subtitle" id="total_employee"></h5>
+                            <hr>
+                            <div class="card-body" id="pilih-bulan">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5 class="card-title"> Pilih Bulan</h5>
+                                        <h6 class="card-subtitle"> Pilih bulan untuk generate payroll</h6>
+                                        <input type="text" id="monthYearPicker">
+                                    </div>
+                                </div>
+                            </div>
+                        </select>
 							<table id="table-query" class="table table-bordered table-striped" style="width: 100%;">
-								<thead>
-									<tr>
-                                        <th style="width: 50px;">No.</th>
-										<th style="width: 70px;">Name</th>
-										<th style="width: 50px;">NIK</th>
-                                        <th style="width: 100px;">Email</th>
-										<th style="width: 70px;">Action</th>
-									</tr>
-								</thead>
-								<tbody></tbody>
+                                <thead></thead>
+								<tbody><tr><td colspan='4' class='text-center'>No Data Available</td></tr></tbody>
 							</table>
 						</div>
 					</div>                         
@@ -188,99 +192,210 @@
 <!-- ============================================================== -->
 <script src="<?php echo base_url(); ?>plugins/bootstrap-tagsinput/dist/bootstrap-tagsinput.min.js"></script>
 <script src="<?php echo base_url(); ?>plugins/select2/dist/js/select2.full.min.js" type="text/javascript"></script>
+<!-- Date Picker Plugin JavaScript -->
+<script src="<?php echo base_url(); ?>plugins/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
+
 <script>
     jQuery(document).ready(function() {
         $('#editConfig').hide();
         $('#myBR').hide();
+        $('#reloadButton').hide();
+        $('#pilih-bulan').hide();
 
         // For select 2
         $(".select2").select2();
         $('.selectpicker').selectpicker();
     });
+    // Date Picker
+    jQuery('.mydatepicker, #datepicker').datepicker();
+    jQuery('#datepicker-autoclose').datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    jQuery('#date-range').datepicker({
+        toggleActive: true
+    });
+    jQuery('#datepicker-inline').datepicker({
+        todayHighlight: true
+    });
+    $('#monthYearPicker').datepicker({
+        changeMonth: true,
+        changeYear: true,
+        showButtonPanel: true,
+        dateFormat: 'mm-yy',
+        onClose: function(dateText, inst) { 
+            var month = $("#ui-datepicker-div .ui-datepicker-month :selected").val();
+            var year = $("#ui-datepicker-div .ui-datepicker-year :selected").val();
+            $(this).val($.datepicker.formatDate('mm-yy', new Date(year, month, 1)));
+        }
+    }).focus(function () {
+        $(".ui-datepicker-calendar").hide();
+    });
 </script>
 
 <script>
     var tabel = null;
-    function chooseLocation() {
+    // function chooseLocation() {
+    //     $("#table-query tbody").html("<tr><td colspan='4' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
+    //     var select = document.getElementById("location");
+    //     var selectedText = select.options[select.selectedIndex].text; 
+    //     $('#location_name').text(selectedText);
+    //     $('#reloadButton').show();
         
-        // Ambil teks dari option yang dipilih
+    //     // Tambahkan tombol reload jika belum ada
+    //     if ($('#reloadButton').length === 0) {
+    //         $('#location_name').after('<button id="reloadButton" class="btn btn-sm btn-primary">Reload</button>');
+    //     }
+
+    //     // Event listener untuk tombol reload
+    //     $('#reloadButton').off('click').on('click', function() {
+    //         loadAllowanceDeduction($('#location').val());
+    //     });
+
+    //     $('#editConfig').show();
+    //     $('#myBR').show();
+    //     $('#editConfig').attr('href', '<?= base_url('location_config/detail_location'); ?>' + '/' + $('#location').val());
+    //     $('#editConfig').attr('target', 'blank');
+
+    //     // Jika DataTable sudah ada, hapus terlebih dahulu sebelum inisialisasi ulang
+    //     if ($.fn.DataTable.isDataTable('#table-query')) {
+    //         $('#table-query').DataTable().destroy();
+    //         $('#table-query').empty(); // Opsional: Membersihkan isi tabel sebelum diinisialisasi ulang
+    //     }
+
+    //     tabel = $('#table-query').DataTable({
+    //         "processing": true,
+    //         "responsive": true,
+    //         "serverSide": true,
+    //         "ordering": true,
+    //         "order": [[0, 'asc']],
+    //         "ajax": {
+    //             "url": "<?= base_url('location_config/view_data_query');?>",
+    //             "type": "POST",
+    //             "data": function(d) { d.location = $('#location').val(); }
+    //         },
+    //         "drawCallback": function(settings) {
+    //             var total = settings.json.recordsTotal;
+    //             $('#total_employee').text("Total Employee: " + total);
+    //             loadAllowanceDeduction($('#location').val());
+    //         },
+    //         "deferRender": true,
+    //         "aLengthMenu": [[25, 50, 100],[25, 50, 100]],
+    //         "columns": [
+    //             {"data": 'user_id', "sortable": false, 
+    //                 render: function (data, type, row, meta) {
+    //                     return meta.row + meta.settings._iDisplayStart + 1;
+    //                 }  
+    //             },
+    //             { "data": "fullname" },
+    //             { "data": "nik" },
+    //             { "data": "email" },
+    //             // { "data": "user_id",
+    //             //     "render": function(data, type, row, meta) {
+    //             //         var action = "<a href='#' class='btn btn-sm btn-primary detail-btn' data-id='"+row.user_id+"' data-name='"+row.fullname+"' data-nik='"+row.nik+"' data-email='"+row.email+"'>Detail</a>";
+    //             //         return action;
+    //             //     }
+    //             // }
+    //         ]
+    //     });
+    // }
+    
+    // function loadAllowanceDeduction(location_id) {
+    //     // Tampilkan loading saat data sedang diambil
+    //     $("#allowance-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
+    //     $("#deduction-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
+
+    //     $.ajax({
+    //         url: "<?= base_url('location_config/get_allowance_deduction'); ?>",
+    //         type: "POST",
+    //         data: { location: location_id },
+    //         dataType: "json",
+    //         success: function(response) {
+    //             console.log(response);
+    //             let allowanceHTML = "";
+    //             let deductionHTML = "";
+    //             let alldedHead = " <th rospan=2 style='width: 50px;'>No.</th> <th rospan=2 style='width: 70px;'>Name</th><th rospan=2 style='width: 50px;'>NIK</th><th style=width: 100px;>Email</th>";
+
+    //             if (response && response.payroll) {
+    //                 if (response.payroll.allowance && response.payroll.allowance.length > 0) {
+    //                     response.payroll.allowance.forEach((item, index) => {
+    //                         allowanceHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
+    //                         alldedHead += `<td>${item}</td>`;
+    //                     });
+    //                 } else {
+    //                     allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+    //                     alldedHead += `<td>-</td>`;
+    //                 }
+
+    //                 if (response.payroll.deduction && response.payroll.deduction.length > 0) {
+    //                     response.payroll.deduction.forEach((item, index) => {
+    //                         deductionHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
+    //                         alldedHead += `<td>${item}</td>`;
+    //                     });
+    //                 } else {
+    //                     deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+    //                     alldedHead += `<td>-</td>`;
+    //                 }
+    //             } else {
+    //                 allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+    //                 deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+    //             }
+    //             // alldedHead += "</tr>";
+
+    //             $("#allowance-table tbody").html(allowanceHTML);
+    //             $("#table-query thead tr").html(alldedHead);
+    //             $("#deduction-table tbody").html(deductionHTML);
+    //             $("#allowance-deduction-section").show();
+    //         },
+    //         error: function(xhr, status, error) {
+    //             console.error("Error loading allowance & deduction: ", error);
+    //             $("#allowance-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
+    //             $("#deduction-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
+    //         }
+    //     });
+    // }
+
+    function chooseLocation() {
+        $("#table-query tbody").html("<tr><td colspan='4' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
         var select = document.getElementById("location");
         var selectedText = select.options[select.selectedIndex].text; 
         $('#location_name').text(selectedText);
+        $('#reloadButton').show();
+        $('#pilih-bulan').show();
+        
+        // Tambahkan tombol reload jika belum ada
+        if ($('#reloadButton').length === 0) {
+            $('#location_name').after('<button id="reloadButton" class="btn btn-sm btn-primary">Reload</button>');
+        }
+
+        // Event listener untuk tombol reload
+        $('#reloadButton').off('click').on('click', function() {
+            loadAllowanceDeduction($('#location').val());
+        });
+
         $('#editConfig').show();
         $('#myBR').show();
         $('#editConfig').attr('href', '<?= base_url('location_config/detail_location'); ?>' + '/' + $('#location').val());
         $('#editConfig').attr('target', 'blank');
 
-        
-        // Jika DataTable sudah ada, cukup reload saja, jangan buat ulang
+        // Jika DataTable sudah ada, hapus terlebih dahulu sebelum inisialisasi ulang
         if ($.fn.DataTable.isDataTable('#table-query')) {
-            $('#table-query').DataTable().ajax.reload();
-            return;
+            $('#table-query').DataTable().destroy();
+            $('#table-query').empty(); // Bersihkan isi tabel sebelum diinisialisasi ulang
         }
 
-        tabel = $('#table-query').DataTable({
-            "processing": true,
-            "responsive":true,
-            "serverSide": true,
-            "ordering": true, // Set true agar bisa di sorting
-            "order": [[ 0, 'asc' ]], // Default sortingnya berdasarkan kolom / field ke 0 (paling pertama)
-            "ajax":
-            {
-                "url": "<?= base_url('location_config/view_data_query');?>",
-                "type": "POST",
-                "data": function(d) { d.location = $('#location').val();}
-            },
-            "drawCallback": function(settings) {
-                var total = settings.json.recordsTotal; // Ambil total employee dari response
-                $('#total_employee').text("Total Employee: " + total);
-                loadAllowanceDeduction($('#location').val());
-            },
-            "deferRender": true,
-            "aLengthMenu": [[25, 50, 100],[ 25, 50, 100]], // Combobox Limit
-            "columns": [
-                {"data": 'user_id',"sortable": false, 
-                    render: function (data, type, row, meta) {
-                        return meta.row + meta.settings._iDisplayStart + 1;
-                    }  
-                },
-                { "data": "fullname" },
-                { "data": "nik" },
-				{ "data": "email" },
-				{ "data": "user_id",
-                "render": function(data, type, row, meta) {
-                    var fname = row.fullname.split(" ")[0]; // Ambil nama depan
-                    var action = "<a href='#' class='btn btn-sm btn-primary detail-btn' data-id='"+row.user_id+"' data-name='"+row.fullname+"' data-nik='"+row.nik+"' data-email='"+row.email+"'>Detail</a>";
-                    return action;
-                }}
-            ],
-			
+        // Load allowance & deduction terlebih dahulu sebelum menampilkan tabel
+        loadAllowanceDeduction($('#location').val()).done(function() {
+            // Setelah loadAllowanceDeduction selesai, baru inisialisasi DataTable
+            initializeDataTable();
         });
+    }
 
-        // Event listener untuk tombol "Detail"
-        $(document).on("click", ".detail-btn", function() {
-            var userId = $(this).data("id");
-            var fullname = $(this).data("name");
-            var nik = $(this).data("nik");
-            var email = $(this).data("email");
-
-            // Set data ke modal
-            $("#employeeName").text(fullname);
-            $("#employeeNik").text(nik);
-            $("#employeeEmail").text(email);
-            $("#userId").val(userId); // Simpan user ID di input hidden
-
-            // Tampilkan modal
-            $("#employeeDetailModal").modal("show");
-        });
-    };
-    
     function loadAllowanceDeduction(location_id) {
         // Tampilkan loading saat data sedang diambil
-        $("#allowance-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
-        $("#deduction-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
-
-        $.ajax({
+        $("#allowance-table tbody, #deduction-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
+        
+        return $.ajax({
             url: "<?= base_url('location_config/get_allowance_deduction'); ?>",
             type: "POST",
             data: { location: location_id },
@@ -289,39 +404,78 @@
                 console.log(response);
                 let allowanceHTML = "";
                 let deductionHTML = "";
+                let alldedHead = "<tr><th rospan=2 style='width: 50px;'>No.</th> <th rospan=2 style='width: 70px;'>Name</th><th rospan=2 style='width: 50px;'>NIK</th><th style=width: 100px;>Email</th>";
 
                 if (response && response.payroll) {
                     if (response.payroll.allowance && response.payroll.allowance.length > 0) {
                         response.payroll.allowance.forEach((item, index) => {
                             allowanceHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
+                            alldedHead += `<th>${item}</th>`;
                         });
                     } else {
                         allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+                        alldedHead += `<th>-</th>`;
                     }
 
                     if (response.payroll.deduction && response.payroll.deduction.length > 0) {
                         response.payroll.deduction.forEach((item, index) => {
                             deductionHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
+                            alldedHead += `<th>${item}</th>`;
                         });
                     } else {
                         deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+                        alldedHead += `<th>-</th>`;
                     }
                 } else {
                     allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
                     deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
                 }
+                alldedHead += "</tr>";
 
                 $("#allowance-table tbody").html(allowanceHTML);
+                $("#table-query thead").html(alldedHead);
+                console.log(alldedHead);
                 $("#deduction-table tbody").html(deductionHTML);
                 $("#allowance-deduction-section").show();
             },
             error: function(xhr, status, error) {
                 console.error("Error loading allowance & deduction: ", error);
-                $("#allowance-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
-                $("#deduction-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
+                $("#allowance-table tbody, #deduction-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
             }
         });
     }
+
+    function initializeDataTable() {
+        $('#table-query').DataTable({
+            "processing": true,
+            "responsive": true,
+            "serverSide": true,
+            "ordering": true,
+            "order": [[0, 'asc']],
+            "ajax": {
+                "url": "<?= base_url('location_config/view_data_query');?>",
+                "type": "POST",
+                "data": function(d) { d.location = $('#location').val(); }
+            },
+            "drawCallback": function(settings) {
+                var total = settings.json.recordsTotal;
+                $('#total_employee').text("Total Employee: " + total);
+            },
+            "deferRender": true,
+            "aLengthMenu": [[25, 50, 100],[25, 50, 100]],
+            "columns": [
+                {"data": 'user_id', "sortable": false, 
+                    render: function (data, type, row, meta) {
+                        return meta.row + meta.settings._iDisplayStart + 1;
+                    }  
+                },
+                { "data": "fullname" },
+                { "data": "nik" },
+                { "data": "email" }
+            ]
+        });
+    }
+
 
 </script>
 
