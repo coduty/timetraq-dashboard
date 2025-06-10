@@ -237,7 +237,6 @@ class Client extends MX_Controller
 		$import_unique_key = $this->input->post('process_id');
 		$postData = array('process_id' => $import_unique_key);
 
-		$body_str=json_encode($postData,true);
 		$url=getenv('HOST_API')."/v2/employee/schedule/import";
 
 		$curl = curl_init();
@@ -251,7 +250,7 @@ class Client extends MX_Controller
 			CURLOPT_FOLLOWLOCATION => true,
 			CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
 			CURLOPT_CUSTOMREQUEST => 'PUT',
-			CURLOPT_POSTFIELDS => $body_str,
+			CURLOPT_POSTFIELDS => $postData,
 			CURLOPT_HTTPHEADER => $token,
 		));
 		
