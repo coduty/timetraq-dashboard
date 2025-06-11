@@ -309,6 +309,25 @@ class M_user extends CI_Model
 		}
 	}
 
+	function get_by_nik($nik)
+    {
+        $this->db->select('*');
+        $this->db->from('vw_employee_placement_location_resign');
+        $this->db->where('nik', $nik);
+        $this->db->limit(1);
+        $query = $this->db->get();
+
+        // Check if a row was found
+        if ($query->num_rows() == 1) {
+            // Use row() to return a single result object. This is the fix.
+            return $query->row(); 
+        } else {
+            // No need for a boolean false, row() returns null if not found,
+            // but returning false is also fine.
+            return false;
+        }
+    }
+
 	function get_tables_query($query,$cari,$where,$iswhere,$isGroupBy)
 	{
 		// Ambil data yang di ketik user pada textbox pencarian

@@ -49,7 +49,7 @@
                         <h4 class="card-title">Pilih Location</h4>
                         <h6 class="card-subtitle"> Pilih location untuk merubah payroll configuration</h6>
                         <select class="select2" name="location" id="location" style="width: 100%" onChange="chooseLocation()">
-                            <option>Pilih Location</option>
+                            <option disabled selected>Pilih Location</option>
                             <?php foreach ($location_list as $data) { ?>
                                 <option value='<?=$data['id']?>'><?=$data['name']?></option>
                             <?php } ?>
@@ -96,20 +96,34 @@
                             <br id="myBR">
                             <hr>
 
-                            <h4 class="card-title" style="font-weight:bold;">List Employee</h4>
-                            <h5 class="card-subtitle" id="total_employee"></h5>
-							<table id="table-query" class="table table-bordered table-striped" style="width: 100%;">
-								<thead>
-									<tr>
-                                        <th style="width: 50px;">No.</th>
-										<th style="width: 70px;">Name</th>
-										<th style="width: 50px;">NIK</th>
-                                        <th style="width: 100px;">Email</th>
-										<th style="width: 70px;">Action</th>
-									</tr>
-								</thead>
-								<tbody></tbody>
-							</table>
+                            <div class="d-flex">
+                                <div style="display:none;" class="col-md-6 form-group" id="month-section">
+                                    <input type="text" class="form-control" id="month-picker" placeholder="Select Month">
+                                    <input type="hidden" class="form-control" id="monthYear">
+                                </div>
+                                <div style="display:none;" class="col-md-6 form-group justify-content-end" id="download-section">
+                                    <button class="btn btn-primary" onclick="downloadExcelTemplate()">Download Excel template</button>
+                                    <button class="btn btn-primary ml-2" onclick="openBulkUpload()">Bulk Upload</button>
+                                </div>
+                            </div>
+
+                            <div style="display:none;" class="mt-3" id="employee-section">
+                                <h4 class="card-title" style="font-weight:bold;">List Employee</h4>
+                                <h5 class="card-subtitle" id="total_employee"></h5>
+                                <table id="table-query" class="table table-bordered table-striped" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50px;">No.</th>
+                                            <th style="width: 70px;">Name</th>
+                                            <th style="width: 50px;">NIK</th>
+                                            <th style="width: 100px;">Email</th>
+                                            <th style="width: 100px;">Payroll</th>
+                                            <th style="width: 70px;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
 						</div>
 					</div>                         
 				</div>
@@ -175,6 +189,73 @@
             </div>
         </div>
     </div>
+    <div class="modal fade bs-example-modal-lg" id="employeePayrollModal" tabindex="-1" role="dialog" aria-labelledby="employeePayrollModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="employeePayrollModalLabel"></h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <td><strong>Date Period:</strong></td>
+                                <td>:</td>
+                                <td id="datePeriod"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Base Salary:</strong></td>
+                                <td>:</td>
+                                <td><input type="text" class="form-control money-format" name="baseSalary" id="baseSalaryInput"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <hr style="border: 1px solid black;">
+                    <!-- Form untuk Basic Salary dan Bank Info -->
+                    <form id="payrollForm">
+                        <input type="hidden" name="employee_id" id="userIdPayroll">
+                        <h3>Allowance</h3>
+                        <div id="allowanceContainer">
+                        </div>
+                        <hr style="border: 1px solid black;">
+                        <h3>Deduction</h3>
+                        <div id="deductionContainer">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" onclick="savePayslip()" id="saveSalary">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade bs-example-modal-lg" id="uploadBulkExcelModal" tabindex="-1" role="dialog" aria-labelledby="uploadBulkExcelModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="uploadBulkExcelModalLabel">Upload Bulk Excel</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="uploadExcelForm" action="<?php echo base_url(); ?>location_config/upload_and_process_excel" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="excel_file">Select Excel file:</label>
+                        <input type="file" name="excel_file" id="excel_file" accept=".xlsx" required>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit">Upload and Process</button>
+                    </div>
+                </form>
+                </div>
+            </div>
+        </div>
+    </div>
 	<?php $this->load->view("partial/v_script_bottom"); ?>
 </body>
 <?php
@@ -188,6 +269,9 @@
 <!-- ============================================================== -->
 <script src="<?php echo base_url(); ?>plugins/bootstrap-tagsinput/dist/bootstrap-tagsinput.min.js"></script>
 <script src="<?php echo base_url(); ?>plugins/select2/dist/js/select2.full.min.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.6.0/cleave.min.js"></script>
+
 <script>
     jQuery(document).ready(function() {
         $('#editConfig').hide();
@@ -195,24 +279,81 @@
 
         // For select 2
         $(".select2").select2();
-        $('.selectpicker').selectpicker();
+        $('#month-picker').datepicker({
+            format: "MM yyyy",
+            startView: "months", 
+            minViewMode: "months",
+            autoclose: true
+        }).on('changeDate', function(e) {
+            handleMonthChange(e.date);
+        });
+
+        function handleMonthChange(selectedDate) {
+            const month = selectedDate.getMonth() + 1 < 10 ? `0${selectedDate.getMonth() + 1}` : selectedDate.getMonth() + 1;
+            const year = selectedDate.getFullYear();
+            $('#monthYear').val(`${year}-${month}`);
+            loadEmployeeData();
+            $('#employee-section').show();
+            $('#download-section').addClass('d-flex');
+        }
+
+        $('#uploadExcelForm').on('submit', function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            var form = $(this);
+            var submitButton = form.find('button[type="submit"]');
+
+            var originalButtonText = submitButton.html();
+            submitButton.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Uploading...');
+
+            $.ajax({
+                url: form.attr('action'),
+                type: form.attr('method'),
+                data: formData,
+                processData: false,
+                contentType: false,
+                
+                success: function(response) {
+                    $('#uploadBulkExcelModal').modal('hide');
+                    alert('File uploaded and processed successfully!');
+                    $('#table-query').DataTable().ajax.reload();
+                },
+
+                error: function(jqXHR, textStatus, errorThrown) {
+                    var errorMessage = 'An unknown error occurred.';
+                    if (jqXHR.responseJSON && jqXHR.responseJSON.error) {
+                        errorMessage = jqXHR.responseJSON.error;
+                    }
+                    alert('Upload failed: ' + errorMessage);
+                },
+
+                complete: function() {
+                    submitButton.prop('disabled', false).html(originalButtonText);
+                    form[0].reset();
+                }
+            });
+        });
     });
 </script>
 
 <script>
     var tabel = null;
+    let allowance = [];
+    let deduction = [];
     function chooseLocation() {
-        
-        // Ambil teks dari option yang dipilih
         var select = document.getElementById("location");
-        var selectedText = select.options[select.selectedIndex].text; 
+        var selectedText = select.options[select.selectedIndex].text;
         $('#location_name').text(selectedText);
         $('#editConfig').show();
         $('#myBR').show();
         $('#editConfig').attr('href', '<?= base_url('location_config/detail_location'); ?>' + '/' + $('#location').val());
         $('#editConfig').attr('target', 'blank');
+        $('#month-section').show();
+        $('#employee-section').hide();
+        loadAllowanceDeduction($('#location').val());
+    };
 
-        
+    function loadEmployeeData() {      
         // Jika DataTable sudah ada, cukup reload saja, jangan buat ulang
         if ($.fn.DataTable.isDataTable('#table-query')) {
             $('#table-query').DataTable().ajax.reload();
@@ -229,12 +370,14 @@
             {
                 "url": "<?= base_url('location_config/view_data_query');?>",
                 "type": "POST",
-                "data": function(d) { d.location = $('#location').val();}
+                "data": function(d) {
+                    d.location = $('#location').val();
+                    d.monthYear = $('#monthYear').val();
+                }
             },
             "drawCallback": function(settings) {
                 var total = settings.json.recordsTotal; // Ambil total employee dari response
                 $('#total_employee').text("Total Employee: " + total);
-                loadAllowanceDeduction($('#location').val());
             },
             "deferRender": true,
             "aLengthMenu": [[25, 50, 100],[ 25, 50, 100]], // Combobox Limit
@@ -247,10 +390,19 @@
                 { "data": "fullname" },
                 { "data": "nik" },
 				{ "data": "email" },
+                { "data": "payroll",
+                  "render": function(data, type, row, meta) {
+                    const isDone = row.detail?.is_already_input_in_this_period;
+                    return `<span class='badge badge-${isDone ? 'success' : 'secondary'}' style='font-size: 14px;'>${isDone ? 'Done' : 'Not Generated'}</span>`;
+                  }
+                },
 				{ "data": "user_id",
                 "render": function(data, type, row, meta) {
                     var fname = row.fullname.split(" ")[0]; // Ambil nama depan
-                    var action = "<a href='#' class='btn btn-sm btn-primary detail-btn' data-id='"+row.user_id+"' data-name='"+row.fullname+"' data-nik='"+row.nik+"' data-email='"+row.email+"'>Detail</a>";
+                    var action = `
+                    <a href='#' class='btn btn-sm btn-primary detail-btn mr-1' data-id='${row.user_id}' data-name='${row.fullname}' data-nik='${row.nik}' data-email='${row.email}'>Detail</a>
+                    ${row.detail?.is_already_input_in_this_period ? `<a class="btn btn-sm btn-info text-white" onclick='openPayslipModal(${JSON.stringify(row)})'>Edit Payslip</a><a class='btn btn-sm btn-success text-white' onclick='downloadPayslip(${JSON.stringify(row)})'>Download Payslip</a>` : `<a class='btn btn-sm btn-success text-white' onclick='openPayslipModal(${JSON.stringify(row)})'>Generate Payroll</a>`}
+                    `;
                     return action;
                 }}
             ],
@@ -273,7 +425,103 @@
             // Tampilkan modal
             $("#employeeDetailModal").modal("show");
         });
-    };
+    }
+
+    function openPayslipModal(params) {
+        // Set data ke modal
+        $('#allowanceContainer').html('');
+        $('#deductionContainer').html('');
+        $('#datePeriod').text($('#monthYear').val());
+        $('#employeePayrollModalLabel').text(params.fullname);
+        $('#userIdPayroll').val(params.employee_id);
+        $('#baseSalaryInput').val(params.detail?.base_salary?.toString().replace('.', ',') || '');
+        console.log({params})
+        allowance.forEach((allowance, index) => {
+            const snakeCase = allowance.trim().replace(/\s/g, '_').toLowerCase();
+            $('#allowanceContainer').append(`
+                <div class="form-group">
+                    <label for="${snakeCase}">${allowance}</label>
+                    <input type="text" class="form-control money-format" value="${params.detail?.allowance?.[snakeCase]?.toString().replace('.', ',') || ''}" id="${snakeCase}" name="${snakeCase}" placeholder="Enter ${allowance}">
+                </div>
+            `);
+        });
+        deduction.forEach((deduction, index) => {
+            const snakeCase = deduction.trim().replace(/\s/g, '_').toLowerCase();
+            $('#deductionContainer').append(`
+                <div class="form-group">
+                    <label for="${snakeCase}">${deduction}</label>
+                    <input type="text" class="form-control money-format" value="${params.detail?.deduction?.[snakeCase]?.toString().replace('.', ',') || ''}" id="${snakeCase}" name="${snakeCase}" placeholder="Enter ${deduction}">
+                </div>
+            `);
+        })
+        
+        // Initialize money formatting for all inputs
+        document.querySelectorAll('.money-format').forEach(function(input) {
+            new Cleave(input, {
+                numeral: true,
+                numeralThousandsGroupStyle: 'thousand',
+                numeralDecimalMark: ',',
+                delimiter: '.'
+            });
+        });
+        $("#employeePayrollModal").modal("show");
+    }
+
+    function savePayslip() {
+        var formData = {};
+        formData['employee_id'] = parseInt($('#userIdPayroll').val());
+        formData['date_period'] = $('#monthYear').val();
+        const baseSalary = $('#baseSalaryInput').val();
+        if (baseSalary) {
+            formData['base_salary'] = parseFloat(baseSalary.replaceAll('.', '').replace(',', '.'));
+        } else {
+            formData['base_salary'] = 0;
+        }
+        formData['allowance'] = {};
+        formData['deduction'] = {};
+        allowance.forEach((allowance, index) => {
+            const snakeCase = allowance.trim().replace(/\s/g, '_').toLowerCase();
+            const value = $('#'+snakeCase).val();
+            if (value) {
+                // Replace dots (thousand separators), then replace comma with dot for decimal point
+                const normalizedValue = value.replaceAll('.', '').replace(',', '.');
+                formData['allowance'][snakeCase] = parseFloat(normalizedValue);
+            } else {
+                formData['allowance'][snakeCase] = value;
+            }
+        });
+
+        deduction.forEach((deduction, index) => {
+            const snakeCase = deduction.trim().replace(/\s/g, '_').toLowerCase();
+            const value = $('#'+snakeCase).val();
+            if (value) {
+                // Replace dots (thousand separators), then replace comma with dot for decimal point
+                const normalizedValue = value.replaceAll('.', '').replace(',', '.');
+                formData['deduction'][snakeCase] = parseFloat(normalizedValue);
+            } else {
+                formData['deduction'][snakeCase] = value;
+            }
+        });
+        $.ajax({
+            url: "<?= base_url('location_config/save_payslip'); ?>",
+            type: "POST",
+            data: JSON.stringify(formData),
+            dataType: "json",
+            contentType: "application/json",
+            success: function(response) {
+                if (response.success) {
+                    alert(response.message);
+                    $('#table-query').DataTable().ajax.reload();
+                    $('#employeePayrollModal').modal('hide');
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function() {
+                alert("Maaf terjadi kendala dalam system kami.");
+            }
+        });
+    }
     
     function loadAllowanceDeduction(location_id) {
         // Tampilkan loading saat data sedang diambil
@@ -286,12 +534,14 @@
             data: { location: location_id },
             dataType: "json",
             success: function(response) {
-                console.log(response);
+                allowance = [];
+                deduction = [];
                 let allowanceHTML = "";
                 let deductionHTML = "";
 
                 if (response && response.payroll) {
                     if (response.payroll.allowance && response.payroll.allowance.length > 0) {
+                        allowance = response.payroll.allowance;
                         response.payroll.allowance.forEach((item, index) => {
                             allowanceHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
                         });
@@ -300,6 +550,7 @@
                     }
 
                     if (response.payroll.deduction && response.payroll.deduction.length > 0) {
+                        deduction = response.payroll.deduction;
                         response.payroll.deduction.forEach((item, index) => {
                             deductionHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
                         });
@@ -321,6 +572,105 @@
                 $("#deduction-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
             }
         });
+    }
+
+    function downloadPayslip(params) {
+        const period = $('#month-picker').val();
+        const year = period.split('-')[0];
+        // Update the keys from snake_case to Capitalize each word
+        const allowances = {};
+        const deductions = {};
+        Object.keys(params?.detail?.allowance).forEach(key => {
+            const words = key.split('_');
+            const capitalizedWords = words.map(word => word.charAt(0).toUpperCase() + word.slice(1));
+            const capitalizedKey = capitalizedWords.join(' ');
+            allowances[capitalizedKey] = params?.detail?.allowance[key];
+        });
+        Object.keys(params?.detail?.deduction).forEach(key => {
+            const words = key.split('_');
+            const capitalizedWords = words.map(word => word.charAt(0).toUpperCase() + word.slice(1));
+            const capitalizedKey = capitalizedWords.join(' ');
+            deductions[capitalizedKey] = params?.detail?.deduction[key];
+        });
+        const body = {
+            "employee_id": params.nik,
+            "employee_name": params.fullname,
+            "position": params.position,
+            "unit": params.name,
+            "period": period,
+            "allowances": allowances,
+            "deductions": deductions,
+            "bank_name": params.detail?.bank?.name || '',
+            "account_name": params.detail?.bank?.account_holder || '',
+            "base_salary": params.detail?.base_salary || 0,
+        }
+
+        $.ajax({
+            url: "<?= base_url('location_config/generate_pdf'); ?>",
+            type: "POST",
+            data: JSON.stringify(body),
+            contentType: "application/json",
+            xhrFields: {
+                responseType: 'blob'
+            },
+            success: function(response) {
+                const blob = new Blob([response], { type: "application/pdf" });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `Payslip ${params.fullname}.pdf`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            },
+            error: function(xhr, status, error) {
+                console.error("Error downloading payslip: ", error);
+            }
+        });
+    }
+
+    function downloadExcelTemplate() {
+        var formData = {};
+        formData['period'] = $('#monthYear').val();
+        formData['allowances'] = allowance.map(allowance => allowance.trim());
+        formData['deductions'] = deduction.map(deduction => deduction.trim());
+        $.ajax({
+            url: "<?= base_url('location_config/generate_excel'); ?>",
+            type: "POST",
+            data: JSON.stringify(formData),
+            contentType: "application/json",
+            xhrFields: {
+                responseType: 'arraybuffer'  // Important for binary data
+            },
+            success: function(response) {
+                // Convert ArrayBuffer to Blob
+                var blob = new Blob([response], {
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                });
+                
+                // Create download link
+                var url = window.URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                document.body.appendChild(a);
+                a.style.display = 'none';
+                a.href = url;
+                a.download = 'Payslip_Template.xlsx';
+                a.click();
+                
+                // Clean up
+                setTimeout(function() {
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                }, 100);
+            },
+            error: function(xhr, status, error) {
+                console.error("Error downloading payslip: ", error);
+            }
+        });
+    }
+
+    function openBulkUpload() {
+        $('#uploadBulkExcelModal').modal('show');
     }
 
 </script>
