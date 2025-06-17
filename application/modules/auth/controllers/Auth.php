@@ -48,32 +48,27 @@ class Auth extends MX_Controller {
 		
 		$result = array();
 		$result['result'] = false;
-		$rs = $this->M_auth->checkUser($email);
-		if ($rs) {
-			$sess_array = array();
-			$body=array();
-			$body['email']=$email;
-			$body['password']=$password;
-			$body_str=json_encode($body,true);
-			$url=getenv('HOST_API')."/v1/auth";
-			$token=json_decode($this->httpPost($url,$body_str),true);
-			if (true) {
-					$sess_array = array('USER_ID' => $rs['id'],
-										'USERNAME' => $rs['name'],
-										'EMAIL' => $rs['email'],
-										'USER_GROUP_ID' => $rs['user_group_id'],
-										'TOKEN' => $token['token']
-									);
-					$this->session->set_userdata('logged_in', $sess_array);
-					$result['result'] = true;
-				}
-				else {
-					$result['msg'] = 'Invalid Password!';
-				}
-		}else {
-			$result['msg'] = 'Invalid Email!';
+		$sess_array = array();
+		$body=array();
+		$body['email']=$email;
+		$body['password']=$password;
+		$body_str=json_encode($body,true);
+		$url=getenv('HOST_API')."/v1/auth";
+		$token=json_decode($this->httpPost($url,$body_str),true);
+		if (!empty($token['token'])){
+			$rs = json_decode(httpGet($token['token'], getenv('HOST_API') . "/v1/user/sessions"), true);
+			$sess_array = array('USER_ID' => $rs['user_id'],
+				'USERNAME' => $rs['email'],
+				'EMAIL' => $rs['email'],
+				'USER_GROUP_ID' => $rs['group_id'],
+				'TOKEN' => $token['token']
+			);
+			$this->session->set_userdata('logged_in', $sess_array);
+			$result['result'] = true;
+		}else{
+			$result['msg'] = 'Login Gagal! Silakan ulangi.';
 		}
-		
+
 		return $result;
 	}
 	

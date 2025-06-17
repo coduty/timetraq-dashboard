@@ -60,6 +60,7 @@
 					<div class="card-body">
 						<div class="table-responsive">
                             <h4 class="card-title" style="color:green;font-weight: bold;" name="location_name" id="location_name"></h4>
+                            <button id="reloadButton" class="btn btn-sm btn-primary">Reload</button>
                             <hr>
                             <h4 class="card-title" style="font-weight:bold;">Allowance & Deduction</h4>
                             <div id="allowance-deduction-section" class="card">
@@ -95,7 +96,6 @@
                             <a name="editConfig" id="editConfig" class="btn btn-success">Edit Config Location</a>
                             <br id="myBR">
                             <hr>
-
                             <div class="d-flex">
                                 <div style="display:none;" class="col-md-6 form-group" id="month-section">
                                     <input type="text" class="form-control" id="month-picker" placeholder="Select Month">
@@ -271,11 +271,12 @@
 <script src="<?php echo base_url(); ?>plugins/select2/dist/js/select2.full.min.js" type="text/javascript"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.6.0/cleave.min.js"></script>
-
 <script>
     jQuery(document).ready(function() {
         $('#editConfig').hide();
         $('#myBR').hide();
+        $('#reloadButton').hide();
+        $('#pilih-bulan').hide();
 
         // For select 2
         $(".select2").select2();
@@ -334,6 +335,31 @@
             });
         });
     });
+    // Date Picker
+    jQuery('.mydatepicker, #datepicker').datepicker();
+    jQuery('#datepicker-autoclose').datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    jQuery('#date-range').datepicker({
+        toggleActive: true
+    });
+    jQuery('#datepicker-inline').datepicker({
+        todayHighlight: true
+    });
+    $('#monthYearPicker').datepicker({
+        changeMonth: true,
+        changeYear: true,
+        showButtonPanel: true,
+        dateFormat: 'mm-yy',
+        onClose: function(dateText, inst) { 
+            var month = $("#ui-datepicker-div .ui-datepicker-month :selected").val();
+            var year = $("#ui-datepicker-div .ui-datepicker-year :selected").val();
+            $(this).val($.datepicker.formatDate('mm-yy', new Date(year, month, 1)));
+        }
+    }).focus(function () {
+        $(".ui-datepicker-calendar").hide();
+    });
 </script>
 
 <script>
@@ -344,6 +370,19 @@
         var select = document.getElementById("location");
         var selectedText = select.options[select.selectedIndex].text;
         $('#location_name').text(selectedText);
+        $('#reloadButton').show();
+        $('#pilih-bulan').show();
+        
+        // Tambahkan tombol reload jika belum ada
+        if ($('#reloadButton').length === 0) {
+            $('#location_name').after('<button id="reloadButton" class="btn btn-sm btn-primary">Reload</button>');
+        }
+
+        // Event listener untuk tombol reload
+        $('#reloadButton').off('click').on('click', function() {
+            loadAllowanceDeduction($('#location').val());
+        });
+
         $('#editConfig').show();
         $('#myBR').show();
         $('#editConfig').attr('href', '<?= base_url('location_config/detail_location'); ?>' + '/' + $('#location').val());
@@ -356,8 +395,8 @@
     function loadEmployeeData() {      
         // Jika DataTable sudah ada, cukup reload saja, jangan buat ulang
         if ($.fn.DataTable.isDataTable('#table-query')) {
-            $('#table-query').DataTable().ajax.reload();
-            return;
+            $('#table-query').DataTable().destroy();
+            $('#table-query').empty(); // Bersihkan isi tabel sebelum diinisialisasi ulang
         }
 
         tabel = $('#table-query').DataTable({
@@ -406,8 +445,8 @@
                     return action;
                 }}
             ],
-			
         });
+    }
 
         // Event listener untuk tombol "Detail"
         $(document).on("click", ".detail-btn", function() {
@@ -522,13 +561,12 @@
             }
         });
     }
-    
+
     function loadAllowanceDeduction(location_id) {
         // Tampilkan loading saat data sedang diambil
-        $("#allowance-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
-        $("#deduction-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
-
-        $.ajax({
+        $("#allowance-table tbody, #deduction-table tbody").html("<tr><td colspan='2' class='text-center'><i class='fa fa-spinner fa-spin'></i> Loading...</td></tr>");
+        
+        return $.ajax({
             url: "<?= base_url('location_config/get_allowance_deduction'); ?>",
             type: "POST",
             data: { location: location_id },
@@ -538,38 +576,45 @@
                 deduction = [];
                 let allowanceHTML = "";
                 let deductionHTML = "";
+                let alldedHead = "<tr><th rospan=2 style='width: 50px;'>No.</th> <th rospan=2 style='width: 70px;'>Name</th><th rospan=2 style='width: 50px;'>NIK</th><th style=width: 100px;>Email</th>";
 
                 if (response && response.payroll) {
                     if (response.payroll.allowance && response.payroll.allowance.length > 0) {
                         allowance = response.payroll.allowance;
                         response.payroll.allowance.forEach((item, index) => {
                             allowanceHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
+                            alldedHead += `<th>${item}</th>`;
                         });
                     } else {
                         allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+                        alldedHead += `<th>-</th>`;
                     }
 
                     if (response.payroll.deduction && response.payroll.deduction.length > 0) {
                         deduction = response.payroll.deduction;
                         response.payroll.deduction.forEach((item, index) => {
                             deductionHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
+                            alldedHead += `<th>${item}</th>`;
                         });
                     } else {
                         deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
+                        alldedHead += `<th>-</th>`;
                     }
                 } else {
                     allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
                     deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
                 }
+                alldedHead += "</tr>";
 
                 $("#allowance-table tbody").html(allowanceHTML);
+                $("#table-query thead").html(alldedHead);
+                console.log(alldedHead);
                 $("#deduction-table tbody").html(deductionHTML);
                 $("#allowance-deduction-section").show();
             },
             error: function(xhr, status, error) {
                 console.error("Error loading allowance & deduction: ", error);
-                $("#allowance-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
-                $("#deduction-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
+                $("#allowance-table tbody, #deduction-table tbody").html("<tr><td colspan='2' class='text-center'>Error loading data</td></tr>");
             }
         });
     }
