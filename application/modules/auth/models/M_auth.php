@@ -5,7 +5,7 @@ class M_auth extends CI_Model {
 	
 	public function checkUser($email) {
 		
-        $query = $this->db->query("select *, PGP_SYM_DECRYPT(password::bytea,'".ENCRYPTIONSTRING."') as encrypted_pass from users where email='".$email."'");
+        $query = $this->db->query("select * from users where email='".$email."'");
 		
 		if($query->num_rows() == 1) {
 			$row = $query->result_array();
