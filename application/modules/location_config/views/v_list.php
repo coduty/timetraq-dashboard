@@ -401,7 +401,7 @@
                     var fname = row.fullname.split(" ")[0]; // Ambil nama depan
                     var action = `
                     <a href='#' class='btn btn-sm btn-primary detail-btn mr-1' data-id='${row.user_id}' data-name='${row.fullname}' data-nik='${row.nik}' data-email='${row.email}'>Detail</a>
-                    ${row.detail?.is_already_input_in_this_period ? `<a class="btn btn-sm btn-info text-white" onclick='openPayslipModal(${JSON.stringify(row)})'>Edit Payslip</a><a class='btn btn-sm btn-success text-white' onclick='downloadPayslip(${JSON.stringify(row)})'>Download Payslip</a>` : `<a class='btn btn-sm btn-success text-white' onclick='openPayslipModal(${JSON.stringify(row)})'>Generate Payroll</a>`}
+                    ${row.detail?.is_already_input_in_this_period ? `<a class="btn btn-sm btn-info text-white" onclick='openPayslipModal(${JSON.stringify(row)})'>Edit Payslip</a><a class='btn btn-sm btn-success text-white' onclick='downloadPayslip(${JSON.stringify(row)})'>Download Payslip</a>` : `<a class='btn btn-sm btn-success text-white' onclick='openPayslipModal(${JSON.stringify(row)})'>Input Payroll</a>`}
                     `;
                     return action;
                 }}
