@@ -448,23 +448,22 @@
         });
     }
 
-        // Event listener untuk tombol "Detail"
-        $(document).on("click", ".detail-btn", function() {
-            var userId = $(this).data("id");
-            var fullname = $(this).data("name");
-            var nik = $(this).data("nik");
-            var email = $(this).data("email");
+    // Event listener untuk tombol "Detail"
+    $(document).on("click", ".detail-btn", function() {
+        var userId = $(this).data("id");
+        var fullname = $(this).data("name");
+        var nik = $(this).data("nik");
+        var email = $(this).data("email");
 
-            // Set data ke modal
-            $("#employeeName").text(fullname);
-            $("#employeeNik").text(nik);
-            $("#employeeEmail").text(email);
-            $("#userId").val(userId); // Simpan user ID di input hidden
+        // Set data ke modal
+        $("#employeeName").text(fullname);
+        $("#employeeNik").text(nik);
+        $("#employeeEmail").text(email);
+        $("#userId").val(userId); // Simpan user ID di input hidden
 
-            // Tampilkan modal
-            $("#employeeDetailModal").modal("show");
-        });
-    }
+        // Tampilkan modal
+        $("#employeeDetailModal").modal("show");
+    });
 
     function openPayslipModal(params) {
         // Set data ke modal
