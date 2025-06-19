@@ -150,8 +150,11 @@
                                              }
                                              echo $code;
                                         }else{
-                                             echo "A";
-                                             $A=$A+1;
+                                             if($dtabs['shift_name']=="dayoff" || $dtabs['shift_name']=="National Holiday"|| $dtabs['shift_name']=="CT"){
+                                             }else{
+                                                  echo "A";
+                                                  $A=$A+1;
+                                             }
                                         }
                                    }
                               }
