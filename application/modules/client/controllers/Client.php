@@ -93,7 +93,7 @@ class Client extends MX_Controller
 	public function edit($client_id = 0)
 	{
 		$this->load->library('form_validation');
-		$this->data["data"] = $this->M_client->getById($client_id);
+		$this->data["data"] = $this->M_client->getClientById($client_id);
 		$this->data["user_group_list"] = $this->M_client_group->getList();
 		$this->load->view('v_form', $this->data);
 	}
@@ -150,7 +150,7 @@ class Client extends MX_Controller
 			if ($this->form_validation->run() == false) {
 				$this->load->library('form_validation');
 				if ($client_id != 0) {
-					$this->data["data"] = $this->M_client->getById($client_id);
+					$this->data["data"] = $this->M_client->getClientById($client_id);
 				}
 				$this->load->view('v_form', $this->data);
 			} else   
@@ -186,7 +186,7 @@ class Client extends MX_Controller
 					redirect('client');
 				} else {
 					$this->load->library('form_validation');
-					$this->data["data"] = $this->M_client->getById($client_id);
+					$this->data["data"] = $this->M_client->getClientById($client_id);
 					$this->load->view('v_form', $this->data);
 				}
 			} 
@@ -322,6 +322,7 @@ class Client extends MX_Controller
 			}
 		}
 		$pinpoint_str = json_encode($pinpoint);
+		$account_client = $this->M_client->getAccountClientByClientId($client_id);
 
 		if ($btnSubmit == 'save') {
 			$this->load->library('form_validation');
@@ -348,14 +349,14 @@ class Client extends MX_Controller
 			if ($this->form_validation->run() == false) {
 				$this->load->library('form_validation');
 				if ($client_id != 0) {
-					$this->data["data"] = $this->M_client->getById($client_id);
+					$this->data["data"] = $this->M_client->getClientById($client_id);
 				}
-				$this->load->view('v_form', $this->data);
+				$this->load->view('v_form_location', $this->data);
 			} else   
 			if ($location_id == 0) {
 				//process insert
 				$dataInsert = array();
-				$dataInsert['client_id'] = $client_id;
+				$dataInsert['account_client_id'] = $account_client['id'];
 				$dataInsert['name'] = $name;
 				$dataInsert['address'] = $address;
 				$dataInsert['pinpoint'] = $pinpoint_str;
@@ -467,7 +468,7 @@ class Client extends MX_Controller
 	public function del($id)
 	{
 
-		$arr_data = $this->M_client->getById($id);
+		$arr_data = $this->M_client->getClientById($id);
 		if (count($arr_data) > 0) {
 
 			$delete = $this->M_client->delete($id);
@@ -493,7 +494,7 @@ class Client extends MX_Controller
 	public function publish($id, $tipe)
 	{
 
-		$arr_data = $this->M_client->getById($id);
+		$arr_data = $this->M_client->getClientById($id);
 		//print_r($arr_data);die;
 		if (count($arr_data) > 0) {
 			if ($tipe == 1) {

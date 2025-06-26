@@ -93,6 +93,22 @@ class M_client extends CI_Model
 		return $result;
 	}
 
+	public function getAccountClientByClientId($client_id)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('account_clients');
+		$this->db->where('client_id', $client_id);
+		$this->db->limit(1);
+		$query = $this->db->get();
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
+
+		return $result;
+	}
+
 	public function getListEmployeeByLocationId($location_id)
 	{
 		$result = array();
@@ -196,7 +212,7 @@ class M_client extends CI_Model
 			$this->db->trans_start();
 
 			//insert location
-			$this->db->set('account_client_id', $arr['client_id']);
+			$this->db->set('account_client_id', $arr['account_client_id']);
 			$this->db->set('name', $arr['name']);
 			$this->db->set('address', $arr['address']);
 			$this->db->set('pinpoint', $arr['pinpoint']);
