@@ -163,34 +163,31 @@ class M_client extends CI_Model
 
 	public function insert_client($arr)
 	{
-		$result = false;
-		if (count($arr) > 0) {
-			$this->db->trans_start();
-
-			//insert to user
-			$this->db->set('name', $arr['name']);
-			$this->db->set('email', $arr['email']);
-			$this->db->set('address', $arr['address']);
-			$this->db->set('phone_number', $arr['phone_number']);
-			$this->db->set('created_at', date("Y-m-d H:i:s"));
-			$this->db->insert('clients');
-
-			$insert_id = $this->db->insert_id(); // ambil ID dari insert terakhir
-        	$this->db->trans_complete();
+		if (count($arr) <= 0) {
+			log_message('error', 'Data kosong');
+			return false;
 		}
 
+		$this->db->trans_start();
+
+		$this->db->set('name', $arr['name']);
+		$this->db->set('email', $arr['email']);
+		$this->db->set('address', $arr['address']);
+		$this->db->set('phone_number', $arr['phone_number']);
+		$this->db->set('created_at', date("Y-m-d H:i:s"));
+		$this->db->insert('clients');
+
+		$insert_id = $this->db->insert_id();
 		$this->db->trans_complete();
 
 		if ($this->db->trans_status() === false) {
 			$this->db->trans_rollback();
-			$result = false;
+			return false;
 		} else {
-			$this->db->trans_commit();
-			$result = $insert_id;
+			return true;
 		}
-
-		return $result;
 	}
+
 
 	public function insert_location($arr)
 	{
@@ -276,6 +273,22 @@ class M_client extends CI_Model
 		$result = array();
 		$this->db->select('id');
 		$this->db->from('shifts');
+		$this->db->order_by('id', 'DESC');
+		$this->db->limit(1);
+		$query = $this->db->get();
+
+		if ($query->num_rows() > 0) {
+			$row = $query->result_array();
+			$result = $row[0];
+		}
+		return $result;
+	}
+
+	public function getLastClientId()
+	{
+		$result = array();
+		$this->db->select('id');
+		$this->db->from('clients');
 		$this->db->order_by('id', 'DESC');
 		$this->db->limit(1);
 		$query = $this->db->get();
