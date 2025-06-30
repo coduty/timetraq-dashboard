@@ -53,6 +53,8 @@ class User extends MX_Controller
 	{
 		$url=getenv('HOST_API')."/v1/employee/".$employee_id;
 		$this->data["data"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'],$url),true);
+		$this->data["posisi"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'],getenv('HOST_API')."/v1/job/position"),true);
+		$this->data["level"] = json_decode(httpGet($this->session->userdata('logged_in')['TOKEN'],getenv('HOST_API')."/v1/job/level"),true);
 		if (empty($this->data['data'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {

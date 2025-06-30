@@ -100,10 +100,12 @@
                                 <div style="display:none;" class="col-md-6 form-group" id="month-section">
                                     <input type="text" class="form-control" id="month-picker" placeholder="Select Month">
                                     <input type="hidden" class="form-control" id="monthYear">
+                                    <input type="hidden" class="form-control" id="locationid">
                                 </div>
                                 <div style="display:none;" class="col-md-6 form-group justify-content-end" id="download-section">
-                                    <button class="btn btn-primary" onclick="downloadExcelTemplate()">Download Excel template</button>
-                                    <button class="btn btn-primary ml-2" onclick="openBulkUpload()">Bulk Upload</button>
+                                    <button id="downloadTemplateButton" class="btn btn-primary" onclick="downloadExcelTemplate()">Download Excel template</button>
+                                    <button id="BulkUploadButton" class="btn btn-primary ml-2" onclick="openBulkUpload()">Bulk Upload</button>
+                                    <button id="ClosePeriodButton" class="btn btn-red ml-2" onclick="if(confirm('Are you sure you want to close this period?')) closedPeriod()">Closed Period</button>
                                 </div>
                             </div>
 
@@ -271,6 +273,7 @@
 <script src="<?php echo base_url(); ?>plugins/select2/dist/js/select2.full.min.js" type="text/javascript"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cleave.js/1.6.0/cleave.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     jQuery(document).ready(function() {
         $('#editConfig').hide();
@@ -296,6 +299,9 @@
             loadEmployeeData();
             $('#employee-section').show();
             $('#download-section').addClass('d-flex');
+            $('#downloadTemplateButton').show();
+            $('#BulkUploadButton').show();
+            $('#ClosePeriodButton').show();
         }
 
         $('#uploadExcelForm').on('submit', function(e) {
@@ -372,6 +378,10 @@
         $('#location_name').text(selectedText);
         $('#reloadButton').show();
         $('#pilih-bulan').show();
+        $('#downloadTemplateButton').hide();
+        $('#BulkUploadButton').hide();
+        $('#ClosePeriodButton').hide();
+        $('#month-picker').val('');
         
         // Tambahkan tombol reload jika belum ada
         if ($('#reloadButton').length === 0) {
@@ -395,8 +405,7 @@
     function loadEmployeeData() {      
         // Jika DataTable sudah ada, cukup reload saja, jangan buat ulang
         if ($.fn.DataTable.isDataTable('#table-query')) {
-            $('#table-query').DataTable().destroy();
-            $('#table-query').empty(); // Bersihkan isi tabel sebelum diinisialisasi ulang
+           $('#table-query').DataTable().clear().destroy();
         }
 
         tabel = $('#table-query').DataTable({
@@ -430,17 +439,23 @@
                 { "data": "nik" },
 				{ "data": "email" },
                 { "data": "payroll",
-                  "render": function(data, type, row, meta) {
-                    const isDone = row.detail?.is_already_input_in_this_period;
-                    return `<span class='badge badge-${isDone ? 'success' : 'secondary'}' style='font-size: 14px;'>${isDone ? 'Done' : 'Not Generated'}</span>`;
-                  }
+                    render: function(data, type, row, meta) {
+                        const status = row.detail?.status;
+                        const isDone = row.detail?.is_already_input_in_this_period;
+
+                        if (status) {
+                        return `<span class='badge badge-red' style='font-size: 14px;'>${status}</span>`;
+                        } else {
+                        return `<span class='badge badge-${isDone ? 'success' : 'secondary'}' style='font-size: 14px;'>${isDone ? 'Done' : 'Not Generated'}</span>`;
+                        }
+                    }
                 },
 				{ "data": "user_id",
                 "render": function(data, type, row, meta) {
                     var fname = row.fullname.split(" ")[0]; // Ambil nama depan
                     var action = `
                     <a href='#' class='btn btn-sm btn-primary detail-btn mr-1' data-id='${row.user_id}' data-name='${row.fullname}' data-nik='${row.nik}' data-email='${row.email}'>Detail</a>
-                    ${row.detail?.is_already_input_in_this_period ? `<a class="btn btn-sm btn-info text-white" onclick='openPayslipModal(${JSON.stringify(row)})'>Edit Payslip</a><a class='btn btn-sm btn-success text-white' onclick='downloadPayslip(${JSON.stringify(row)})'>Download Payslip</a>` : `<a class='btn btn-sm btn-success text-white' onclick='openPayslipModal(${JSON.stringify(row)})'>Input Payroll</a>`}
+                    ${row.detail?.is_already_input_in_this_period ? `<a class="btn btn-sm btn-info text-white" onclick='openPayslipModal(${JSON.stringify(row)})'>Edit Payslip</a><a id="downloadPayslipButton" class='btn btn-sm btn-success text-white' onclick='downloadPayslip(${JSON.stringify(row)})'>Download Payslip</a>` : `<a class='btn btn-sm btn-success text-white' onclick='openPayslipModal(${JSON.stringify(row)})'>Input Payroll</a>`}
                     `;
                     return action;
                 }}
@@ -575,39 +590,40 @@
                 deduction = [];
                 let allowanceHTML = "";
                 let deductionHTML = "";
-                let alldedHead = "<tr><th rospan=2 style='width: 50px;'>No.</th> <th rospan=2 style='width: 70px;'>Name</th><th rospan=2 style='width: 50px;'>NIK</th><th style=width: 100px;>Email</th>";
+                // let alldedHead = "<tr><th rospan=2 style='width: 50px;'>No.</th> <th rospan=2 style='width: 70px;'>Name</th><th rospan=2 style='width: 50px;'>NIK</th><th style=width: 100px;>Email</th>";
 
                 if (response && response.payroll) {
                     if (response.payroll.allowance && response.payroll.allowance.length > 0) {
                         allowance = response.payroll.allowance;
                         response.payroll.allowance.forEach((item, index) => {
                             allowanceHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
-                            alldedHead += `<th>${item}</th>`;
+                            // alldedHead += `<th>${item}</th>`;
                         });
                     } else {
                         allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
-                        alldedHead += `<th>-</th>`;
+                        // alldedHead += `<th>-</th>`;
                     }
 
                     if (response.payroll.deduction && response.payroll.deduction.length > 0) {
                         deduction = response.payroll.deduction;
                         response.payroll.deduction.forEach((item, index) => {
                             deductionHTML += `<tr><td>${index + 1}</td><td>${item}</td></tr>`;
-                            alldedHead += `<th>${item}</th>`;
+                            // alldedHead += `<th>${item}</th>`;
                         });
                     } else {
                         deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
-                        alldedHead += `<th>-</th>`;
+                        // alldedHead += `<th>-</th>`;
                     }
                 } else {
                     allowanceHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
                     deductionHTML = "<tr><td colspan='2' class='text-center'>No Data Available</td></tr>";
                 }
-                alldedHead += "</tr>";
+                // alldedHead += "</tr>";
 
                 $("#allowance-table tbody").html(allowanceHTML);
-                $("#table-query thead").html(alldedHead);
-                console.log(alldedHead);
+                // $("#table-query thead").html(alldedHead);
+                $('#locationid').val(location_id);
+                // console.log(alldedHead);
                 $("#deduction-table tbody").html(deductionHTML);
                 $("#allowance-deduction-section").show();
             },
@@ -619,6 +635,36 @@
     }
 
     function downloadPayslip(params) {
+        const period = $('#month-picker').val();
+
+        const body = {
+            "employee_id": parseInt(params.employee_id, 10),
+            "period": period,
+        }
+
+        $.ajax({
+            url: "<?= base_url('location_config/generate_pdf_api'); ?>",
+            type: "POST",
+            data: body, 
+            contentType: "application/x-www-form-urlencoded",
+            xhrFields: {
+                responseType: 'blob'
+            },
+            success: function(response) {
+                const a = document.createElement("a");
+                a.href = response; // Ini sudah URL string dari backend
+                a.download = `Payslip-${params.fullname}-${period}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            },
+            error: function(xhr, status, error) {
+                console.error("Error downloading payslip: ", error);
+            }
+        });
+    }
+
+    function downloadPayslip_bck(params) {
         const period = $('#month-picker').val();
         const year = period.split('-')[0];
         // Update the keys from snake_case to Capitalize each word
@@ -712,6 +758,48 @@
             }
         });
     }
+
+    function closedPeriod() {
+        var formData = {
+            period: $('#month-picker').val(),
+            location_id: $('#locationid').val()
+        };
+
+        $.ajax({
+            url: "<?= base_url('location_config/closed_period'); ?>",
+            type: "POST",
+            data: formData,
+            contentType: "application/x-www-form-urlencoded",
+            success: function(response) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success',
+                    text: 'Periode berhasil ditutup!',
+                    confirmButtonColor: '#28a745' // hijau
+                }).then(() => {
+                // ✅ Panggil function ini setelah user klik tombol OK
+                handleMonthChange();
+            });
+            },
+            error: function(xhr, status, error) {
+                let errorMessage = 'Terjadi kesalahan saat menutup periode.';
+                try {
+                    const res = JSON.parse(xhr.responseText);
+                    if (res.message) errorMessage = res.message;
+                } catch (e) {
+                    // JSON parse error, fallback ke message default
+                }
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal',
+                    text: errorMessage,
+                    confirmButtonColor: '#dc3545' // merah
+                });
+            }
+        });
+    }
+
 
     function openBulkUpload() {
         $('#uploadBulkExcelModal').modal('show');

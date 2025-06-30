@@ -211,6 +211,60 @@ class Location_config extends MX_Controller
 		}
 	}
 
+	public function generate_pdf_api() 
+	{
+		$employee_id = (int) $this->input->post('employee_id');
+		$period_input = $this->input->post('period');
+
+		$date = DateTime::createFromFormat('F Y', $period_input);
+		$date_period = $date ? $date->format('Y-m') : null;
+
+		$data = [
+			'employee_id' => $employee_id,
+			'date_period' => $date_period
+		];
+
+		$data = json_encode($data);
+
+		// Hit API download payslip
+		$url=getenv('HOST_API')."/v1/employee/payslip/pdf/single";
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$data),true);
+		if(!empty($result['url'])){
+			// Output the generated PDF
+            echo $result['url'];
+        }else{
+			echo json_encode(['error' => 'PDF generation failed']);
+        }
+	    exit;
+	}
+
+	public function closed_period() 
+	{
+		$location_id = (int) $this->input->post('location_id');
+		$period_input = $this->input->post('period');
+
+		$date = DateTime::createFromFormat('F Y', $period_input);
+		$date_period = $date ? $date->format('Y-m') : null;
+
+		$data = [
+			'location_id' => $location_id,
+			'date_period' => $date_period
+		];
+
+		$data = json_encode($data);
+
+		// Hit API close period
+		$url=getenv('HOST_API')."/v1/employee/payslip/close";
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$data),true);
+		if($result['message']=="ok"){
+            echo json_encode(['success' => true, 'message' => 'Period closed successfully']);
+        }else{
+			http_response_code(400);
+			echo json_encode(['error' => true, 'message' => $result['message']]);
+        }
+	    exit;
+	}
+
 	public function generate_pdf() 
 	{
         ini_set('display_errors', 0);

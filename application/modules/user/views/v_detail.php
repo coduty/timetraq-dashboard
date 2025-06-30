@@ -280,15 +280,23 @@
 												</div>
                                             </div>
                                             <div class="form-group">
-                                                <label class="col-md-12">Posisi Pekerjaan</label>
+                                                <label class="col-md-12">Posisi Pekerjaan <?php echo $data['position']; ?></label>
                                                 <div class="col-md-12">
-                                                    <input name="position" id="position" type="text" value="<?php if(!empty($data['position'])){echo $data['position'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <select name="job_position_id" id="job_position_id" class="custom-select col-12">
+                                                         <?php foreach ($posisi as $data_posisi) { ?>
+                                                            <option value="<?=$data_posisi['id']?>" <?= ($data['position'] == $data_posisi['name']) ? 'selected' : '' ?>><?=$data_posisi['name'];?></option>
+                                                        <?php } ?>
+                                                    </select>
 												</div>
                                             </div>
                                             <div class="form-group">
                                                 <label class="col-md-12">Level Pekerjaan</label>
                                                 <div class="col-md-12">
-                                                    <input name="level" id="level" type="text" value="<?php if(!empty($data['level'])){echo $data['level'];}else{echo "-";}; ?>" class="form-control form-control-line" disabled>
+                                                    <select name="job_level_id" id="job_level_id" class="custom-select col-12">
+                                                         <?php foreach ($level as $data_level) { ?>
+                                                            <option disabled value="<?=$data_level['id']?>" <?= ($data['level'] == $data_level['name']) ? 'selected' : '' ?>><?=$data_level['name'];?></option>
+                                                        <?php } ?>
+                                                    </select>
 												</div>
                                             </div>
 											<div class="form-group">
