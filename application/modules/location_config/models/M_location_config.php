@@ -32,6 +32,7 @@ class M_location_config extends CI_Model
 		$result = null;
 		$this->db->select('*');
 		$this->db->from('client_locations');
+		$this->db->where('account_client_id <>', 0);
 		if($client_id!=0){
 			$this->db->where('account_client_id', $client_id);
 		}
