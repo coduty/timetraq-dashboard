@@ -754,8 +754,26 @@
                 }, 100);
             },
             error: function(xhr, status, error) {
-                console.error("Error downloading payslip: ", error);
+                try {
+                    // Convert ArrayBuffer to Blob dulu
+                    var blob = new Blob([xhr.response], { type: 'application/json' });
+
+                    // Baca isi error JSON pakai FileReader
+                    var reader = new FileReader();
+                    reader.onload = function () {
+                        try {
+                            var json = JSON.parse(reader.result);
+                            console.error("Server error:", json.error || reader.result);
+                        } catch (e) {
+                            console.error("Failed to parse JSON:", reader.result);
+                        }
+                    };
+                    reader.readAsText(blob);
+                } catch (e) {
+                    console.error("Error handling failure response:", e);
+                }
             }
+
         });
     }
 
