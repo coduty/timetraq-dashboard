@@ -720,60 +720,46 @@
     }
 
     function downloadExcelTemplate() {
-        var formData = {};
-        formData['period'] = $('#monthYear').val();
-        formData['allowances'] = allowance.map(allowance => allowance.trim());
-        formData['deductions'] = deduction.map(deduction => deduction.trim());
-        $.ajax({
-            url: "<?= base_url('location_config/generate_excel'); ?>",
-            type: "POST",
-            data: JSON.stringify(formData),
-            contentType: "application/json",
-            xhrFields: {
-                responseType: 'arraybuffer'  // Important for binary data
-            },
-            success: function(response) {
-                // Convert ArrayBuffer to Blob
-                var blob = new Blob([response], {
-                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                });
-                
-                // Create download link
-                var url = window.URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                document.body.appendChild(a);
-                a.style.display = 'none';
-                a.href = url;
-                a.download = 'Payslip_Template.xlsx';
-                a.click();
-                
-                // Clean up
-                setTimeout(function() {
-                    window.URL.revokeObjectURL(url);
-                    document.body.removeChild(a);
-                }, 100);
-            },
-            error: function(xhr, status, error) {
-                try {
-                    // Convert ArrayBuffer to Blob dulu
-                    var blob = new Blob([xhr.response], { type: 'application/json' });
+        const formData = {
+            period: $('#monthYear').val(),
+            allowances: allowance.map(a => a.trim()),
+            deductions: deduction.map(d => d.trim()),
+            location_id: $('#locationid').val()
+        };
 
-                    // Baca isi error JSON pakai FileReader
-                    var reader = new FileReader();
-                    reader.onload = function () {
-                        try {
-                            var json = JSON.parse(reader.result);
-                            console.error("Server error:", json.error || reader.result);
-                        } catch (e) {
-                            console.error("Failed to parse JSON:", reader.result);
-                        }
-                    };
-                    reader.readAsText(blob);
-                } catch (e) {
-                    console.error("Error handling failure response:", e);
-                }
+        const blob = new Blob([JSON.stringify(formData)], { type: 'application/json' });
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+
+        // Ini endpoint backend kamu
+        a.download = 'Payslip_Template.xlsx';
+
+        // Gunakan fetch untuk ambil binary data dan langsung trigger download
+        fetch("<?= base_url('location_config/generate_excel'); ?>", {
+            method: 'POST',
+            body: JSON.stringify(formData),
+            headers: {
+                'Content-Type': 'application/json'
             }
-
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not OK');
+            return response.blob();
+        })
+        .then(blob => {
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = 'Payslip_Template.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(downloadUrl);
+        })
+        .catch(error => {
+            console.error("Failed to download Excel:", error);
         });
     }
 
