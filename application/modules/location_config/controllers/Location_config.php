@@ -418,7 +418,7 @@ class Location_config extends MX_Controller
 		$no = 1;
 		foreach ($employee_list as $emp) {
 			$sheet->setCellValue('A' . $row, $no++);
-			$sheet->setCellValue('B' . $row, $emp['employee_id']);
+			$sheet->setCellValue('B' . $row, (strpos($emp['nik'], '0') === 0 ? "'" : '') . $emp['nik']);
 			$sheet->setCellValue('C' . $row, $emp['fullname']);
 			$sheet->setCellValue('D' . $row, $emp['position']);
 			$sheet->setCellValue('E' . $row, 0); // Default gaji pokok
@@ -555,7 +555,7 @@ class Location_config extends MX_Controller
                 }
             }
 
-			$employee_detail = $this->M_user->get_by_nik($rowData['employee_id']);
+			$employee_detail = $this->M_user->get_by_nik(ltrim($rowData['employee_id'], "'"));
 			if (!$employee_detail) {
                 continue;
             }
