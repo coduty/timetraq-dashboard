@@ -645,23 +645,24 @@
         $.ajax({
             url: "<?= base_url('location_config/generate_pdf_api'); ?>",
             type: "POST",
-            data: body, 
+            data: body,
             contentType: "application/x-www-form-urlencoded",
-            xhrFields: {
-                responseType: 'blob'
-            },
+            // HAPUS responseType!
             success: function(response) {
+                // Kalau API ngirim string URL (plain text)
                 const a = document.createElement("a");
-                a.href = response; // Ini sudah URL string dari backend
+                a.href = response;
+                a.target = "_blank";
                 a.download = `Payslip-${params.fullname}-${period}.pdf`;
                 document.body.appendChild(a);
                 a.click();
-                a.remove();
+                document.body.removeChild(a);
             },
             error: function(xhr, status, error) {
                 console.error("Error downloading payslip: ", error);
             }
         });
+
     }
 
     function downloadPayslip_bck(params) {

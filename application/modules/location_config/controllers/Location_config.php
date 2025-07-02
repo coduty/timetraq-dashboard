@@ -231,6 +231,7 @@ class Location_config extends MX_Controller
 		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$data),true);
 		if(!empty($result['url'])){
 			// Output the generated PDF
+    		header('Content-Type: text/plain');
             echo $result['url'];
         }else{
 			echo json_encode(['error' => 'PDF generation failed']);
