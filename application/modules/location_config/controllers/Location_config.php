@@ -359,88 +359,83 @@ class Location_config extends MX_Controller
 
 	public function generate_excel()
 	{
-		// Create new Spreadsheet object
-		$spreadsheet = new Spreadsheet();
-		$sheet = $spreadsheet->getActiveSheet();
-		
-		// Get the raw POST data (JSON)
 		$json_data = $this->input->raw_input_stream;
 		$post_data = json_decode($json_data, true);
-		
-		// If JSON parsing failed, try regular POST
-		if (json_last_error() !== JSON_ERROR_NONE) {
-			$post_data = $this->input->post();
+
+		if (json_last_error() !== JSON_ERROR_NONE || empty($post_data)) {
+			show_error('Invalid or missing JSON payload', 400);
+			return;
 		}
-		// Validate required data
-		if (empty($post_data)) {
-			header('HTTP/1.1 400 Bad Request');
-			header('Content-Type: application/json');
-			echo json_encode(['error' => 'No data received']);
-			exit;
-		}
-		
-		// Extract the data
-		$data = [
-			'period' => isset($post_data['period']) ? $post_data['period'] : '2025-06',
-			'allowances' => isset($post_data['allowances']) ? $post_data['allowances'] : [],
-			'deductions' => isset($post_data['deductions']) ? $post_data['deductions'] : [],
-		];
-		
-		// Set column headers
+
+		$period     = $post_data['period'] ?? date('Y-m');
+		$allowances = $post_data['allowances'] ?? [];
+		$deductions = $post_data['deductions'] ?? [];
+		$location_id = $post_data['location_id'] ?? null;
+
+		$employee_list = $this->M_location_config->getListEmployeeByLocationId($location_id);
+
+		$spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+		$sheet = $spreadsheet->getActiveSheet();
+
+		$sheet->setCellValue('A1', 'Period:');
+		$sheet->setCellValue('B1', $period);
+
+		// HEADER UTAMA
 		$this->addMergedHeader($sheet, 'A2:A3', 'No');
 		$this->addMergedHeader($sheet, 'B2:B3', 'Employee ID');
 		$this->addMergedHeader($sheet, 'C2:C3', 'Full Name');
 		$this->addMergedHeader($sheet, 'D2:D3', 'Job Position');
 		$this->addMergedHeader($sheet, 'E2:E3', 'Basic Salary');
 
-		$sheet->setCellValue('A1', 'Period:');
-		$sheet->setCellValue('B1', $data['period']);
-
-		// Looping array Allowances
 		$col = 'F';
+
+		// ALLOWANCES
 		$allowance_start_col = $col;
-		foreach ($data['allowances'] as $allowance) {
-			$sheet->setCellValue($col . '3', ucfirst($allowance));
+		foreach ($allowances as $a) {
+			$sheet->setCellValue($col . '3', ucfirst($a));
+			$sheet->getStyle($col . '3')->getFont()->setBold(true); // Bold tiap kolom allowance
 			$col++;
 		}
-		$allowance_end_col = chr(ord($col) - 1); // Get previous column letter
-
-		// Merge the first row of allowance (if there are allowances)
-		if (count($data['allowances']) > 0) {
+		$allowance_end_col = chr(ord($col) - 1);
+		if (count($allowances) > 0) {
 			$this->addMergedHeader($sheet, $allowance_start_col . '2:' . $allowance_end_col . '2', 'Allowances');
 		}
 
-		// Looping array Deductions
+		// DEDUCTIONS
 		$deduction_start_col = $col;
-		foreach ($data['deductions'] as $deduction) {
-			$sheet->setCellValue($col . '3', ucfirst($deduction));
+		foreach ($deductions as $d) {
+			$sheet->setCellValue($col . '3', ucfirst($d));
+			$sheet->getStyle($col . '3')->getFont()->setBold(true); // Bold tiap kolom deduction
 			$col++;
 		}
-		$deduction_end_col = chr(ord($col) - 1); // Get previous column letter
-
-		// Merge the first row of deduction (if there are deductions)
-		if (count($data['deductions']) > 0) {
+		$deduction_end_col = chr(ord($col) - 1);
+		if (count($deductions) > 0) {
 			$this->addMergedHeader($sheet, $deduction_start_col . '2:' . $deduction_end_col . '2', 'Deductions');
 		}
-	
-		// Auto size columns
-		$sheet->getColumnDimension('A')->setAutoSize(true);
-		$sheet->getColumnDimension('B')->setAutoSize(true);
-		$sheet->getColumnDimension('C')->setAutoSize(true);
-		$sheet->getColumnDimension('D')->setAutoSize(true);
-		$sheet->getColumnDimension('E')->setAutoSize(true);
-		$sheet->getColumnDimension($allowance_start_col)->setAutoSize(true);
-		$sheet->getColumnDimension($deduction_start_col)->setAutoSize(true);
-		
-		// Set filename
-		$filename = 'template_' . date('YmdHis') . '.xlsx';
-		ob_clean();
-		// Redirect output to client browser
+
+		// ISI KARYAWAN
+		$row = 4;
+		$no = 1;
+		foreach ($employee_list as $emp) {
+			$sheet->setCellValue('A' . $row, $no++);
+			$sheet->setCellValue('B' . $row, $emp['employee_id']);
+			$sheet->setCellValue('C' . $row, $emp['fullname']);
+			$sheet->setCellValue('D' . $row, $emp['position']);
+			$sheet->setCellValue('E' . $row, 0); // Default gaji pokok
+			$row++;
+		}
+
+		// AUTOSIZE
+		foreach (range('A', $col) as $columnID) {
+			$sheet->getColumnDimension($columnID)->setAutoSize(true);
+		}
+
+		if (ob_get_length()) ob_end_clean();
 		header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-		header('Content-Disposition: attachment;filename="' . $filename . '"');
+		header('Content-Disposition: attachment;filename="Payslip_Template.xlsx"');
 		header('Cache-Control: max-age=0');
-		
-		$writer = new Xlsx($spreadsheet);
+
+		$writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
 		$writer->save('php://output');
 		exit;
 	}
