@@ -535,7 +535,8 @@ class Client extends MX_Controller
 						join account_clients ac on ac.client_id = a.id
 							Left JOIN (
 						SELECT account_client_id, COALESCE(count(id),0) as jumlah_location
-						FROM client_locations where deleted_at is null GROUP BY account_client_id) b on ac.id=b.account_client_id";
+						FROM client_locations --where deleted_at is null--
+						GROUP BY account_client_id) b on ac.id=b.account_client_id";
 		$search = array('name');
 		$where  = array('a.deleted_at' => 'is null');
 		$isWhere = null;
