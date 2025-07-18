@@ -115,7 +115,7 @@ class M_client extends CI_Model
 		$this->db->select('*');
 		$this->db->from('vw_employee_placement_location');
 		$this->db->where('location_id', $location_id);
-		$this->db->where('deleted_at is NULL', NULL, FALSE);
+		// $this->db->where('deleted_at is NULL', NULL, FALSE);
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
@@ -160,13 +160,20 @@ class M_client extends CI_Model
 	public function getListClientLocation($client_id)
 	{
 		$result = null;
+		// $query = $this->db->query('
+		// SELECT a.*, c.jumlah_karyawan
+		// 			from client_locations a 
+		// 			inner join account_clients b on a.account_client_id = b.id
+		// 			Left JOIN (
+		// 				SELECT location_id, count(user_id) as jumlah_karyawan
+		// 				FROM vw_employee_placement_location where deleted_at is null GROUP BY location_id) c on a.id=c.location_id where a.deleted_at is null and b.client_id='.$client_id);
 		$query = $this->db->query('
 		SELECT a.*, c.jumlah_karyawan
 					from client_locations a 
 					inner join account_clients b on a.account_client_id = b.id
 					Left JOIN (
 						SELECT location_id, count(user_id) as jumlah_karyawan
-						FROM vw_employee_placement_location where deleted_at is null GROUP BY location_id) c on a.id=c.location_id where a.deleted_at is null and b.client_id='.$client_id);
+						FROM vw_employee_placement_location GROUP BY location_id) c on a.id=c.location_id where a.deleted_at is null and b.client_id='.$client_id);
 
 		if ($query->num_rows() > 0) {
 			foreach ($query->result_array() as $row) {
