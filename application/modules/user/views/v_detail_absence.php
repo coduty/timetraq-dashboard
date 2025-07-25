@@ -325,13 +325,14 @@
         if (!confirm('Apakah Anda yakin ingin menghapus komentar ini?')) return;
 
         $.ajax({
-            url: '<?= base_url('user/delete_comment') ?>', // Ganti dengan controller sebenarnya
+            url: '<?= base_url('user/delete_comment') ?>',
             method: 'POST',
             data: { comment_id: commentId },
+            dataType: 'json', // ← ini penting agar response diparse otomatis ke JS object
             success: function(response) {
                 if (response.status === true) {
                     alert('Komentar berhasil dihapus.');
-                    location.reload(); // reload halaman biar komentar terhapus langsung ilang
+                    location.reload();
                 } else {
                     alert('Gagal menghapus komentar.');
                 }
@@ -341,6 +342,7 @@
             }
         });
     }
+
 </script>
 
 </html>
