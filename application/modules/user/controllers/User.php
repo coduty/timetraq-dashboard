@@ -559,6 +559,48 @@ class User extends MX_Controller
 		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
 	}
 
+	function view_data_query_perform()
+	{
+		$employee_id = $this->input->post('employee_id');
+		$period = $this->input->post('period');
+
+		$apiResult = httpGet(
+			$this->session->userdata('logged_in')['TOKEN'],
+			getenv('HOST_API') . "/v1/employee/kpi/detail?employee_id={$employee_id}&period_end={$period}"
+		);
+
+		$performance = json_decode($apiResult, true);
+		$data = is_array($performance) ? $performance : [];
+
+		$result = [
+			"draw" => intval($this->input->post('draw')),
+			"recordsTotal" => count($data),
+			"recordsFiltered" => count($data),
+			"data" => $data
+		];
+
+		header('Content-Type: application/json');
+		echo json_encode($result);
+	}
+
+	public function save_comment()
+	{
+		$event_id = $this->input->post('event_id');
+		$comment = $this->input->post('comment');
+
+		$data = [
+			"event_id" => (int) $event_id,
+			"comment" => $comment
+		];
+
+		$url = getenv('HOST_API') . "/v1/event/comment";
+		$token = $this->session->userdata('logged_in')['TOKEN'];
+		$result = json_decode(httpSend($token, $url, "POST", json_encode($data)), true);
+
+		header('Content-Type: application/json');
+		echo json_encode($result);
+	}
+
 	public function export(){
 		$user_id = $this->input->post('user_id');
 		$date_range = $this->input->post('daterange');

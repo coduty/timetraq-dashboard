@@ -443,10 +443,12 @@
                         const status = row.detail?.status;
                         const isDone = row.detail?.is_already_input_in_this_period;
 
-                        if (status) {
-                        return `<span class='badge badge-red' style='font-size: 14px;'>${status}</span>`;
+                        if (status === 'open') {
+                            return `<span class='badge badge-success' style='font-size: 14px;'>${status}</span>`;
+                        } else if (status === 'closed') {
+                            return `<span class='badge badge-danger' style='font-size: 14px;'>${status}</span>`;
                         } else {
-                        return `<span class='badge badge-${isDone ? 'success' : 'secondary'}' style='font-size: 14px;'>${isDone ? 'Done' : 'Not Generated'}</span>`;
+                            return `<span class='badge badge-${isDone ? 'success' : 'secondary'}' style='font-size: 14px;'>${isDone ? 'Done' : 'Not Generated'}</span>`;
                         }
                     }
                 },
@@ -784,6 +786,7 @@
                 }).then(() => {
                 // ✅ Panggil function ini setelah user klik tombol OK
                 handleMonthChange();
+                loadEmployeeData();
             });
             },
             error: function(xhr, status, error) {
