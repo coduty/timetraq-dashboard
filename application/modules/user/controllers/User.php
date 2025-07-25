@@ -341,6 +341,16 @@ class User extends MX_Controller
 			$this->load->view('v_list', $this->data);
 		}
 	}
+
+	public function delete_comment()
+	{
+		$commentId = $this->input->post('comment_id');
+		$url = getenv('HOST_API') . "/v1/event/comment/" . $commentId;
+
+		$result = json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"DELETE"), true);
+
+		echo json_encode(['status' => $result['status']]);
+	}
 	
 	public function import_approval()
 	{

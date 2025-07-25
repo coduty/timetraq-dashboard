@@ -215,7 +215,6 @@
                                                             <?php
                                                             $comments = json_decode($dtev['comment'], true);
                                                             ?>
-
                                                             <!-- Daftar Komentar -->
                                                             <div class="mt-2">
                                                                 <strong>Komentar:</strong>
@@ -234,11 +233,18 @@
                                                                         <div class="text-muted">Belum ada komentar</div>
                                                                     <?php else: ?>
                                                                         <ul class="list-group mt-1 mb-2">
-                                                                            <?php foreach ($validComments as $comment): ?>
-                                                                                <li class="list-group-item">
-                                                                                    <div><strong><?= htmlspecialchars($comment['commenter_name'] ?? 'Anonim') ?></strong></div>
-                                                                                    <small class="text-muted"><?= isset($comment['created_at']) ? date('d M Y H:i', strtotime($comment['created_at'])) : '' ?></small>
-                                                                                    <div><?= nl2br(htmlspecialchars($comment['comment'] ?? '')) ?></div>
+                                                                            <?php foreach ($validComments as $commentId => $comment): ?>
+                                                                                <li class="list-group-item position-relative">
+                                                                                    <div class="d-flex justify-content-between">
+                                                                                        <div>
+                                                                                            <strong><?= htmlspecialchars($comment['commenter_name'] ?? 'Anonim') ?></strong><br>
+                                                                                            <small class="text-muted"><?= isset($comment['created_at']) ? date('d M Y H:i', strtotime($comment['created_at'])) : '' ?></small>
+                                                                                        </div>
+                                                                                        <button class="btn btn-sm btn-danger" onclick="deleteComment(<?= $commentId ?>)" style="height:30px;" title="Hapus komentar">
+                                                                                            <i class="fa fa-trash"></i>
+                                                                                        </button>
+                                                                                    </div>
+                                                                                    <div class="mt-2"><?= nl2br(htmlspecialchars($comment['comment'] ?? '')) ?></div>
                                                                                 </li>
                                                                             <?php endforeach; ?>
                                                                         </ul>
@@ -279,39 +285,60 @@
 </body>
 
 <script>
-function submitComment(eventId) {
-  const commentInput = document.getElementById(`comment-input-${eventId}`);
-  const commentText = commentInput.value;
+    function submitComment(eventId) {
+    const commentInput = document.getElementById(`comment-input-${eventId}`);
+    const commentText = commentInput.value;
 
-  if (!commentText) {
-    alert("Komentar tidak boleh kosong!");
-    return;
-  }
-
-  fetch('<?= base_url('user/save_comment') ?>', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams({
-      event_id: eventId,
-      comment: commentText
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (data.status === true) {
-      alert("Komentar berhasil dikirim!");
-      location.reload();
-    } else {
-      alert("Gagal mengirim komentar.");
+    if (!commentText) {
+        alert("Komentar tidak boleh kosong!");
+        return;
     }
-  })
-  .catch(err => {
-    console.error(err);
-    alert("Terjadi kesalahan.");
-  });
-}
+
+    fetch('<?= base_url('user/save_comment') ?>', {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+        event_id: eventId,
+        comment: commentText
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === true) {
+        alert("Komentar berhasil dikirim!");
+        location.reload();
+        } else {
+        alert("Gagal mengirim komentar.");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Terjadi kesalahan.");
+    });
+    }
+    
+    function deleteComment(commentId) {
+        if (!confirm('Apakah Anda yakin ingin menghapus komentar ini?')) return;
+
+        $.ajax({
+            url: '<?= base_url('nama_controller/delete_comment') ?>', // Ganti dengan controller sebenarnya
+            method: 'POST',
+            data: { comment_id: commentId },
+            success: function(response) {
+                if (response.status === true) {
+                    alert('Komentar berhasil dihapus.');
+                    location.reload(); // reload halaman biar komentar terhapus langsung ilang
+                } else {
+                    alert('Gagal menghapus komentar.');
+                }
+            },
+            error: function() {
+                alert('Terjadi kesalahan saat menghapus komentar.');
+            }
+        });
+    }
 </script>
 
 </html>
