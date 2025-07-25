@@ -136,6 +136,7 @@
                                 <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#payroll" role="tab">Info Payroll</a> </li>
                                 <!-- <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#document" role="tab">File Document</a> </li> -->
                                 <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#absences" role="tab">Absensi</a> </li>
+                                <li class="nav-item"> <a class="nav-link" data-toggle="tab" href="#performance" role="tab">Performance</a> </li>
                             </ul>
                             <!-- Tab panes -->
                             <div class="tab-content">
@@ -438,37 +439,48 @@
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                        <?php
-                                                            // if (count($absences) > 0) {
-                                                            //     foreach ($absences as $key => $dt) {
-                                                            //         $location = json_decode((string)$dt["pinpoint"], true);
-                                                            //         echo "<tr>";
-                                                            //         echo "<td>" . $dt['absence_date'] . "</td>";
-                                                            //         echo "<td>" . $dt['location_name'] . "</td>";
-                                                            //         echo "<td>" . $dt['shift_name'] . "</td>";
-                                                            //         echo "<td>" . $dt['time_in'] . "<br>";
-                                                            //             if(!empty($location['in'])){
-                                                            //                 echo "<iframe src = 'https://maps.google.com/maps?q=".$location['in']['lat'].",".$location['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
-                                                            //             };
-                                                            //         echo "</td>";
-                                                            //         echo "<td>" . $dt['time_out'] . "<br>";
-                                                            //             if(!empty($location['in'])){
-                                                            //                 echo "<iframe src = 'https://maps.google.com/maps?q=".$location['in']['lat'].",".$location['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
-                                                            //             };
-                                                            //         echo "</td>";
-                                                            //         echo "<td>" . $dt['notes'] . "</td>";
-                                                            //         echo "<td>";
-
-                                                            //         echo "<a href='" . base_url() . "user/edit/" . $dt['user_id'] . "'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
-                                                            //         echo "</td>";
-                                                            //         echo "</tr>";
-                                                            //     }
-                                                            // } else {
-                                                            //     echo "<tr><td colspan='8' align='center'>Tidak ada data</td></tr>";
-                                                            // }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="performance" role="tabpanel">
+                                    <div class="card-body">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="table-responsive">
+                                                <div class="form-group row">
+                                                    <label for="example-search-input" class="col-1 col-form-label">Filter : </label>
+                                                    <div class="col-3">
+                                                        <input class="form-control" type="month" name="filter_bulan_perform" value="<?=date('Y-m')?>" id="filter_bulan_perform">
+                                                    </div><div class="col-3">
+                                                        <button type="button" class="btn waves-effect waves-light btn-outline-primary" id="submit_filter_perform" name="submit_filter_perform" onclick="filterDataPerform()">Refresh Data</button>
+                                                    </div>
+                                                </div>
+                                                    <table id="tableDatPerformance" class="table color-bordered-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th colspan="5">Detail Penilaian</th>
+                                                                <th rowspan="2">Summary</th>
+                                                                <th rowspan="2">Badge</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Absence Request</th>
+                                                                <th>Clock In</th>
+                                                                <th>Clock Out</th>
+                                                                <th>Not Absence</th>
+                                                                <th>Personal Leave</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <?php
+                                                            // isi datanya di sini
                                                             ?>
                                                         </tbody>
                                                     </table>
+
                                                 </div>
                                             </div>
                                         </div>
@@ -492,6 +504,21 @@
         $this->session->unset_userdata('success');
 	}
 ?>
+
+<style>
+    #tableDatPerformance th, #tableDatPerformance td {
+        border: 1px solid #aaa; /* border tipis */
+        text-align: center;     /* horizontal center */
+        vertical-align: middle; /* vertical middle */
+        padding: 8px;           /* biar lebih rapi */
+    }
+
+    #tableDatPerformance {
+        border: 1px solid #aaa;
+        border-collapse: collapse;
+        width: 100%; /* opsional: biar lebar penuh */
+    }
+</style>
 <script src="<?php echo base_url(); ?>plugins/moment/moment.js"></script>
 <script src="<?php echo base_url(); ?>plugins/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js"></script>
 <!-- Clock Plugin JavaScript -->
@@ -625,6 +652,82 @@
                 },
             ],
 			"bDestroy": true,
+        });
+    }
+
+    function filterDataPerform() {
+        let filter = $("#filter_bulan_perform").val();
+
+        $('#tableDatPerformance').DataTable({
+            "processing": true,
+            "responsive": true,
+            "serverSide": true,
+            "ordering": false,
+            "info": false,
+            "searching": false,      // hilangkan fitur pencarian
+            "paging": false,         // hilangkan fitur pagination
+            "ajax": {
+                url: "<?= base_url('user/view_data_query_perform'); ?>",
+                type: "POST",
+                data: function(d) {
+                    d.employee_id = <?=$data['id']?>;
+                    d.period = filter;
+                }
+            },
+            "columns": [
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        let val = row.point_recap?.absence_request?.points;
+                        return val != null ? `${val} Point` : "-";
+                    }
+                },
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        let val = row.point_recap?.clock_in?.points;
+                        return val != null ? `${val} Point` : "-";
+                    }
+                },
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        let val = row.point_recap?.clock_out?.points;
+                        return val != null ? `${val} Point` : "-";
+                    }
+                },
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        let val = row.point_recap?.not_absent?.points;
+                        return val != null ? `${val} Point` : "-";
+                    }
+                },
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        let val = row.point_recap?.personal_leave?.points;
+                        return val != null ? `${val} Point` : "-";
+                    }
+                },
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        let val = row.point_recap?.summary?.total_score;
+                        return val != null ? `${val} Point` : "-";
+                    }
+                },
+                {
+                    data: null,
+                    render: function (data, type, row) {
+                        return row.point_recap?.summary?.badge ?? "-";
+                    }
+                }
+            ],
+            "language": {
+                "emptyTable": `<tr><td colspan="7" style="text-align:center">Data tidak ditemukan</td></tr>`
+            },
+            "bDestroy": true
         });
     }
 

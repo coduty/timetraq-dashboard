@@ -35,119 +35,237 @@
                                 </center>
                             </div>
                             <div class="col-md-8 p-20">
-                                <h3><?php $date=date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?><small class="pull-right"><a target="_blank" href="<?php echo base_url().'user/report_absence_detail/'.$absence['absence_id']; ?>"><i class="mdi mdi-cloud-download"></i> Download Report</small></a></h3> 
-                                <div class="card p-10">
-                                    <h3 class="text-themecolor m-b-0 m-t-0">Absensi</h3>
-                                    <h4>Absen Masuk</h4>
-                                    <h5><?php echo ($absence['time_in'])?$absence['time_in']:"Tidak Ada Absen Pulang"; ?></h5>
-                                    <?php if(!empty($absence['time_in'])){ ?>
-                                        <small class="text-muted p-t-10 db">Lokasi Absen Masuk</small>
-                                        <h5><?php 
-                                        if(!empty($pinpoint)){
-                                            if($pinpoint['in']['lat']==""){
-                                                echo "Lokasi Absen Tidak Ditemukan";
-                                            }else{
-                                                echo $pinpoint['in']['lat']." , ".$pinpoint['in']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['in']['lat'].",".$pinpoint['in']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
-                                            }
-                                        }else{
-                                            echo "Lokasi Absen Tidak Ditemukan";
-                                        }
-                                        ?></h5>
-                                        <small class="text-muted p-t-10 db">Foto Absen Masuk</small>
-                                        <h5><?php 
-                                        if(!empty($evidence['in'])){
-                                            foreach ($evidence['in'] as $key => $dtin) {
-                                                echo "<img src='".$dtin."' width='300px'>";
-                                            }
-                                        }else{
-                                            echo "Foto Absen Tidak Ditemukan";
-                                        }
-                                        ?></h5>
-                                    <?php } ?>
-                                    <h4>Absen Pulang</h4>
-                                    <h5><?php echo ($absence['time_out'])?$absence['time_out']:"Tidak Ada Absen Pulang"; ?></h5>
-                                    <?php if(!empty($absence['time_out'])){ ?>
-                                        <small class="text-muted p-t-10 db">Lokasi Absen Pulang</small>
-                                        <h5><?php 
-                                        if(!empty($pinpoint)){
-                                            if($pinpoint['out']['lat']==""){
-                                                echo "Lokasi Absen Pulang Tidak Ditemukan";
-                                            }else{
-                                                echo $pinpoint['out']['lat']." , ".$pinpoint['out']['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint['out']['lat'].",".$pinpoint['out']['long']."&hl=es;z=14&amp;output=embed'></iframe>";
-                                            }
-                                        }else{
-                                            echo "Lokasi Absen Tidak Ditemukan";
-                                        }
-                                        ?></h5>
-                                        <small class="text-muted p-t-10 db">Foto Absen Pulang</small>
-                                        <h5><?php 
-                                        if(!empty($evidence['out'])){
-                                            foreach ($evidence['out'] as $key => $dtout) {
-                                                echo "<img src='$dtout' width='300px'>";
-                                            }
-                                        }else{
-                                            echo "Foto Absen Tidak Ditemukan";
-                                        }
-                                        ?></h5>
-                                    <?php } ?>
-                                    <small class="text-muted p-t-10 db">Catatan</small>
-                                    <h5><?php echo ($absence['notes'])?$absence['notes']:"-"; ?></h5>
-                                </div>
-                                <?php
-                                if (count($event) > 0) {
-                                    foreach ($event as $key => $dtev) { 
-                                        $pinpoint_event = json_decode($dtev["pinpoint"], true);
-                                        ?>
-                                        <div class="card p-10">
-                                            <h3 class="text-themecolor m-b-0 m-t-0"><?=ucwords($dtev['type'])?></h3>
-                                            <small class="text-muted p-t-10 db">Waktu <?=ucwords($dtev['type'])?></small>
-                                            <h6><?=$dtev['time']?></h6>
-                                            <small class="text-muted p-t-10 db">Lokasi <?=ucwords($dtev['type'])?></small>
-                                            <h6><?php 
-                                            if($pinpoint_event['lat']==""){
-                                                echo "Lokasi Absen Tidak Ditemukan";
-                                            }else{
-                                                echo $pinpoint_event['lat']." , ".$pinpoint_event['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$pinpoint_event['lat'].",".$pinpoint_event['long']."&hl=es;z=14&amp;output=embed'></iframe>";
-                                            }
-                                            ?></h6>
-                                            <small class="text-muted p-t-10 db">Note</small>
-                                            <h5><?php echo ($dtev['notes'])?$dtev['notes']:"-"; ?></h5>
-                                            <small class="text-muted p-t-10 db">Bukti Foto</small>
-                                            <h6><?php 
-                                            if($dtev['evidence']==""){
-                                                echo "Bukti Foto Tidak Ditemukan";
-                                            }else{
-                                                foreach ($dtev['gambar_evidence'] as $key => $dtevev) { ?>
-                                                    <div class="card-columns el-element-overlay">
-                                                        <div class="card">
-                                                            <div class="el-card-item">
-                                                                <div class="el-card-avatar el-overlay-1">
-                                                                    <?php 
-                                                                    if(!empty($dtevev['url'])){
-                                                                        echo "<a class='image-popup-vertical-fit' href='".$dtevev['url']."'> <img src='".$dtevev['url']."' alt='user' /> </a>";
-                                                                    }else{
-                                                                        echo "Bukti Foto Tidak Ditemukan";
-                                                                    }?>
-                                                                </div>
-                                                                <div class="el-card-content">
-                                                                    <?php if ($dtevev['time']!==""){
-                                                                        echo "<h3 class='box-title'>".$dtevev['time']."</h3>";
-                                                                    }?>
-                                                                </div>
+                                <h3>
+                                    <?php $date = date_create($absence['absence_date']); echo date_format($date,"d F Y"); ?>
+                                    <small class="pull-right">
+                                        <a target="_blank" href="<?php echo base_url().'user/report_absence_detail/'.$absence['absence_id']; ?>">
+                                            <i class="mdi mdi-cloud-download"></i> Download Report
+                                        </a>
+                                    </small>
+                                </h3>
+
+                                <div class="accordion" id="accordionMain">
+
+                                    <!-- Accordion: Absensi -->
+                                    <div class="card">
+                                        <div class="card-header" id="headingAbsensi">
+                                            <h2 class="mb-0">
+                                                <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapseAbsensi" aria-expanded="true" aria-controls="collapseAbsensi">
+                                                    Absensi
+                                                </button>
+                                            </h2>
+                                        </div>
+
+                                        <div id="collapseAbsensi" class="collapse show" aria-labelledby="headingAbsensi" data-parent="#accordionMain">
+                                            <div class="card-body">
+
+                                                <div class="accordion" id="accordionAbsensiDetail">
+
+                                                    <!-- Absen Masuk -->
+                                                    <div class="card">
+                                                        <div class="card-header" id="headingMasuk">
+                                                            <h2 class="mb-0">
+                                                                <button class="btn btn-sm btn-outline-primary" type="button" data-toggle="collapse" data-target="#collapseMasuk" aria-expanded="true" aria-controls="collapseMasuk">
+                                                                    Absen Masuk
+                                                                </button>
+                                                            </h2>
+                                                        </div>
+                                                        <div id="collapseMasuk" class="collapse show" aria-labelledby="headingMasuk" data-parent="#accordionAbsensiDetail">
+                                                            <div class="card-body">
+                                                                <h5><?php echo ($absence['time_in']) ? $absence['time_in'] : "Tidak Ada Absen Masuk"; ?></h5>
+                                                                <?php if (!empty($absence['time_in'])) { ?>
+                                                                    <small class="text-muted">Lokasi Absen Masuk</small>
+                                                                    <h5>
+                                                                        <?php 
+                                                                        if (!empty($pinpoint) && $pinpoint['in']['lat'] != "") {
+                                                                            echo $pinpoint['in']['lat'] . " , " . $pinpoint['in']['long'] . "<br><iframe src='https://maps.google.com/maps?q=" . $pinpoint['in']['lat'] . "," . $pinpoint['in']['long'] . "&hl=es;z=14&amp;output=embed'></iframe>";
+                                                                        } else {
+                                                                            echo "Lokasi Absen Tidak Ditemukan";
+                                                                        }
+                                                                        ?>
+                                                                    </h5>
+                                                                    <small class="text-muted">Foto Absen Masuk</small>
+                                                                    <h5>
+                                                                        <?php 
+                                                                        if (!empty($evidence['in'])) {
+                                                                            foreach ($evidence['in'] as $dtin) {
+                                                                                echo "<img src='" . $dtin . "' width='300px'>";
+                                                                            }
+                                                                        } else {
+                                                                            echo "Foto Absen Tidak Ditemukan";
+                                                                        }
+                                                                        ?>
+                                                                    </h5>
+                                                                <?php } ?>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <?php
-                                                }
-                                            }
-                                            ?>
+
+                                                    <!-- Absen Pulang -->
+                                                    <div class="card">
+                                                        <div class="card-header" id="headingPulang">
+                                                            <h2 class="mb-0">
+                                                                <button class="btn btn-sm btn-outline-primary" type="button" data-toggle="collapse" data-target="#collapsePulang" aria-expanded="false" aria-controls="collapsePulang">
+                                                                    Absen Pulang
+                                                                </button>
+                                                            </h2>
+                                                        </div>
+                                                        <div id="collapsePulang" class="collapse" aria-labelledby="headingPulang" data-parent="#accordionAbsensiDetail">
+                                                            <div class="card-body">
+                                                                <h5><?php echo ($absence['time_out']) ? $absence['time_out'] : "Tidak Ada Absen Pulang"; ?></h5>
+                                                                <?php if (!empty($absence['time_out'])) { ?>
+                                                                    <small class="text-muted">Lokasi Absen Pulang</small>
+                                                                    <h5>
+                                                                        <?php 
+                                                                        if (!empty($pinpoint) && $pinpoint['out']['lat'] != "") {
+                                                                            echo $pinpoint['out']['lat'] . " , " . $pinpoint['out']['long'] . "<br><iframe src='https://maps.google.com/maps?q=" . $pinpoint['out']['lat'] . "," . $pinpoint['out']['long'] . "&hl=es;z=14&amp;output=embed'></iframe>";
+                                                                        } else {
+                                                                            echo "Lokasi Absen Tidak Ditemukan";
+                                                                        }
+                                                                        ?>
+                                                                    </h5>
+                                                                    <small class="text-muted">Foto Absen Pulang</small>
+                                                                    <h5>
+                                                                        <?php 
+                                                                        if (!empty($evidence['out'])) {
+                                                                            foreach ($evidence['out'] as $dtout) {
+                                                                                echo "<img src='" . $dtout . "' width='300px'>";
+                                                                            }
+                                                                        } else {
+                                                                            echo "Foto Absen Tidak Ditemukan";
+                                                                        }
+                                                                        ?>
+                                                                    </h5>
+                                                                <?php } ?>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+
+                                                <small class="text-muted">Catatan</small>
+                                                <h5><?php echo ($absence['notes']) ? $absence['notes'] : "-"; ?></h5>
+                                            </div>
                                         </div>
-                                <?php } }else{ ?>
-                                    <div class="card p-10">
-                                        <h4>Checkpoint dan Insiden</h4>
-                                        <h6 class="text-danger">Checkpoint dan Insiden Tidak Ditemukan</h6>
                                     </div>
-                                <?php } ?>
+
+                                    <!-- Accordion: Checkpoint & Insiden -->
+                                    <div class="card">
+                                        <div class="card-header" id="headingEvent">
+                                            <h2 class="mb-0">
+                                                <button class="btn btn-link collapsed" type="button" data-toggle="collapse" data-target="#collapseEvent" aria-expanded="false" aria-controls="collapseEvent">
+                                                    Checkpoint & Insiden
+                                                </button>
+                                            </h2>
+                                        </div>
+                                        <div id="collapseEvent" class="collapse" aria-labelledby="headingEvent" data-parent="#accordionMain">
+                                            <div class="card-body">
+                                                <?php
+                                                if (count($event) > 0) {
+                                                    foreach ($event as $dtev) {
+                                                        $pinpoint_event = json_decode($dtev["pinpoint"], true);
+                                                        ?>
+                                                        <div class="card p-10">
+                                                            <h3 class="text-themecolor m-b-0 m-t-0"><?= ucwords($dtev['type']) ?></h3>
+                                                            <small class="text-muted">Waktu <?= ucwords($dtev['type']) ?></small>
+                                                            <h6><?= $dtev['time'] ?></h6>
+                                                            <small class="text-muted">Lokasi <?= ucwords($dtev['type']) ?></small>
+                                                            <h6>
+                                                                <?php 
+                                                                if ($pinpoint_event['lat'] == "") {
+                                                                    echo "Lokasi Absen Tidak Ditemukan";
+                                                                } else {
+                                                                    echo $pinpoint_event['lat'] . " , " . $pinpoint_event['long'] . "<br><iframe src='https://maps.google.com/maps?q=" . $pinpoint_event['lat'] . "," . $pinpoint_event['long'] . "&hl=es;z=14&amp;output=embed'></iframe>";
+                                                                }
+                                                                ?>
+                                                            </h6>
+                                                            <small class="text-muted">Note</small>
+                                                            <h5><?= ($dtev['notes']) ? $dtev['notes'] : "-" ?></h5>
+                                                            <small class="text-muted">Bukti Foto</small>
+                                                            <h6>
+                                                                <?php
+                                                                if ($dtev['evidence'] == "") {
+                                                                    echo "Bukti Foto Tidak Ditemukan";
+                                                                } else {
+                                                                    foreach ($dtev['gambar_evidence'] as $dtevev) { ?>
+                                                                        <div class="card-columns el-element-overlay">
+                                                                            <div class="card">
+                                                                                <div class="el-card-item">
+                                                                                    <div class="el-card-avatar el-overlay-1">
+                                                                                        <?php
+                                                                                        if (!empty($dtevev['url'])) {
+                                                                                            echo "<a class='image-popup-vertical-fit' href='" . $dtevev['url'] . "'> <img src='" . $dtevev['url'] . "' alt='user' /> </a>";
+                                                                                        } else {
+                                                                                            echo "Bukti Foto Tidak Ditemukan";
+                                                                                        }
+                                                                                        ?>
+                                                                                    </div>
+                                                                                    <div class="el-card-content">
+                                                                                        <?php if ($dtevev['time'] !== "") {
+                                                                                            echo "<h3 class='box-title'>" . $dtevev['time'] . "</h3>";
+                                                                                        } ?>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    <?php }
+                                                                } ?>
+                                                            </h6>
+
+                                                            <?php
+                                                            $comments = json_decode($dtev['comment'], true);
+                                                            ?>
+
+                                                            <!-- Daftar Komentar -->
+                                                            <div class="mt-2">
+                                                                <strong>Komentar:</strong>
+
+                                                                <?php if (!is_array($comments) || isset($comments['-1'])): ?>
+                                                                    <div class="text-muted">Belum ada komentar</div>
+                                                                <?php else: ?>
+                                                                    <?php
+                                                                    // Filter out null dan pastikan array tidak kosong
+                                                                    $validComments = array_filter($comments, function($c) {
+                                                                        return isset($c['comment']);
+                                                                    });
+                                                                    ?>
+
+                                                                    <?php if (empty($validComments)): ?>
+                                                                        <div class="text-muted">Belum ada komentar</div>
+                                                                    <?php else: ?>
+                                                                        <ul class="list-group mt-1 mb-2">
+                                                                            <?php foreach ($validComments as $comment): ?>
+                                                                                <li class="list-group-item">
+                                                                                    <div><strong><?= htmlspecialchars($comment['commenter_name'] ?? 'Anonim') ?></strong></div>
+                                                                                    <small class="text-muted"><?= isset($comment['created_at']) ? date('d M Y H:i', strtotime($comment['created_at'])) : '' ?></small>
+                                                                                    <div><?= nl2br(htmlspecialchars($comment['comment'] ?? '')) ?></div>
+                                                                                </li>
+                                                                            <?php endforeach; ?>
+                                                                        </ul>
+                                                                    <?php endif; ?>
+                                                                <?php endif; ?>
+                                                            </div>
+
+                                                            <!-- Form Tambah Komentar -->
+                                                            <form id="comment-form" class="mt-3">
+                                                                <input type="hidden" name="event_id" id="event_id" value="<?= $dtev['event_id'] ?>">
+                                                                <div class="input-group">
+                                                                    <input type="text" id="comment-input-<?= $dtev['event_id'] ?>" placeholder="Tulis komentar..." class="form-control">
+                                                                    <button onclick="submitComment(<?= $dtev['event_id'] ?>)" class="btn btn-primary">Kirim</button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                        <br>
+                                                        <?php
+                                                    }
+                                                } else {
+                                                    echo '<div class="text-danger">Checkpoint dan Insiden Tidak Ditemukan</div>';
+                                                }
+                                                ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -159,4 +277,41 @@
     </div>
 	<?php $this->load->view("partial/v_script_bottom"); ?>
 </body>
+
+<script>
+function submitComment(eventId) {
+  const commentInput = document.getElementById(`comment-input-${eventId}`);
+  const commentText = commentInput.value;
+
+  if (!commentText) {
+    alert("Komentar tidak boleh kosong!");
+    return;
+  }
+
+  fetch('<?= base_url('user/save_comment') ?>', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: new URLSearchParams({
+      event_id: eventId,
+      comment: commentText
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === true) {
+      alert("Komentar berhasil dikirim!");
+      location.reload();
+    } else {
+      alert("Gagal mengirim komentar.");
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Terjadi kesalahan.");
+  });
+}
+</script>
+
 </html>
