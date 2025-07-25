@@ -234,18 +234,20 @@
                                                                     <?php else: ?>
                                                                         <ul class="list-group mt-1 mb-2">
                                                                             <?php foreach ($validComments as $commentId => $comment): ?>
-                                                                                <li class="list-group-item position-relative">
-                                                                                    <div class="d-flex justify-content-between">
-                                                                                        <div>
-                                                                                            <strong><?= htmlspecialchars($comment['commenter_name'] ?? 'Anonim') ?></strong><br>
-                                                                                            <small class="text-muted"><?= isset($comment['created_at']) ? date('d M Y H:i', strtotime($comment['created_at'])) : '' ?></small>
+                                                                                <?php if (!isset($comment['deleted_at']) || $comment['deleted_at'] === null): ?>
+                                                                                    <li class="list-group-item position-relative">
+                                                                                        <div class="d-flex justify-content-between">
+                                                                                            <div>
+                                                                                                <strong><?= htmlspecialchars($comment['commenter_name'] ?? 'Anonim') ?></strong><br>
+                                                                                                <small class="text-muted"><?= isset($comment['created_at']) ? date('d M Y H:i', strtotime($comment['created_at'])) : '' ?></small>
+                                                                                            </div>
+                                                                                            <button class="btn btn-sm btn-danger" onclick="deleteComment(<?= $commentId ?>)" style="height:30px;" title="Hapus komentar">
+                                                                                                <i class="fa fa-trash"></i>
+                                                                                            </button>
                                                                                         </div>
-                                                                                        <button class="btn btn-sm btn-danger" onclick="deleteComment(<?= $commentId ?>)" style="height:30px;" title="Hapus komentar">
-                                                                                            <i class="fa fa-trash"></i>
-                                                                                        </button>
-                                                                                    </div>
-                                                                                    <div class="mt-2"><?= nl2br(htmlspecialchars($comment['comment'] ?? '')) ?></div>
-                                                                                </li>
+                                                                                        <div class="mt-2"><?= nl2br(htmlspecialchars($comment['comment'] ?? '')) ?></div>
+                                                                                    </li>
+                                                                                <?php endif; ?>
                                                                             <?php endforeach; ?>
                                                                         </ul>
                                                                     <?php endif; ?>
@@ -323,13 +325,14 @@
         if (!confirm('Apakah Anda yakin ingin menghapus komentar ini?')) return;
 
         $.ajax({
-            url: '<?= base_url('user/delete_comment') ?>', // Ganti dengan controller sebenarnya
+            url: '<?= base_url('user/delete_comment') ?>',
             method: 'POST',
             data: { comment_id: commentId },
+            dataType: 'json', // ← ini penting agar response diparse otomatis ke JS object
             success: function(response) {
                 if (response.status === true) {
                     alert('Komentar berhasil dihapus.');
-                    location.reload(); // reload halaman biar komentar terhapus langsung ilang
+                    location.reload();
                 } else {
                     alert('Gagal menghapus komentar.');
                 }
@@ -339,6 +342,7 @@
             }
         });
     }
+
 </script>
 
 </html>
