@@ -288,37 +288,37 @@
 
 <script>
     function submitComment(eventId) {
-    const commentInput = document.getElementById(`comment-input-${eventId}`);
-    const commentText = commentInput.value;
+        const commentInput = document.getElementById(`comment-input-${eventId}`);
+        const commentText = commentInput.value;
 
-    if (!commentText) {
-        alert("Komentar tidak boleh kosong!");
-        return;
-    }
-
-    fetch('<?= base_url('user/save_comment') ?>', {
-        method: 'POST',
-        headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: new URLSearchParams({
-        event_id: eventId,
-        comment: commentText
-        })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === true) {
-        alert("Komentar berhasil dikirim!");
-        location.reload();
-        } else {
-        alert("Gagal mengirim komentar.");
+        if (!commentText) {
+            alert("Komentar tidak boleh kosong!");
+            return;
         }
-    })
-    .catch(err => {
-        console.error(err);
-        alert("Terjadi kesalahan.");
-    });
+
+        fetch('<?= base_url('user/save_comment') ?>', {
+            method: 'POST',
+            headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+            event_id: eventId,
+            comment: commentText
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === true) {
+            alert("Komentar berhasil dikirim!");
+            setTimeout(() => location.reload(), 500); // kasih jeda 500ms
+            } else {
+            alert("Gagal mengirim komentar.");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Terjadi kesalahan.");
+        });
     }
     
     function deleteComment(commentId) {
