@@ -323,7 +323,7 @@
         if (!confirm('Apakah Anda yakin ingin menghapus komentar ini?')) return;
 
         $.ajax({
-            url: '<?= base_url('nama_controller/delete_comment') ?>', // Ganti dengan controller sebenarnya
+            url: '<?= base_url('user/delete_comment') ?>', // Ganti dengan controller sebenarnya
             method: 'POST',
             data: { comment_id: commentId },
             success: function(response) {
