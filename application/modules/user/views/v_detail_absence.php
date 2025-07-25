@@ -225,7 +225,7 @@
                                                                     <?php
                                                                     // Filter out null dan pastikan array tidak kosong
                                                                     $validComments = array_filter($comments, function($c) {
-                                                                        return isset($c['comment']);
+                                                                        return isset($c['comment']) && (!isset($c['deleted_at']) || $c['deleted_at'] === null);
                                                                     });
                                                                     ?>
 
