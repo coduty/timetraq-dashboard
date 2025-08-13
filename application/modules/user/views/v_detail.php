@@ -266,7 +266,9 @@
                                                     </select>
 												</div>
                                             </div>
-                                            <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Personal</button>
+                                            <?php if($this->session->userdata('logged_in')['USER_GROUP_ID']!=2){?>
+                                                <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Personal</button>
+                                            <?php } ?>
                                         </form>
                                     </div>
                                 </div>
@@ -328,7 +330,9 @@
                                                     <input name="manager_id" id="manager_id" type="text" value="<?php if(!empty($data['manager_id'])){echo $data['manager_id'];}else{echo "-";}; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
-                                            <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Pekerjaan</button>
+                                            <?php if($this->session->userdata('logged_in')['USER_GROUP_ID']!=2){?>
+                                                <button type="submit" onclick="return confirm('Anda yakin akan mengupdate data pegawai ini?');" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Update Info Pekerjaan</button>
+                                            <?php } ?>
                                         </form>
                                     </div>
                                 </div>
