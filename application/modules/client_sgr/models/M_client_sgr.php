@@ -13,9 +13,10 @@ class M_client_sgr extends CI_Model
 	{
 
 		$result = null;
-		$this->db->select('a.*, b.account_client_id as client_id');
+		$this->db->select('a.*, b.account_client_id, c.client_id');
 		$this->db->from('vw_employee_placement_location a');
 		$this->db->join('client_locations b', 'a.location_id=b.id', 'left');
+		$this->db->join('account_clients c', 'c.id=b.account_client_id', 'left');
 		$this->db->where('a.user_id', $user_id);
 		$query = $this->db->get();
 		if ($query->num_rows() > 0) {
