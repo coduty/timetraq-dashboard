@@ -576,7 +576,7 @@ class User extends MX_Controller
 
 		$apiResult = httpGet(
 			$this->session->userdata('logged_in')['TOKEN'],
-			getenv('HOST_API') . "/v1/employee/kpi/detail?employee_id={$employee_id}&period_end={$period}"
+			getenv('HOST_API') . "/v1/employee/kpi/detail?employee_id={$employee_id}&period_start={$period}&period_end={$period}"
 		);
 
 		$performance = json_decode($apiResult, true);
