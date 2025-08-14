@@ -23,6 +23,26 @@
                         </ol>
                     </div>
                 </div>
+                <!-- Error or Success Message -->
+                <?php $message = $this->session->flashdata('success');
+                if (isset($message)) { ?>
+                    <div class="alert alert-success"> <i class="mdi mdi-comment-check"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('success'); } ?>
+                <?php $message = $this->session->flashdata('warning');
+                if (isset($message)) { ?>
+                    <div class="alert alert-warning"> <i class="fa fa-exclamation-triangle"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('warning'); } ?>
+                <?php $message = $this->session->flashdata('failed');
+                if (isset($message)) { ?>
+                    <div class="alert alert-danger"> <i class="mdi mdi-comment-remove-outline"></i> <?=$message?>
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                    </div>
+                <?php $this->session->unset_userdata('failed'); } ?>
+                <!-- End of Error or Success Message -->
                 <!-- Row -->
                 <div class="row">
                     <!-- Column -->
@@ -36,29 +56,8 @@
                             </div>
                         </div>
                         <div class="button-group">
-                        <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Rekap</a>
+                            <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Rekap</a>
                             <a type="button" href="" data-toggle="modal" data-target="#downloadDetailReport" class="btn waves-effect waves-light btn-outline-primary">Download Detail Report</a>
-                            <!-- <a type="button" href="https://docs.google.com/spreadsheets/d/1K3RgRz6qaJO1tUBxRUSy_m1ktVx-iP7-/edit?usp=sharing&ouid=117074155973586406447&rtpof=true&sd=true" target="blank" class="btn waves-effect waves-light btn-outline-primary">Download Report</a> -->
-                            <!-- <a type="button" data-toggle="modal" href="#myModal" class="btn waves-effect waves-light btn-outline-primary"><i class="mdi mdi-map-marker"></i>Track Absences Today</a> -->
-                            <!--<a type="button" href="<?php echo base_url()."client/export/".$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-primary">Donwload Report</a>-->
-                            <!--<a type="button" href="<?=base_url(); ?>user/reset_device/<?=$location_detail['location_id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>-->
-                        </div>
-                        <!-- Modal -->
-                        <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-lg">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                                        <h4 class="modal-title">All Absence Location Today</h4>
-                                    </div>
-                                    <div class="modal-body">
-                                        <div id="divInfo"><iframe src="https://www.google.com/maps/d/u/0/embed?mid=1ej2qRjvLN8Q0mJHQgPWe6khUGtWIWG4&ehbc=2E312F" width="700" height="480"></iframe></div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button data-dismiss="modal" class="btn btn-default" type="button">Close</button>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                         <div class="modal fade" id="downloadDetailReport" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel3">
                             <div class="modal-dialog" role="document">
@@ -106,7 +105,6 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- modal -->
                         <br>
                     </div>
                     <!-- Column -->
@@ -133,11 +131,11 @@
                                             </thead>
                                             <tbody>
                                                 <?php
-                                                if (count($pinpoint) > 0) {
+                                                if (count($pinpoint) > 0 && !empty($pinpoint[0])) {
                                                     foreach ($pinpoint as $ppkey => $ppdt) {
                                                         echo "<tr>";
                                                         echo "<td>" . $ppdt['point_name'] . "</td>";
-                                                        echo "<td>" . $ppdt['long']." , ".$ppdt['lat']."<br><iframe src = 'https://maps.google.com/maps?q=".$ppdt['lat'].",".$ppdt['long']."&hl=es;z=14&amp;output=embed'></iframe></td>";
+                                                        echo "<td>" . $ppdt['lat']." , ".$ppdt['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$ppdt['lat'].",".$ppdt['long']."&hl=es;z=14&amp;output=embed'></iframe></td>";
                                                         echo "<td>" . $ppdt['radius'] . "</td>";
                                                         echo "</tr>";
                                                     }
@@ -161,7 +159,7 @@
                                             </thead>
                                             <tbody>
                                                 <?php
-                                                if (count($shift) > 0) {
+                                                if (!empty($shift)) {
                                                     foreach ($shift as $shkey => $shdt) {
                                                         echo "<tr>";
                                                         echo "<td>" . $shdt['name'] . "</td>";
@@ -182,13 +180,14 @@
                                         <table id="tableData" class="table color-bordered-table muted-bordered-table">
                                             <thead>
                                                 <tr>
-                                                    <th style="width: 70px;">No</th>
-                                                    <th style="width: 150px;">Nik</th>
+                                                    <th style="width: 70px;">No</th>    
+                                                    <th style="width: 70px;">Nik</th>
                                                     <th style="width: 70px;">Name</th>
                                                     <th style="width: 70px;">Email</th>
-                                                    <th style="width: 70px;">Position</th>
-                                                    <th style="width: 70px;">Level</th>
-                                                    <th style="width: 70px;">Action</th>
+                                                    <th style="width: 70px;">Position - Level</th>
+                                                    <th style="width: 100px;">Last Score KPI</th>
+                                                    <th style="width: 30px;">Status</th>
+                                                    <th style="width: 30px;">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -201,9 +200,10 @@
                                                         echo "<td>" . $eldt['nik'] . "</td>";
                                                         echo "<td>" . $eldt['fullname'] . "</td>";
                                                         echo "<td>" . $eldt['email']."</td>";
-                                                        echo "<td>" . $eldt['position'] . "</td>";
-                                                        echo "<td>" . $eldt['level'] . "</td>";
-                                                        echo "<td><a title='Detail User' target='blank' href='".base_url()."user/detail/".$eldt['employee_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
+                                                        echo "<td>" .  $eldt['position']." - ".$eldt['level'] . "</td>";
+                                                        echo "<td>" . $eldt['total_score'] . "</td>";
+                                                        echo "<td><span class='badge " . ($eldt['deleted_at'] === null ? "bg-success" : "bg-danger") . "'>" . ($eldt['deleted_at'] === null ? "Aktif" : "Tidak Aktif") . "</span></td>";
+                                                        echo "<td><a title='Detail User' href='".base_url()."user/detail/".$eldt['employee_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
                                                         echo "</tr>";
                                                         $x=$x+1;
                                                     }
