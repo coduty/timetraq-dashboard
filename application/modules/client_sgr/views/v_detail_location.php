@@ -18,8 +18,7 @@
                         <h3 class="text-themecolor">Client</h3>
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
-                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>client">Client</a></li>
-                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>client/detail/<?php echo $location_detail['client_id']; ?>">Location</a></li>
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>client_sgr">Location</a></li>
                             <li class="breadcrumb-item active"><?php echo $location_detail['location_name']; ?></li>
                         </ol>
                     </div>
@@ -320,103 +319,5 @@
             days: 6
         }
     });
-    </script>
-
-    <script>
-		function addEmployee() {
-			var email = $("#emp_email").val();
-            var shift_location_id = $("#emp_shift").val();
-            var location_id = $("#location_id").val();
-            var absence_type = $("#absence_type").val();
-			$.ajax({
-				url: "<?php echo base_url() . 'client/save_employee' ?>",
-				method: "POST",
-				data: {
-					email: email,
-                    shift_location_id: shift_location_id,
-                    location_id: location_id,
-                    absence_type: absence_type
-				},
-				success: function(data) {
-                    const feedback = JSON.parse(data);
-					if (feedback.success == 0) {
-                        $("#form_add_employee").removeClass("has-success");
-                        $("#form_add_employee").addClass("has-danger");
-                        $('#feedback').text(feedback.message);
-					} else {
-                        $("#form_add_employee").addClass("has-success");
-                        $("#form_add_employee").removeClass("has-danger");
-                        $('#feedback').text(feedback.message);
-					}
-				},
-				error: function() {
-					alert("Maaf terjadi kendala dalam system kami.");
-				}
-			});
-		}
-
-        function valImportJadwal() {
-            $("#btnSubmitLoading").show();
-            $("#loadingbar").show();
-            $("#btnSubmit").hide();
-            var file_data = $('#jadwal').prop('files')[0];   
-            
-            if(file_data==undefined){
-                $("#warningempty").show();
-                $("#btnSubmitLoading").hide();
-                $("#loadingbar").hide();
-                $("#btnSubmit").show();
-            }
-            const fileupload = $('#jadwal').prop('files')[0];
-  
-            let formData = new FormData();
-            formData.append('jadwal', fileupload);
-
-            $.ajax({
-                type: 'POST',
-                url: "<?php echo base_url() . 'client/import_jadwal' ?>",
-                data: formData,
-                cache: false,
-                processData: false,
-                contentType: false,
-                success: function (data) {
-                    const feedback = JSON.parse(data);
-                    console.log(feedback);
-                    //alert(feedback.error.unregister_shift);
-                    $("#btnSubmitLoading").hide();
-                    $("#loadingbar").hide();
-                    $("#btnSubmit").show();
-                },
-                error: function () {
-                    alert("Data Gagal Diupload");
-                }
-            });
-            // var formData = new FormData($('#upload_form')[0]);
-            // formData.append('jadwal', $('input[type=file]')[0].files[0]);
-			// console.log(formData);
-            // $.ajax({
-			// 	url: "<?php echo base_url() . 'client/import_jadwal' ?>",
-			// 	method: "POST",
-            //     enctype: 'multipart/form-data',
-			// 	data: formData,
-			// 	success: function(data) {
-            //         const feedback = JSON.parse(data);
-			// 		if (feedback.error !== "") {
-            //             // $("#form_add_employee").removeClass("has-success");
-            //             // $("#form_add_employee").addClass("has-danger");
-            //             // $('#feedback').text(feedback.message);
-            //             alert("ga error.");
-			// 		} else {
-            //             // $("#form_add_employee").addClass("has-success");
-            //             // $("#form_add_employee").removeClass("has-danger");
-            //             // $('#feedback').text(feedback.message);
-            //             alert("Error");
-			// 		}
-			// 	},
-			// 	error: function() {
-			// 		alert("Maaf terjadi kendala dalam system kami.");
-			// 	}
-			// });
-		}
     </script>
 </html>
