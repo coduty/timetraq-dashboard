@@ -34,6 +34,7 @@ class Client_sgr extends MX_Controller
 		$this->data['msg'] = "";
 
 		$this->load->model('M_client_sgr');
+		$this->load->model('client/M_client');
 		$this->load->model('user/M_user');
 
 	}
