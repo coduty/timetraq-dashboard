@@ -54,12 +54,57 @@ class Client_sgr extends MX_Controller
 
 	public function detail_location($location_id=0)
 	{
-		$this->data["location_detail"] = $this->M_client_sgr->getLocationById($location_id);
-		$this->data["employee_list"] = $this->M_client_sgr->getListEmployeeByLocationId($location_id);
-		//print_r($this->data["employee_list"]);echo '<br>';
-		$this->data["pinpoint"] = json_decode($this->data["location_detail"]["pinpoint"], true);
-		//print_r($this->data["pinpoint"]);die;
-		$this->data["shift"] = json_decode($this->data["location_detail"]["available_shifts"], true);
+		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
+		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
+		$this->data["pinpoint"] = json_decode((string)$this->data["location_detail"]["pinpoint"], true);
+		$this->data["shift"] = json_decode((string)$this->data["location_detail"]["available_shifts"], true);
+
+		// Get performance data
+		$apiResult = httpGet(
+			$this->session->userdata('logged_in')['TOKEN'],
+			getenv('HOST_API') . "/v1/employee/kpi/location?location_id={$location_id}"
+		);
+		$performanceList = json_decode($apiResult, true);
+
+		// Buat map berdasarkan employee_id
+		$performanceMap = [];
+		foreach ($performanceList ?? [] as $item) {
+			$empId = $item['employee_id'];
+			$summary = $item['point_recap']['summary'] ?? [];
+
+			$badge = $summary['badge'] ?? '';
+			$score = $summary['total_score'] ?? null;
+
+			$performanceMap[$empId] = [
+				'badge' => $badge,
+				'total_score_raw' => is_numeric($score) ? (float)$score : null,
+				'total_score' => is_numeric($score) ? $score . ' point' : ''
+			];
+		}
+
+		// Tambahkan ke masing-masing employee
+		foreach ($this->data["employee_list"] as &$employee) {
+			$empId = $employee['employee_id'];
+
+			$employee['badge'] = $performanceMap[$empId]['badge'] ?? '-';
+			$employee['total_score'] = $performanceMap[$empId]['total_score'] ?? '-';
+			$employee['_score'] = $performanceMap[$empId]['total_score_raw'] ?? null; // for sorting
+		}
+		unset($employee); // safety on foreach reference
+
+		// Urutkan berdasarkan _score (null di akhir)
+		usort($this->data["employee_list"], function($a, $b) {
+			if (is_null($a['_score']) && is_null($b['_score'])) return 0;
+			if (is_null($a['_score'])) return 1;
+			if (is_null($b['_score'])) return -1;
+			return $b['_score'] <=> $a['_score'];
+		});
+
+		// Hapus field _score sebelum dikirim ke view
+		foreach ($this->data["employee_list"] as &$employee) {
+			unset($employee['_score']);
+		}
+
 		$this->load->view('v_detail_location', $this->data);
 	}
 
