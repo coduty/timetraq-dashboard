@@ -70,8 +70,12 @@
                                                         echo "<td>" . ($dt['address'] != null ? $dt['address'] : '-') . "</td>";
                                                         echo "<td>" . ($dt['jumlah_karyawan'] != null ? $dt['jumlah_karyawan'] : '0') . "</td>";
                                                         echo "<td>";
-
-                                                        echo "<a href='" . base_url() . "client_sgr/detail_location/" . $dt['id'] . "'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
+                                                        echo '<form action="' . base_url('client_sgr/detail_location') . '" method="post" style="display:inline;">
+                                                            <input type="hidden" name="location_id" value="' . $dt['id'] . '">
+                                                            <button type="submit" style="border:none; background:none; padding:0; cursor:pointer;">
+                                                                <i class="fa fa-eye"></i>
+                                                            </button>
+                                                        </form>';
                                                         echo "</td>";
                                                         echo "</tr>";
                                                     }

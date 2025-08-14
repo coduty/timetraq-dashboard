@@ -53,8 +53,10 @@ class Client_sgr extends MX_Controller
 		}
 	}
 
-	public function detail_location($location_id=0)
+	public function detail_location()
 	{
+		$location_id = $this->input->post('location_id');
+
 		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
 		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
 		$this->data["pinpoint"] = json_decode((string)$this->data["location_detail"]["pinpoint"], true);
