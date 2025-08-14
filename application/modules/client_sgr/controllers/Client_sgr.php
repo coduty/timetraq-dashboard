@@ -45,7 +45,7 @@ class Client_sgr extends MX_Controller
 		} else {
 			$user_detail = $this->M_client_sgr->getdetailuser($this->session->userdata('logged_in')['USER_ID']);
 			$this->data["client_detail"] = $this->M_client_sgr->getClientById($user_detail['client_id']);
-			$this->data["location_list"] = $this->M_client_sgr->getListClientLocation($user_detail['client_id']);
+			$this->data["location_list"] = $this->M_client_sgr->getListClientLocation($user_detail['account_client_id']);
 			$this->data["address"] = json_decode($this->data["client_detail"]["address"], true);
 			$this->data["pic"] = json_decode($this->data["client_detail"]["pic"], true);
 			$this->load->view('v_detail', $this->data);
