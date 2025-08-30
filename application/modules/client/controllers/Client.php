@@ -64,13 +64,16 @@ class Client extends MX_Controller
 		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
 		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
 		$this->data["pinpoint"] = json_decode((string)$this->data["location_detail"]["pinpoint"], true);
-		$this->data["shift"] = json_decode((string)$this->data["location_detail"]["available_shifts"], true);
+		$this->data["shift"] = json_decode((string)$this->data["location_detail"]["available_shifts"], true); 
 
 		// Get performance data
+		$period = date('Y-m', strtotime('-1 month'));
+
 		$apiResult = httpGet(
 			$this->session->userdata('logged_in')['TOKEN'],
-			getenv('HOST_API') . "/v1/employee/kpi/location?location_id={$location_id}"
+			getenv('HOST_API') . "/v1/employee/kpi/location?location_id={$location_id}&period_start={$period}&period_end={$period}"
 		);
+
 		$performanceList = json_decode($apiResult, true);
 
 		// Buat map berdasarkan employee_id
