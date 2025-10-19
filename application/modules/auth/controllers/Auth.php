@@ -61,7 +61,8 @@ class Auth extends MX_Controller {
 				'USERNAME' => $rs['email'],
 				'EMAIL' => $rs['email'],
 				'USER_GROUP_ID' => $rs['group_id'],
-				'TOKEN' => $token['token']
+				'TOKEN' => $token['token'],
+				'ACCOUNT_ID' => $rs['account_id']
 			);
 			$this->session->set_userdata('logged_in', $sess_array);
 			$result['result'] = true;

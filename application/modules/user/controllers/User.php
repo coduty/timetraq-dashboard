@@ -194,6 +194,19 @@ class User extends MX_Controller
 	{
 		$this->load->library('form_validation');
 		$this->data["user_group_list"] = $this->M_user_group->getList();
+		$this->data['location_list'] = json_decode(httpGet(
+			$this->session->userdata('logged_in')['TOKEN'],
+			getenv('HOST_API') . "/v1/location/account"
+		),true);
+		
+		$this->data['job_position_list'] =  json_decode(httpGet(
+			$this->session->userdata('logged_in')['TOKEN'],
+			getenv('HOST_API') . "/v1/job/position"
+		),true);
+		$this->data['job_level_list'] =  json_decode(httpGet(
+			$this->session->userdata('logged_in')['TOKEN'],
+			getenv('HOST_API') . "/v1/job/level"
+		),true);
 		$this->load->view('v_form', $this->data);
 	}
 
@@ -207,68 +220,57 @@ class User extends MX_Controller
 
 	public function save()
 	{
-		$btnSubmit = $this->input->post('btnSubmit');
-		$emp_id = $this->input->post('emp_id');
-		$user_id = $this->input->post('user_id');
-		
-		$body=array();
-		$body['user_id']=(int)$user_id;
-		if($this->input->post('nama')!=''){
-			$body['name']=$this->input->post('nama');
+		$name        	= $this->input->post('name');
+		$email      	= $this->input->post('email');
+		$nik       		= $this->input->post('nik');
+		$phone       	= $this->input->post('phone');
+		$marital_status = $this->input->post('marital_status');
+		$religion       = $this->input->post('religion');
+		$gender       	= $this->input->post('gender');
+		$join_date      = $this->input->post('join_date');
+		$sign_date	= $this->input->post('sign_date');
+		$employee_status= $this->input->post('employee_status');
+		$location_id	= $this->input->post('location_id');
+		$job_level_id   = $this->input->post('job_level_id');
+		$job_position_id= $this->input->post('job_position_id');
+
+		$body = array_filter([
+			"name"              => $name,
+			"email"             => $email,
+			"nik"               => $nik,
+			"phone"             => $phone,
+			"marital_status"    => $marital_status,
+			"religion"          => $religion,
+			"gender"            => $gender,
+			"join_date"         => $join_date,
+			"sign_date" 	    => $sign_date,
+			"account_id"		=> $this->session->userdata('logged_in')['ACCOUNT_ID'],	
+			"employee_status"   => $employee_status,
+			"location_id"       => (int)$location_id,
+			"job_level_id"      => (int)$job_level_id,
+			"job_position_id"   => (int)$job_position_id
+		], fn($v) => $v !== null && $v !== '');
+
+
+		// Convert ke JSON
+		$body_str = json_encode($body);
+
+		// Kirim ke API
+		$url = getenv('HOST_API') . "/v1/employee";
+		$result = json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'], $url, "POST", $body_str), true);
+
+		// Cek hasil response dari API
+		if (isset($result['status']) && $result['status'] == true) {
+			$this->session->set_flashdata('success', 'Selamat, Data Karyawan Berhasil Ditambahkan!');
+		} else {
+			$this->session->set_flashdata('failed', 'Maaf, ada kesalahan. Silakan coba lagi atau hubungi admin.');
 		}
-		if($this->input->post('email')!=''){
-			$body['email']=$this->input->post('email');
-		}
-		if($this->input->post('no_hp')!=''){
-			$body['phone_number']['no_hp']=$this->input->post('no_hp');
-		}
-		if($this->input->post('home_phone')!=''){
-			$body['phone_number']['telp_rumah']=$this->input->post('home_phone');
-		}
-		if($this->input->post('tempat_lahir')!=''){
-			$body['birthplace']=$this->input->post('tempat_lahir');
-		}
-		if($this->input->post('tanggal_lahir')!=''){
-			$body['birthdate']=$this->input->post('tanggal_lahir');
-		}
-		if($this->input->post('alamat_ktp')!=''){
-			$body['address']['alamat_ktp']=$this->input->post('alamat_ktp');
-		}
-		if($this->input->post('alamat_dom')!=''){
-			$body['address']['alamat_domisili']=$this->input->post('alamat_dom');
-		}
-		if($this->input->post('ktp')!=''){
-			$body['document']['ktp']=$this->input->post('ktp');
-		}
-		if($this->input->post('kk')!=''){
-			$body['document']['kk']=$this->input->post('kk');
-		}
-		if($this->input->post('npwp')!=''){
-			$body['document']['npwp']=$this->input->post('npwp');
-		}
-		if($this->input->post('gender')!=''){
-			$body['gender']=$this->input->post('gender');
-		}
-		if($this->input->post('religion')!=''){
-			$body['religion']=$this->input->post('religion');
-		}
-		if($this->input->post('marital_status')!=''){
-			$body['marital_status']=$this->input->post('marital_status');
-		}
-		if($this->input->post('blood_type')!=''){
-			$body['blood_type']=$this->input->post('blood_type');
-		}
-		$body_str=json_encode($body,true);
-		$url=getenv('HOST_API')."/v1/user/".$user_id;
-		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$body_str),true);
-		if($result['status']==true){
-			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
-		}else{
-			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
-		}
-		redirect('user/detail/'.$emp_id);
-	
+
+		// Redirect kembali ke halaman detail
+		redirect('user');
 	}
+
+
 	public function save_work()
 	{
 		$btnSubmit = $this->input->post('btnSubmit');
