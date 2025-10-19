@@ -635,41 +635,61 @@
 
         $('#tableData').DataTable({
             "processing": true,
-            "responsive":true,
+            "responsive": true,
             "serverSide": true,
-            "ordering": true, // Set true agar bisa di sorting
-            "order": [[ 1, 'desc' ]], // Default sortingnya berdasarkan kolom / field ke 0 (paling pertama)
+            "ordering": true,
+            "order": [[1, 'desc']],
             "ajax": {
                 data: {
-                            employee_id: <?=$data['id']?>,
-							month: bulan,
-                            year: tahun
-						},
-                    "url": "<?= base_url('user/view_data_query_absence'); ?>", // URL file untuk proses select datanya
-                    "type": "POST"
+                    employee_id: <?=$data['id']?>,
+                    month: bulan,
+                    year: tahun
                 },
+                "url": "<?= base_url('user/view_data_query_absence'); ?>",
+                "type": "POST"
+            },
             "deferRender": true,
-            "aLengthMenu": [[25, 50, 100],[ 25, 50, 100]], // Combobox Limit
+            "aLengthMenu": [[25, 50, 100],[25, 50, 100]],
             "columns": [
-                {"data": 'id',"sortable": false, 
+                {
+                    "data": 'id',
+                    "sortable": false,
                     render: function (data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
-                    }  
+                    }
                 },
-                { "data": "absence_date" },
+                {
+                    "data": "absence_date",
+                    "render": function(data, type, row) {
+                        if (!data) return '-';
+                        return data.split('T')[0]; // ambil bagian tanggal
+                    }
+                },
                 { "data": "location_name" },
                 { "data": "shift_name" },
-                { "data": "time_in" },
-				{ "data": "time_out" },
-				{ "data": "notes" },
-                { "data": "id",
-                    "render": 
-                    function( data, type, row, meta ) {
-                        return '<a  class="btn waves-effect waves-light btn-outline-info" target="blank" href="<?=BASE_URL?>/user/absence_detail/'+row.absence_id+'">Show Detail</a>';
+                {
+                    "data": "time_in",
+                    "render": function(data, type, row) {
+                        if (!data) return '-';
+                        return data.split('T')[1].replace('Z', ''); // ambil bagian jam
+                    }
+                },
+                {
+                    "data": "time_out",
+                    "render": function(data, type, row) {
+                        if (!data) return '-';
+                        return data.split('T')[1].replace('Z', ''); // ambil bagian jam
+                    }
+                },
+                { "data": "notes" },
+                {
+                    "data": "id",
+                    "render": function(data, type, row, meta) {
+                        return '<a class="btn waves-effect waves-light btn-outline-info" target="_blank" href="<?=BASE_URL?>/user/absence_detail/' + row.absence_id + '">Show Detail</a>';
                     }
                 },
             ],
-			"bDestroy": true,
+            "bDestroy": true,
         });
     }
 
