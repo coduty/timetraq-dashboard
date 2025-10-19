@@ -68,12 +68,12 @@
                                                 if (!empty($location_list)) {
                                                     foreach ($location_list as $key => $dt) {
                                                         echo "<tr>";
-                                                        echo "<td>" . $dt['name'] . "</td>";
+                                                        echo "<td>" . $dt['location_name'] . "</td>";
                                                         echo "<td>" . ($dt['address'] != null ? $dt['address'] : '-') . "</td>";
-                                                        echo "<td>" . ($dt['jumlah_karyawan'] != null ? $dt['jumlah_karyawan'] : '0') . "</td>";
+                                                        echo "<td>" . ($dt['total_karyawan'] != null ? $dt['total_karyawan'] : '0') . "</td>";
                                                         echo "<td>";
 
-                                                        echo "<a href='" . base_url() . "client/detail_location/" . $dt['id'] . "'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
+                                                        echo "<a href='" . base_url() . "client/detail_location/" . $dt['location_id'] . "'><i class='fa fa-eye'></i></a>&nbsp;&nbsp;";
                                                         echo "</td>";
                                                         echo "</tr>";
                                                     }

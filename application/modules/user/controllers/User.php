@@ -7,10 +7,17 @@ class User extends MX_Controller
 	public function __construct()
 	{
 
-		parent::__construct();
 		if (!$this->session->userdata('logged_in')) {
-			redirect('login', 'index');
+			if ($this->input->is_ajax_request()) {
+				// kalau AJAX, kasih response JSON khusus
+				echo json_encode(['session_expired' => true]);
+				exit;
+			} else {
+				// kalau request biasa, redirect langsung
+				redirect('login');
+			}
 		}
+
 		$this->load->library('form_validation');
 
 		$this->data = array();
@@ -43,8 +50,9 @@ class User extends MX_Controller
 		if (empty($this->data['access_privillege'])) {
 			$this->load->view('partial/v_forbidden', $this->data);
 		} else {
-			$this->data["alldata"] = $this->M_user->getCountAll();
-			$this->data["activedata"] = $this->M_user->getCountActive();
+			$this->data["alldata"] = 0;
+			// $this->data["alldata"] = $this->M_user->getCountAll();
+			// $this->data["activedata"] = $this->M_user->getCountActive();
 			$this->load->view('v_list', $this->data);
 		}
 	}
@@ -527,7 +535,7 @@ class User extends MX_Controller
 			$this->load->view('v_list', $this->data);
 		}
 	}
-
+	
 	function view_data_query()
 	{
 		$query  = "SELECT a.*, b.id as emp_id, b.join_date, d.name as position_name, e.name as position_level_name, g.name as location_name
@@ -547,26 +555,125 @@ class User extends MX_Controller
 		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
 	}
 
+	function view_data_query_new()
+	{
+		$token = $this->session->userdata('logged_in')['TOKEN'];
+		$url   = getenv('HOST_API') . "/v1/employee";
+
+		// Ambil parameter datatables
+		$draw    = intval($this->input->post("draw"));
+		$start   = intval($this->input->post("start"));
+		$length  = intval($this->input->post("length"));
+		$search  = $this->input->post("search")['value'] ?? "";
+		$order   = $this->input->post("order");
+		$columns = $this->input->post("columns");
+
+		// 🔹 Fix: pastikan $columns jadi array
+		if (is_string($columns)) {
+			$columns = json_decode($columns, true);
+		}
+
+		$apiResult = httpGet($token, $url);
+		$data = json_decode($apiResult, true);
+		if (!is_array($data)) $data = [];
+
+		// Filtering manual
+		if ($search != "") {
+			$data = array_filter($data, function($row) use ($search) {
+				return (stripos($row['name'], $search) !== false) ||
+					(stripos($row['email'], $search) !== false) ||
+					(stripos($row['position'], $search) !== false) ||
+					(stripos($row['level'], $search) !== false) ||
+					(stripos($row['placement_location'], $search) !== false);
+			});
+		}
+
+		$recordsTotal    = count($data);
+		$recordsFiltered = count($data);
+
+		// 🔹 Sorting manual
+		if (!empty($order) && !empty($columns)) {
+			$columnIndex = $order[0]['column'];
+			$columnName  = $columns[$columnIndex]['data'] ?? null;
+			$sortDir     = $order[0]['dir'];
+
+			if ($columnName) {
+				usort($data, function($a, $b) use ($columnName, $sortDir) {
+					$valA = $a[$columnName] ?? '';
+					$valB = $b[$columnName] ?? '';
+
+					if (is_numeric($valA) && is_numeric($valB)) {
+						return $sortDir === 'asc' ? $valA <=> $valB : $valB <=> $valA;
+					}
+					return $sortDir === 'asc'
+						? strcmp($valA, $valB)
+						: strcmp($valB, $valA);
+				});
+			}
+		}
+
+		// 🔹 Pagination manual
+		$pagedData = array_slice(array_values($data), $start, $length);
+
+		$rows = [];
+		foreach ($pagedData as $d) {
+			$rows[] = [
+				"id" => $d['id'],
+				"emp_id" => $d['id'],
+				"name" => $d['name'],
+				"email" => $d['email'],
+				"position_name" => $d['position'],
+				"position_level_name" => $d['level'],
+				"location_name" => $d['placement_location'],
+				"average_kpi" => $d['average_kpi'],
+			];
+		}
+
+		$result = [
+			"draw" => $draw,
+			"recordsTotal" => $recordsTotal,
+			"recordsFiltered" => $recordsFiltered,
+			"data" => $rows
+		];
+
+		header('Content-Type: application/json');
+		echo json_encode($result);
+	}
+
 	function view_data_query_absence()
 	{
 		$employee_id = $this->input->post('employee_id');
-		if($month=0){
-			$month=date('n');
-			$year=date('Y');
-		}else{
-			$month = $this->input->post('month');
-			$year = $this->input->post('year');	
-		}
-		
-		$query  = "SELECT * 
-					FROM vw_employee_absences";
+		$month       = $this->input->post('month');
+		$year        = $this->input->post('year');
 
-		$search = array('location_name');
-		$where  = array('employee_id' => '='.$employee_id, 'EXTRACT(MONTH FROM absence_date)' => '='.$month, 'EXTRACT(YEAR FROM absence_date)' => '='.$year);
-		$isWhere = null;
-		$isGroupBy = null;
+		// Default kalau kosong
+		if (empty($month)) {
+			$month = date('n'); // bulan sekarang
+			$year  = date('Y'); // tahun sekarang
+		}
+
+		// Konversi ke date_start & date_end
+		$date_start = date("Y-m-01", strtotime("$year-$month-01"));
+		$date_end   = date("Y-m-t", strtotime("$year-$month-01"));
+
+		// Hit API
+		$token = $this->session->userdata('logged_in')['TOKEN'];
+		$url   = getenv('HOST_API') . "/v1/employee/absence?employee_id={$employee_id}&date_start={$date_start}&date_end={$date_end}";
+
+		$apiResult = httpGet($token, $url);
+		$data = json_decode($apiResult, true);
+		if (!is_array($data)) $data = [];
+
+		// DataTables format
+		$result = [
+			"draw" => intval($this->input->post('draw')),
+			"recordsTotal" => count($data),
+			"recordsFiltered" => count($data),
+			"data" => $data
+		];
+
 		header('Content-Type: application/json');
-		echo $this->M_user->get_tables_query($query, $search, $where, $isWhere, $isGroupBy);
+		echo json_encode($result);
 	}
 
 	function view_data_query_perform()

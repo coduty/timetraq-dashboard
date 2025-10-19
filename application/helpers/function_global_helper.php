@@ -107,41 +107,84 @@ function string_shorten($text, $char) {
     return $text; //Return the value
 }
 
-function httpGet($token,$url)
+function httpGet($token, $url)
 {
-	$curl = curl_init();
+    $curl = curl_init();
 
-	curl_setopt_array($curl, array(
-	CURLOPT_URL => $url,
-	CURLOPT_RETURNTRANSFER => true,
-	CURLOPT_CUSTOMREQUEST => 'GET',
-	CURLOPT_HTTPHEADER => array(
-		'Authorization: Bearer '.$token
-	),
-	));
+    curl_setopt_array($curl, array(
+        CURLOPT_URL => $url,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST => 'GET',
+        CURLOPT_HTTPHEADER => array(
+            'Authorization: Bearer '.$token
+        ),
+        CURLOPT_HEADER => false,
+    ));
 
-	$response = curl_exec($curl);
+    $response = curl_exec($curl);
+    $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-	curl_close($curl);
-	return $response;
+    curl_close($curl);
+
+    // Cek kalau 403 forbidden → expired session
+    if ($httpCode == 403) {
+        $decoded = json_decode($response, true);
+        if (isset($decoded['code']) && $decoded['code'] === "EXPIRED_SESSION") {
+            // Hapus session & redirect
+            $CI =& get_instance();
+            $CI->session->sess_destroy();
+            // Kalau request AJAX
+            if ($CI->input->is_ajax_request()) {
+                echo json_encode(['session_expired' => true]);
+                exit;
+            } else {
+                // Kalau request biasa
+                echo "<script>alert('Maaf, Sesi anda telah habis, silakan login kembali');window.location='".base_url('login')."';</script>";
+                exit;
+            }
+        }
+    }
+
+    return $response;
 }
 
 function httpSend($token,$url,$method, $data="")
 {
-	$curl = curl_init($url);
-	$token= array('Content-Type: application/json','Authorization: Bearer '.$token);
-	if($method=="POST"){
-		curl_setopt($curl, CURLOPT_POST, true);
-		curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
-	}else{
-		curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
-		curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
-	}
-	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-	curl_setopt($curl, CURLOPT_HTTPHEADER, $token);
-	$response = curl_exec($curl);
-	curl_close($curl);
-	return $response;
+    $curl = curl_init($url);
+    $headers = array('Content-Type: application/json','Authorization: Bearer '.$token);
+
+    if($method=="POST"){
+        curl_setopt($curl, CURLOPT_POST, true);
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+    } else {
+        curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
+    }
+    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+
+    $response = curl_exec($curl);
+    $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+    curl_close($curl);
+
+    // Handle expired session
+    if ($httpCode == 403) {
+        $decoded = json_decode($response, true);
+        if (isset($decoded['code']) && $decoded['code'] === "EXPIRED_SESSION") {
+            $CI =& get_instance();
+            $CI->session->sess_destroy();
+            if ($CI->input->is_ajax_request()) {
+                echo json_encode(['session_expired' => true]);
+                exit;
+            } else {
+                echo "<script>alert('Maaf, Sesi anda telah habis, silakan login kembali');window.location='".base_url('login')."';</script>";
+                exit;
+            }
+        }
+    }
+
+    return $response;
 }
 	
 function httpSendFile($token,$url,$method, $data="")
