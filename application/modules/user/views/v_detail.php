@@ -610,7 +610,21 @@
             days: 6
         }
     });
-    </script>
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        // Global listener untuk semua DataTable
+        $(document).on('xhr.dt', function (e, settings, json, xhr) {
+            if (json && json.session_expired) {
+                alert('Sesi anda telah habis, silakan login kembali.');
+                window.location.href = "<?= base_url('login'); ?>";
+            }
+        });
+
+    });
+</script>
+
 
 <script type="text/javascript">
     function filterData() {

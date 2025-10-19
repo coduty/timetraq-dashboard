@@ -314,7 +314,8 @@
                                                     <th style="width: 70px;">Email</th>
                                                     <!-- <th style="width: 70px;">Position</th> -->
                                                     <th style="width: 70px;">Position - Level</th>
-                                                    <th style="width: 100px;">Last Score KPI</th>
+                                                    <th style="width: 100px;">Last KPI</th>
+                                                    <th style="width: 100px;">Average KPI</th>
                                                     <th style="width: 30px;">Status</th>
                                                     <th style="width: 30px;">Action</th>
                                                 </tr>
@@ -331,7 +332,8 @@
                                                         echo "<td>" . $eldt['email']."</td>";
                                                         // echo "<td>" . $eldt['position'] . "</td>";
                                                         echo "<td>" .  $eldt['position']." - ".$eldt['level'] . "</td>";
-                                                        echo "<td>" . $eldt['total_score'] . "</td>";
+                                                        echo "<td>" . $eldt['last_score'] . "</td>";
+                                                        echo "<td>" . $eldt['average_score'] . "</td>";
                                                         echo "<td><span class='badge " . ($eldt['deleted_at'] === null ? "bg-success" : "bg-danger") . "'>" . ($eldt['deleted_at'] === null ? "Aktif" : "Tidak Aktif") . "</span></td>";
                                                         echo "<td><a title='Detail User' href='".base_url()."user/detail/".$eldt['employee_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
                                                         echo "</tr>";

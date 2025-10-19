@@ -62,7 +62,7 @@
 							<div class="col-md-3 col-xs-6 b-r"></div>
 							<div class="col-md-3 col-xs-6 b-r">
 							<p><strong>Total User : </strong><span class="label label-info"><?=$alldata?></span></p>
-							<p><strong>Total User Active : </strong><span class="label label-primary"><?=$activedata?></span></p>
+							<!-- <p><strong>Total User Active : </strong><span class="label label-primary"><?=$activedata?></span></p> -->
 							</div>
 						</div>
 					</div>
@@ -121,13 +121,14 @@
 							<table id="table-query" class="table table-bordered table-striped" style="width: 100%;">
 								<thead>
 									<tr>
-										<th style="width: 30px;">No.</th>
-										<th style="width: 150px;">Nama</th>
-										<th style="width: 70px;">Email</th>
-										<th style="width: 70px;">Jabatan</th>
-										<th style="width: 70px;">Level</th>
-										<th style="width: 100px;">Penempatan</th>
-										<th style="width: 100px;">Action</th>
+										<th style="width: 40px; text-align: center;">No.</th>
+										<th style="width: 180px;">Nama</th>
+										<th style="width: 150px;">Email</th>
+										<th style="width: 120px;">Jabatan</th>
+										<th style="width: 120px;">Level</th>
+										<th style="width: 180px;">Penempatan</th>
+										<th style="width: 80px; text-align: center;">KPI</th>
+										<th style="width: 120px; text-align: center;">Action</th>
 									</tr>
 								</thead>
 								<tbody></tbody>
@@ -190,42 +191,48 @@
     $(document).ready(function() {
         tabel = $('#table-query').DataTable({
             "processing": true,
-            "responsive":true,
+            "responsive": true,
             "serverSide": true,
-            "ordering": true, // Set true agar bisa di sorting
-            "order": [[ 0, 'asc' ]], // Default sortingnya berdasarkan kolom / field ke 0 (paling pertama)
-            "ajax":
-            {
-                "url": "<?= base_url('user/view_data_query');?>", // URL file untuk proses select datanya
+            "ordering": true,
+            "order": [[ 6, 'desc' ]], // KPI kolom ke-6 (mulai dari 0)
+            "ajax": {
+                "url": "<?= base_url('user/view_data_query_new');?>",
                 "type": "POST"
             },
             "deferRender": true,
-            "aLengthMenu": [[25, 50, 100],[ 25, 50, 100]], // Combobox Limit
+            "aLengthMenu": [[25, 50, 100],[25, 50, 100]],
             "columns": [
-                {"data": 'id',"sortable": false, 
+                { "data": 'id', "sortable": false,
                     render: function (data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
-                    }  
+                    },
+                    "width": "30px"
                 },
-                { "data": "name" },
-                { "data": "email" },
-				{ "data": "position_name" },
-				{ "data": "position_level_name" },
-				{ "data": "location_name" },
-				{ "data": "id",
-				"render":
-				function(data, type, row, meta) {
-					var fname = row.name;
-					var fname = fname.split(" ");
-					var fname = fname[0];
-					var 
-					action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.emp_id+"'><i class='mdi mdi-account-card-details'></i> Detail</a>&nbsp;&nbsp;";
-					return action;
-                }
-				},
+                { "data": "name", "width": "150px" },
+                { "data": "email", "width": "100px" },
+                { "data": "position_name", "width": "100px" },
+                { "data": "position_level_name", "width": "100px" },
+                { "data": "location_name", "width": "150px" },
+                { "data": "average_kpi", "width": "70px", 
+                    render: function(data, type, row, meta) {
+                        return parseFloat(data).toFixed(2); // format 2 desimal
+                    }
+                },
+                { "data": "id", "width": "100px",
+                    "render": function(data, type, row, meta) {
+                        var action  = "<a title='Detail User' href='<?=base_url();?>user/detail/"+row.emp_id+"'><i class='mdi mdi-account-card-details'></i> Detail</a>";
+                        return action;
+                    }
+                },
             ],
-			
         });
+		// update label total user setiap kali datatables selesai load ajax
+		$('#table-query').on('xhr.dt', function (e, settings, json, xhr) {
+			if (json.recordsTotal !== undefined) {
+				$('.label-info').text(json.recordsTotal);
+			}
+		});
     });
 </script>
+
 </html>

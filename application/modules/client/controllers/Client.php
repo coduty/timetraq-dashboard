@@ -53,7 +53,12 @@ class Client extends MX_Controller
 	public function detail($client_id=0)
 	{
 		$this->data["client_detail"] = $this->M_client->getClientById($client_id);
-		$this->data["location_list"] = $this->M_client->getListClientLocation($client_id);
+		$apiResult = httpGet(
+			$this->session->userdata('logged_in')['TOKEN'],
+			getenv('HOST_API') . "/v1/location/account?client_id={$client_id}"
+		);
+		$this->data["location_list"] = json_decode($apiResult, true);
+		
 		$this->data["address"] = json_decode((string)$this->data["client_detail"]["address"], true);
 		$this->data["pic"] = json_decode((string)$this->data["client_detail"]["pic"], true);
 		$this->load->view('v_detail', $this->data);
@@ -66,29 +71,31 @@ class Client extends MX_Controller
 		$this->data["pinpoint"] = json_decode((string)$this->data["location_detail"]["pinpoint"], true);
 		$this->data["shift"] = json_decode((string)$this->data["location_detail"]["available_shifts"], true); 
 
-		// Get performance data
+		// Get performance data dari API
 		$period = date('Y-m', strtotime('-1 month'));
 
 		$apiResult = httpGet(
 			$this->session->userdata('logged_in')['TOKEN'],
-			getenv('HOST_API') . "/v1/employee/kpi/location?location_id={$location_id}&period_start={$period}&period_end={$period}"
+			getenv('HOST_API') . "/v1/employee/location?location_id={$location_id}"
 		);
 
 		$performanceList = json_decode($apiResult, true);
 
-		// Buat map berdasarkan employee_id
+		// Buat map berdasarkan id
 		$performanceMap = [];
 		foreach ($performanceList ?? [] as $item) {
-			$empId = $item['employee_id'];
-			$summary = $item['point_recap']['summary'] ?? [];
+			if (!is_array($item)) continue; // skip kalau bukan array
 
-			$badge = $summary['badge'] ?? '';
-			$score = $summary['total_score'] ?? null;
+			$empId = $item['id'] ?? null; // pakai id dari API
+			if (!$empId) continue;
+
+			$score = $item['average_kpi'] ?? null;
 
 			$performanceMap[$empId] = [
-				'badge' => $badge,
 				'total_score_raw' => is_numeric($score) ? (float)$score : null,
-				'total_score' => is_numeric($score) ? $score . ' point' : ''
+				'last_score' => is_numeric($score) ? $score . ' point' : '',
+				'last_month_kpi' => $item['last_month_kpi'] ?? '-',
+				'average_kpi' => $item['average_kpi'] ?? '-'
 			];
 		}
 
@@ -96,9 +103,9 @@ class Client extends MX_Controller
 		foreach ($this->data["employee_list"] as &$employee) {
 			$empId = $employee['employee_id'];
 
-			$employee['badge'] = $performanceMap[$empId]['badge'] ?? '-';
-			$employee['total_score'] = $performanceMap[$empId]['total_score'] ?? '-';
-			$employee['_score'] = $performanceMap[$empId]['total_score_raw'] ?? null; // for sorting
+			$employee['last_score'] = $performanceMap[$empId]['last_month_kpi'] ?? '-';
+			$employee['average_score'] = $performanceMap[$empId]['average_kpi'] ?? '-';
+			$employee['_score'] = $performanceMap[$empId]['average_kpi'] ?? null; // for sorting
 		}
 		unset($employee); // safety on foreach reference
 
