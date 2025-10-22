@@ -221,6 +221,7 @@ class User extends MX_Controller
 	public function save()
 	{
 		$btnSubmit = $this->input->post('btnSubmit');
+		$emp_id = $this->input->post('emp_id');
 		$user_id = $this->input->post('user_id');
 		
 		$body=array();
@@ -271,8 +272,8 @@ class User extends MX_Controller
 			$body['blood_type']=$this->input->post('blood_type');
 		}
 		$body_str=json_encode($body,true);
-		$url=getenv('HOST_API')."/v1/employee";
-		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$body_str),true);
+		$url=getenv('HOST_API')."/v1/user/".$user_id;
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$body_str),true);
 		if($result['status']==true){
 			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
 		}else{
