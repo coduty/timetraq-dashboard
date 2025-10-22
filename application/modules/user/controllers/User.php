@@ -220,6 +220,70 @@ class User extends MX_Controller
 
 	public function save()
 	{
+		$btnSubmit = $this->input->post('btnSubmit');
+		$user_id = $this->input->post('user_id');
+		
+		$body=array();
+		$body['user_id']=(int)$user_id;
+		if($this->input->post('nama')!=''){
+			$body['name']=$this->input->post('nama');
+		}
+		if($this->input->post('email')!=''){
+			$body['email']=$this->input->post('email');
+		}
+		if($this->input->post('no_hp')!=''){
+			$body['phone_number']['no_hp']=$this->input->post('no_hp');
+		}
+		if($this->input->post('home_phone')!=''){
+			$body['phone_number']['telp_rumah']=$this->input->post('home_phone');
+		}
+		if($this->input->post('tempat_lahir')!=''){
+			$body['birthplace']=$this->input->post('tempat_lahir');
+		}
+		if($this->input->post('tanggal_lahir')!=''){
+			$body['birthdate']=$this->input->post('tanggal_lahir');
+		}
+		if($this->input->post('alamat_ktp')!=''){
+			$body['address']['alamat_ktp']=$this->input->post('alamat_ktp');
+		}
+		if($this->input->post('alamat_dom')!=''){
+			$body['address']['alamat_domisili']=$this->input->post('alamat_dom');
+		}
+		if($this->input->post('ktp')!=''){
+			$body['document']['ktp']=$this->input->post('ktp');
+		}
+		if($this->input->post('kk')!=''){
+			$body['document']['kk']=$this->input->post('kk');
+		}
+		if($this->input->post('npwp')!=''){
+			$body['document']['npwp']=$this->input->post('npwp');
+		}
+		if($this->input->post('gender')!=''){
+			$body['gender']=$this->input->post('gender');
+		}
+		if($this->input->post('religion')!=''){
+			$body['religion']=$this->input->post('religion');
+		}
+		if($this->input->post('marital_status')!=''){
+			$body['marital_status']=$this->input->post('marital_status');
+		}
+		if($this->input->post('blood_type')!=''){
+			$body['blood_type']=$this->input->post('blood_type');
+		}
+		$body_str=json_encode($body,true);
+		$url=getenv('HOST_API')."/v1/employee";
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$body_str),true);
+		if($result['status']==true){
+			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+		}
+		redirect('user/detail/'.$emp_id);
+	
+	}
+	
+	public function save_new_emp()
+	{
 		$name        	= $this->input->post('name');
 		$email      	= $this->input->post('email');
 		$nik       		= $this->input->post('nik');
@@ -259,17 +323,16 @@ class User extends MX_Controller
 		$url = getenv('HOST_API') . "/v1/employee";
 		$result = json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'], $url, "POST", $body_str), true);
 
-		// Cek hasil response dari API
 		if (isset($result['status']) && $result['status'] == true) {
 			$this->session->set_flashdata('success', 'Selamat, Data Karyawan Berhasil Ditambahkan!');
+			redirect('user');
 		} else {
-			$this->session->set_flashdata('failed', 'Maaf, ada kesalahan. Silakan coba lagi atau hubungi admin.');
+			// Simpan data POST ke flashdata agar tidak hilang
+			$this->session->set_flashdata('old_input', $this->input->post());
+			$this->session->set_flashdata('failed', 'Maaf, ada kesalahan. Coba cek apakah nik nya sudah digunakan,lalu silakan coba lagi atau hubungi admin.');
+			redirect('user/add'); // Balik ke halaman sebelumnya
 		}
-
-		// Redirect kembali ke halaman detail
-		redirect('user');
 	}
-
 
 	public function save_work()
 	{
