@@ -40,26 +40,19 @@
                                                                 } ?> User</h4>
                             </div>
                             <div class="card-body">
-                                <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/save">
-                                    <?php
-                                    $err_username = (form_error('username') ? 'has-danger' : '');
-                                    $err_email = (form_error('email') ? 'has-danger' : '');
-                                    $err_first_name = (form_error('first_name') ? 'has-danger' : '');
-                                    $err_last_name = (form_error('last_name') ? 'has-danger' : '');
-                                    $err_address = (form_error('address') ? 'has-danger' : '');
-                                    $err_user_group_id = (form_error('user_group_id') ? 'has-danger' : '');
-                                    $err_mobile_number = (form_error('mobile_number') ? 'has-danger' : '');
-                                    $err_active = (form_error('active') ? 'has-danger' : '');
-
-                                    ?>
+                                <?php $old = $this->session->flashdata('old_input') ?? []; ?>
+                                <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/save_new_emp">
                                     <h3 class="box-title m-t-40">Employee Information</h3>
                                     <hr>
+
                                     <div class="row">
                                         <!-- Nama -->
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Nama</label>
-                                                <input type="text" id="name" name="name" class="form-control" placeholder="Isi dengan nama lengkap" value="<?php echo isset($data['name']) ? $data['name'] : ''; ?>">
+                                                <input required type="text" id="name" name="name" class="form-control"
+                                                    placeholder="Isi dengan nama lengkap"
+                                                    value="<?php echo set_value('name', isset($data['name']) ? $data['name'] : ''); ?>">
                                             </div>
                                         </div>
 
@@ -67,7 +60,9 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Email</label>
-                                                <input type="email" id="email" name="email" class="form-control" placeholder="Isi dengan email" value="<?php echo isset($data['email']) ? $data['email'] : ''; ?>">
+                                                <input required type="email" id="email" name="email" class="form-control"
+                                                    placeholder="Isi dengan email"
+                                                    value="<?php echo set_value('email', isset($data['email']) ? $data['email'] : ''); ?>">
                                             </div>
                                         </div>
                                     </div>
@@ -77,7 +72,9 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">NIK</label>
-                                                <input type="text" id="nik" name="nik" class="form-control" placeholder="Isi dengan NIK" value="<?php echo isset($data['nik']) ? $data['nik'] : ''; ?>">
+                                                <input required type="text" id="nik" name="nik" class="form-control"
+                                                    placeholder="Isi dengan NIK"
+                                                    value="<?php echo set_value('nik', isset($data['nik']) ? $data['nik'] : ''); ?>">
                                             </div>
                                         </div>
 
@@ -85,11 +82,11 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Status Pernikahan</label>
-                                                <select id="marital_status" name="marital_status" class="form-control">
+                                                <select required id="marital_status" name="marital_status" class="form-control">
                                                     <option value="">Pilih status...</option>
-                                                    <option value="single" <?= (isset($data['marital_status']) && $data['marital_status'] == 'single') ? 'selected' : '' ?>>Single</option>
-                                                    <option value="menikah" <?= (isset($data['marital_status']) && $data['marital_status'] == 'menikah') ? 'selected' : '' ?>>Menikah</option>
-                                                    <option value="janda/duda" <?= (isset($data['marital_status']) && $data['marital_status'] == 'janda/duda') ? 'selected' : '' ?>>Janda/Duda</option>
+                                                    <option value="single" <?= set_select('marital_status', 'single', (isset($data['marital_status']) && $data['marital_status'] == 'single')); ?>>Single</option>
+                                                    <option value="menikah" <?= set_select('marital_status', 'menikah', (isset($data['marital_status']) && $data['marital_status'] == 'menikah')); ?>>Menikah</option>
+                                                    <option value="janda/duda" <?= set_select('marital_status', 'janda/duda', (isset($data['marital_status']) && $data['marital_status'] == 'janda/duda')); ?>>Janda/Duda</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -100,13 +97,13 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Agama</label>
-                                                <select id="religion" name="religion" class="form-control">
+                                                <select required id="religion" name="religion" class="form-control">
                                                     <option value="">Pilih agama...</option>
-                                                    <option value="Islam" <?= (isset($data['religion']) && $data['religion'] == 'Islam') ? 'selected' : '' ?>>Islam</option>
-                                                    <option value="Katolik" <?= (isset($data['religion']) && $data['religion'] == 'Katolik') ? 'selected' : '' ?>>Katolik</option>
-                                                    <option value="Protestan" <?= (isset($data['religion']) && $data['religion'] == 'Protestan') ? 'selected' : '' ?>>Protestan</option>
-                                                    <option value="Hindu" <?= (isset($data['religion']) && $data['religion'] == 'Hindu') ? 'selected' : '' ?>>Hindu</option>
-                                                    <option value="Budha" <?= (isset($data['religion']) && $data['religion'] == 'Budha') ? 'selected' : '' ?>>Budha</option>
+                                                    <option value="Islam" <?= set_select('religion', 'Islam', (isset($data['religion']) && $data['religion'] == 'Islam')); ?>>Islam</option>
+                                                    <option value="Katolik" <?= set_select('religion', 'Katolik', (isset($data['religion']) && $data['religion'] == 'Katolik')); ?>>Katolik</option>
+                                                    <option value="Protestan" <?= set_select('religion', 'Protestan', (isset($data['religion']) && $data['religion'] == 'Protestan')); ?>>Protestan</option>
+                                                    <option value="Hindu" <?= set_select('religion', 'Hindu', (isset($data['religion']) && $data['religion'] == 'Hindu')); ?>>Hindu</option>
+                                                    <option value="Budha" <?= set_select('religion', 'Budha', (isset($data['religion']) && $data['religion'] == 'Budha')); ?>>Budha</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -115,10 +112,10 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Jenis Kelamin</label>
-                                                <select id="gender" name="gender" class="form-control">
+                                                <select required id="gender" name="gender" class="form-control">
                                                     <option value="">Pilih jenis kelamin...</option>
-                                                    <option value="laki-laki" <?= (isset($data['gender']) && $data['gender'] == 'laki-laki') ? 'selected' : '' ?>>Laki-laki</option>
-                                                    <option value="perempuan" <?= (isset($data['gender']) && $data['gender'] == 'perempuan') ? 'selected' : '' ?>>Perempuan</option>
+                                                    <option value="laki-laki" <?= set_select('gender', 'laki-laki', (isset($data['gender']) && $data['gender'] == 'laki-laki')); ?>>Laki-laki</option>
+                                                    <option value="perempuan" <?= set_select('gender', 'perempuan', (isset($data['gender']) && $data['gender'] == 'perempuan')); ?>>Perempuan</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -129,7 +126,8 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Tanggal Bergabung</label>
-                                                <input type="date" id="join_date" name="join_date" class="form-control" value="<?php echo isset($data['join_date']) ? $data['join_date'] : ''; ?>">
+                                                <input required type="date" id="join_date" name="join_date" class="form-control"
+                                                    value="<?php echo set_value('join_date', isset($data['join_date']) ? $data['join_date'] : ''); ?>">
                                             </div>
                                         </div>
 
@@ -137,7 +135,8 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Tanggal Kontrak</label>
-                                                <input type="date" id="sign_date" name="sign_date" class="form-control" value="<?php echo isset($data['sign_date']) ? $data['sign_date'] : ''; ?>">
+                                                <input required type="date" id="sign_date" name="sign_date" class="form-control"
+                                                    value="<?php echo set_value('sign_date', isset($data['sign_date']) ? $data['sign_date'] : ''); ?>">
                                             </div>
                                         </div>
                                     </div>
@@ -147,11 +146,11 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Status Karyawan</label>
-                                                <select id="employee_status" name="employee_status" class="form-control select2">
+                                                <select required id="employee_status" name="employee_status" class="form-control select2">
                                                     <option value="">Pilih status...</option>
-                                                    <option value="probation" <?= (isset($data['employee_status']) && $data['employee_status'] == 'probation') ? 'selected' : '' ?>>Probation</option>
-                                                    <option value="contract" <?= (isset($data['employee_status']) && $data['employee_status'] == 'contract') ? 'selected' : '' ?>>Contract</option>
-                                                    <option value="permanent" <?= (isset($data['employee_status']) && $data['employee_status'] == 'permanent') ? 'selected' : '' ?>>Permanent</option>
+                                                    <option value="probation" <?= set_select('employee_status', 'probation', (isset($data['employee_status']) && $data['employee_status'] == 'probation')); ?>>Probation</option>
+                                                    <option value="contract" <?= set_select('employee_status', 'contract', (isset($data['employee_status']) && $data['employee_status'] == 'contract')); ?>>Contract</option>
+                                                    <option value="permanent" <?= set_select('employee_status', 'permanent', (isset($data['employee_status']) && $data['employee_status'] == 'permanent')); ?>>Permanent</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -160,10 +159,10 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Lokasi Penempatan</label>
-                                                <select id="location_id" name="location_id" class="form-control select2">
+                                                <select required id="location_id" name="location_id" class="form-control select2">
                                                     <option value="">Pilih lokasi...</option>
                                                     <?php foreach ($location_list as $loc) { ?>
-                                                        <option value="<?= $loc['location_id']; ?>" <?= (isset($data['location_id']) && $data['location_id'] == $loc['location_id']) ? 'selected' : ''; ?>>
+                                                        <option value="<?= $loc['location_id']; ?>" <?= set_select('location_id', $loc['location_id'], (isset($data['location_id']) && $data['location_id'] == $loc['location_id'])); ?>>
                                                             <?= $loc['location_name']; ?>
                                                         </option>
                                                     <?php } ?>
@@ -177,7 +176,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Posisi Pekerjaan</label>
-                                                <select id="job_position_id" name="job_position_id" class="form-control select2">
+                                                <select required id="job_position_id" name="job_position_id" class="form-control select2">
                                                     <option value="">Pilih posisi...</option>
                                                     <?php foreach ($job_position_list as $pos) { ?>
                                                         <option value="<?= $pos['id']; ?>" <?= (isset($data['job_position']) && $data['job_position'] == $pos['id']) ? 'selected' : ''; ?>>
@@ -192,7 +191,7 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="control-label">Level Pekerjaan</label>
-                                                <select id="job_level_id" name="job_level_id" class="form-control select2">
+                                                <select required id="job_level_id" name="job_level_id" class="form-control select2">
                                                 <option value="">Pilih level...</option>
                                                 <?php foreach ($job_level_list as $lvl) { ?>
                                                     <option value="<?= $lvl['id']; ?>" <?= (isset($data['job_level']) && $data['job_level'] == $lvl['id']) ? 'selected' : ''; ?>>
@@ -205,17 +204,17 @@
                                     </div>
 
                                     <div class="form-actions">
-                                        <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Save</button>
+                                        <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success">
+                                            <i class="fa fa-check"></i> Save
+                                        </button>
                                         <button type="button" class="btn btn-inverse" onClick="location.href='<?php echo base_url() . "user"; ?>'">Cancel</button>
                                     </div>
-                                    <?php
-                                    if (isset($data['user_id'])) {
-                                    ?>
+
+                                    <?php if (isset($data['user_id'])) { ?>
                                         <input type="hidden" name="user_id" value="<?php echo $data["user_id"]; ?>">
-                                    <?php
-                                    }
-                                    ?>
+                                    <?php } ?>
                                 </form>
+
                             </div>
                         </div>
                     </div>

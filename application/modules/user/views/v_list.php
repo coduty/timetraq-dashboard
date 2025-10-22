@@ -54,11 +54,11 @@
 				<div class="card">
 					<div class="card-body">
 						<div class="row">
-							<div class="col-md-3 col-xs-6 b-r"> 
+							<div class="col-md-6 col-xs-6 b-r"> 
+								<a href='<?php echo base_url(); ?>user/add' type="button" class="btn waves-effect waves-light btn-outline-primary"><i class="fa fa-plus"></i> Add Employee</a>
 								<a href='<?php echo base_url(); ?>user/import_employee' type="button" class="btn btn-success"><i class="fa fa-plus"></i> Import Employee</a>
 								<a href='' data-toggle="modal" data-target="#ImportApproval" type="button" class="btn btn-info"><i class="fa fa-check"></i> Import Approval Line</a>
 							</div>
-							<div class="col-md-3 col-xs-6 b-r"></div>
 							<div class="col-md-3 col-xs-6 b-r"></div>
 							<div class="col-md-3 col-xs-6 b-r">
 							<p><strong>Total User : </strong><span class="label label-info"><?=$alldata?></span></p>
