@@ -636,7 +636,7 @@
         $('#tableData').DataTable({
             "processing": true,
             "responsive": true,
-            "serverSide": true,
+            "serverSide": false,
             "ordering": true,
             "order": [[1, 'desc']],
             "ajax": {
