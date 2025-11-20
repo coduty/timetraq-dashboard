@@ -359,8 +359,9 @@ class User extends MX_Controller
 		$body_str=json_encode($body,true);
 		$url=getenv('HOST_API')."/v1/employee/".$id;
 		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$body_str),true);
-		// echo $body_str."<br>";
-		// var_dump($result);die;
+		echo $body_str."<br>";
+		echo $id."<br>";
+		var_dump($result);die;
 		if($result['status']==true){
 			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
 		}else{
@@ -805,6 +806,28 @@ class User extends MX_Controller
 	public function import_employee(){
 		$this->data["title"] = "Import Employee";
 		$this->load->view('v_import_employee', $this->data);
+	}
+
+	public function generate_kpi(){
+		$this->data["title"] = "Generate KPI";
+		$this->load->view('v_generate_kpi', $this->data);
+	}
+
+	public function process_generate_kpi(){
+		//process insert
+		$dataInsert = array();
+		$dataInsert['year_period'] = intval($this->input->post('tahun'));
+		$dataInsert['month_period'] = intval($this->input->post('bulan'));
+
+		$body_str=json_encode($dataInsert,true);
+		$url=getenv('HOST_API')."/v1/employee/kpi/calculate";
+		$result=json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"POST",$body_str),true);
+		
+		log_message('error', 'DEBUG POST: '.json_encode($_POST));
+		log_message('error', 'DEBUG RESULT: '.json_encode($result));
+
+		header('Content-Type: application/json');
+		echo json_encode($result);
 	}
 
    	public function download_template(){

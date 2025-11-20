@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<?php $this->load->view("partial/v_html_header"); ?>
+
+<body class="fix-header fix-sidebar card-no-border">
+    <div class="preloader">
+        <svg class="circular" viewBox="25 25 50 50">
+            <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" /> </svg>
+    </div>
+    <div id="main-wrapper">
+		<?php $this->load->view("partial/v_header", $user_profile); ?>
+        <?php $this->load->view("partial/v_sidebar"); ?>
+        <div class="page-wrapper">
+            <div class="container-fluid">
+                <div class="row page-titles">
+                    <div class="col-md-5 col-8 align-self-center">
+                        <h3 class="text-themecolor">Generate KPI</h3>
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>homepage">Home</a></li>
+                            <li class="breadcrumb-item"><a href="<?php echo base_url() ?>user">Employee</a></li>
+                            <li class="breadcrumb-item active">Generate KPI</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="alert alert-success" id="alert_success" name="alert_success"> <a></a>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"> <span aria-hidden="true">×</span> </button>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 p-10">
+                                <div class="card p-10">
+                                    <form method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/export_employee">
+                                        <div id="form-group" class="form-group">
+                                            <h4 for="recipient-name" class="control-label">Generate KPI</h4>
+                                            <hr>
+                                            <h6 style="color: grey;">Sebelum melakukan proses generate KPI, pastikan seluruh karyawan yang akan dihitung KPInya telah memiliki data jadwal shift yang terunggah.<br>Apabila data jadwal shift belum diunggah, maka KPI karyawan yang bersangkutan tidak akan diproses.</h6>
+                                        </div>
+                                        <hr>
+                                        
+                                        <input required class="form-control" type="month" name="filter_bulan" value="<?=date('Y-m')?>" id="filter_bulan">
+                                        <br><br>
+                                        <div class="form-group" id="loadingbar" name="loadingbar" style="text-align:center;display:none;">
+                                            <img src="<?php echo base_url(); ?>assets/loading3.gif" width="40%"/>
+                                        </div>
+                                        <div id="form-group" class="form-group">
+                                            <a type="button" onclick="GenerateKPI()" name="btnSubmitCheck" id="btnSubmitCheck" class="btn btn-success text-white">Generate KPI</a>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="col-md-12 p-20" id="failed_output_area" name="failed_output_area">
+                                <h4><i class="fa fa-times-circle text-danger"></i> Output</h4> 
+                                <div class="card p-10" id="output">
+                                    <p class="text-danger">Terdapat kesalahan melakukan generate KPI, silahkan ulangi kembali beberapa saat lagi.</p>
+                                    <h4>Detail</h4> 
+                                    <div id="form-group" class="form-group">
+                                        <textarea rows="10" class="form-control" id="error_output" name="error_output" readonly></textarea>
+                                    </div>
+                                </div>
+                                <hr>
+                            </div>
+                            <div class="col-md-12 p-20" id="success_output_area" name="success_output_area">
+                                <h4><i class="fa fa-check-circle text-success"></i> Output </h4>
+                                <div class="card p-10" id="output">
+                                    <p class="text-info-success"></p>
+                                </div>
+                                <hr>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="footer"> © <?echo date("Y");?> SGR Patrol Admin </footer>
+        </div>
+    </div>
+	<?php $this->load->view("partial/v_script_bottom"); ?>
+</body>
+<?php
+	if($this->session->flashdata('success')){
+		echo "<script type='text/javascript'>alertify.alert('".$this->session->flashdata('success')."');</script>";
+        $this->session->unset_userdata('success');
+	}
+?>
+<script src="<?php echo base_url(); ?>plugins/moment/moment.js"></script>
+<script src="<?php echo base_url(); ?>plugins/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js"></script>
+<script>
+    if (/mobile/i.test(navigator.userAgent)) {
+        $('input').prop('readOnly', true);
+    }
+    $("#success_output_area").hide();
+    $("#failed_output_area").hide();
+    $("#alert_success").hide();
+    $("#loadingbar").hide();
+    </script>
+
+<script type="text/javascript">
+    function GenerateKPI() {
+        $("#loadingbar").show();
+        $("#btnSubmitCheck").hide();
+  
+        let formData = new FormData();
+
+        // Ambil nilai bulan dari input
+        let filter = $("#filter_bulan").val();     // "2025-11"
+        let [tahun, bulan] = filter.split("-");    // tahun = "2025", bulan = "11"
+
+        formData.append('tahun', parseInt(tahun));
+        formData.append('bulan', parseInt(bulan));
+
+
+        $("#error_output").text("");
+
+        $.ajax({
+            type: 'POST',
+            url: "<?php echo base_url() . 'user/process_generate_kpi' ?>",
+            data: formData,
+            cache: false,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                $("#loadingbar").hide();
+                $("#failed_output_area").hide();
+                $("#btnSubmitCheck").show();
+                $("#success_output_area").show();
+                $(".text-info-success").text(data.message);
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                $("#btnSubmitCheck").show();
+                $("#error_output").text("Something went wrong, please try again");
+                $("#loadingbar").hide();
+                $("#failed_output_area").show();
+                $("#success_output_area").hide();
+            }
+        });
+    }
+</script>
+
+
+</html>
