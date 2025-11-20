@@ -76,7 +76,7 @@ class Client extends MX_Controller
 
 		$apiResult = httpGet(
 			$this->session->userdata('logged_in')['TOKEN'],
-			getenv('HOST_API') . "/v1/employee/location?location_id={$location_id}"
+			getenv('HOST_API') . "/v1/employee?location_id={$location_id}"
 		);
 
 		$performanceList = json_decode($apiResult, true);
