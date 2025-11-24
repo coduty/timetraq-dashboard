@@ -321,7 +321,7 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Tanggal Selesai Kontrak</label>
                                                 <div class="col-md-12">
-                                                    <input name="end_date" id="example-date-input" type="date" value="<?php if(!empty($data['end_date'])){echo date_format(date_create($data['end_date']),"Y-m-d");}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input disabled name="end_date" id="example-date-input" type="date" value="<?php if(!empty($data['end_date'])){echo date_format(date_create($data['end_date']),"Y-m-d");}else{echo "-";}; ?>" class="form-control form-control-line" >
 												</div>
                                             </div>
                                             <div class="form-group">
@@ -751,7 +751,7 @@
                 {
                     data: null,
                     render: function (data, type, row) {
-                        let val = row.point_recap?.summary?.total_score;
+                        let val = row.point_recap?.summary?.total_point;
                         return val != null ? `${val} Point` : "-";
                     }
                 },
