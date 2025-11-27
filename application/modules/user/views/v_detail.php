@@ -69,11 +69,13 @@
                 </div>
                 <div class="button-group">
                     <!-- <button type="button" class="btn waves-effect waves-light btn-outline-primary">Update Password</button> -->
+                    <?php if ($user_profile['USER_GROUP_ID']!= 2){ ?>
                     <a type="button" href="<?=base_url(); ?>user/reset/<?php echo $data['user_id'].'/'.$data['id']; ?>" class="btn waves-effect waves-light btn-outline-warning" onclick="return confirm('Anda yakin akan reset device user ini?')">Reset Device</a>
                     <?php if(empty($data['resign_date'])){ ?>
                         <a type="button" href="" data-toggle="modal" data-target="#setResign" class="btn waves-effect waves-light btn-outline-danger">Set Resign</a>
                     <?php }else{ ?>
                         <a type="button" href="<?=base_url(); ?>user/reactivate/<?php echo $data['employee_id']."/".$data['id']; ?>" onclick="return confirm('Anda yakin pegawai ini akan di set aktifkan kembali?');" class="btn waves-effect waves-light btn-outline-primary">Set Active</a>
+                    <?php } ?>
                     <?php } ?>
                     <a type="button" href="" data-toggle="modal" data-target="#downloadReport" class="btn waves-effect waves-light btn-outline-primary">Download Laporan</a>
                 </div>
