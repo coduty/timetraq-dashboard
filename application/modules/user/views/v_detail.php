@@ -695,6 +695,11 @@
         });
     }
 
+    function formatPoint(val) {
+        if (val == null) return "-";
+        return `${parseFloat(val).toFixed(2)} Point`;
+    }
+
     function filterDataPerform() {
         let filter = $("#filter_bulan_perform").val();
 
@@ -717,51 +722,31 @@
             "columns": [
                 {
                     data: null,
-                    render: function (data, type, row) {
-                        let val = row.point_recap?.absence_request?.points;
-                        return val != null ? `${val} Point` : "-";
-                    }
+                    render: (data, type, row) => formatPoint(row.point_recap?.absence_request?.points)
                 },
                 {
                     data: null,
-                    render: function (data, type, row) {
-                        let val = row.point_recap?.clock_in?.points;
-                        return val != null ? `${val} Point` : "-";
-                    }
+                    render: (data, type, row) => formatPoint(row.point_recap?.clock_in?.points)
                 },
                 {
                     data: null,
-                    render: function (data, type, row) {
-                        let val = row.point_recap?.clock_out?.points;
-                        return val != null ? `${val} Point` : "-";
-                    }
+                    render: (data, type, row) => formatPoint(row.point_recap?.clock_out?.points)
                 },
                 {
                     data: null,
-                    render: function (data, type, row) {
-                        let val = row.point_recap?.not_absent?.points;
-                        return val != null ? `${val} Point` : "-";
-                    }
+                    render: (data, type, row) => formatPoint(row.point_recap?.not_absent?.points)
                 },
                 {
                     data: null,
-                    render: function (data, type, row) {
-                        let val = row.point_recap?.personal_leave?.points;
-                        return val != null ? `${val} Point` : "-";
-                    }
+                    render: (data, type, row) => formatPoint(row.point_recap?.personal_leave?.points)
                 },
                 {
                     data: null,
-                    render: function (data, type, row) {
-                        let val = row.point_recap?.summary?.total_point;
-                        return val != null ? `${val} Point` : "-";
-                    }
+                    render: (data, type, row) => formatPoint(row.point_recap?.summary?.total_point)
                 },
                 {
                     data: null,
-                    render: function (data, type, row) {
-                        return row.point_recap?.summary?.badge ?? "-";
-                    }
+                    render: (data, type, row) => row.point_recap?.summary?.badge ?? "-"
                 }
             ],
             "language": {
