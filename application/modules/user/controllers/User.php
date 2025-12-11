@@ -828,6 +828,34 @@ class User extends MX_Controller
 		echo json_encode($result);
 	}
 
+	public function save_comment_kpi()
+	{
+		// Ambil data dari POST
+		$comment     = $this->input->post('content');
+		$kpi_id      = $this->input->post('kpi_id'); 
+
+		$payload = json_encode([
+			"id"      => intval($kpi_id),
+			"comment" => $comment
+		]);
+
+
+		// Endpoint API
+		$url=getenv('HOST_API')."/v1/employee/kpi/comment";
+
+		// Kirim ke API
+		$result = json_decode(httpSend($this->session->userdata('logged_in')['TOKEN'],$url,"PUT",$payload), true);
+
+		// Cek hasil API
+		if (!empty($result) && isset($result['success']) && $result['success']) {
+			$this->session->set_flashdata("msg", "<div class='alert alert-success'>Komentar berhasil disimpan.</div>");
+		} else {
+			$this->session->set_flashdata("msg", "<div class='alert alert-danger'>Gagal menyimpan komentar!</div>");
+		}
+		// Redirect balik ke halaman perform
+		redirect($_SERVER['HTTP_REFERER']);
+	}
+
    	public function download_template(){
 		$this->data["title"] = "Import_Employee";
 		$this->load->view('v_download_template', $this->data);

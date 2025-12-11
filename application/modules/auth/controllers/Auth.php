@@ -74,9 +74,19 @@ class Auth extends MX_Controller {
 	}
 	
 	public function logout() {
-	   $this->session->unset_userdata('logged_in');
-	   session_destroy();
-	   redirect('login', 'index');
+	   	
+		$url=getenv('HOST_API')."/v1/auth/logout";
+		echo $this->session->userdata('logged_in')['TOKEN'];
+
+		$result = httpSendWithCode($this->session->userdata('logged_in')['TOKEN'], $url, "POST");
+		if ($result['code'] == 200) {
+			$this->session->unset_userdata('logged_in');
+			session_destroy();
+			redirect('login', 'index');
+		} else {
+			redirect('homepage', 'index');
+		}
+
 	}
 
 	public function httpPost($url, $data) {

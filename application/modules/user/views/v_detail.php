@@ -457,20 +457,21 @@
                                         <div class="card">
                                             <div class="card-body">
                                                 <div class="table-responsive">
-                                                <div class="form-group row">
-                                                    <label for="example-search-input" class="col-1 col-form-label">Filter : </label>
-                                                    <div class="col-3">
-                                                        <input class="form-control" type="month" name="filter_bulan_perform" value="<?=date('Y-m')?>" id="filter_bulan_perform">
-                                                    </div><div class="col-3">
-                                                        <button type="button" class="btn waves-effect waves-light btn-outline-primary" id="submit_filter_perform" name="submit_filter_perform" onclick="filterDataPerform()">Refresh Data</button>
+                                                    <div class="form-group row">
+                                                        <label for="example-search-input" class="col-1 col-form-label">Filter : </label>
+                                                        <div class="col-3">
+                                                            <input class="form-control" type="month" name="filter_bulan_perform" value="<?=date('Y-m')?>" id="filter_bulan_perform">
+                                                        </div><div class="col-3">
+                                                            <button type="button" class="btn waves-effect waves-light btn-outline-primary" id="submit_filter_perform" name="submit_filter_perform" onclick="filterDataPerform()">Refresh Data</button>
+                                                        </div>
                                                     </div>
-                                                </div>
                                                     <table id="tableDatPerformance" class="table color-bordered-table">
                                                         <thead>
                                                             <tr>
                                                                 <th colspan="5">Detail Penilaian</th>
                                                                 <th rowspan="2">Summary</th>
                                                                 <th rowspan="2">Badge</th>
+                                                                <th colspan="2">Komentar</th>
                                                             </tr>
                                                             <tr>
                                                                 <th>Absence Request</th>
@@ -478,6 +479,8 @@
                                                                 <th>Clock Out</th>
                                                                 <th>Not Absence</th>
                                                                 <th>Personal Leave</th>
+                                                                <th>User Client</th>
+                                                                <th>HC</th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
@@ -486,7 +489,20 @@
                                                             ?>
                                                         </tbody>
                                                     </table>
-
+                                                    <form id="commentContainer" style="display:none;" method="POST" enctype="multipart/form-data" action="<?php echo base_url(); ?>user/save_comment_kpi">
+                                                        <div class="modal-header">
+                                                            <h4 class="modal-title" id="exampleModalLabel3">Tambah Komentar</h4>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div id="form-group" class="form-group">
+                                                                <input type="hidden" name="kpi_id" id="kpi_id" value="">
+                                                                <textarea class="form-control" id="content" name="content" rows="5" placeholder="Isi Komentar"></textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="submit" name="btnSubmit" id="btnSubmit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Submit</button>
+                                                        </div>
+                                                    </form>
                                                 </div>
                                             </div>
                                         </div>
@@ -747,12 +763,63 @@
                 {
                     data: null,
                     render: (data, type, row) => row.point_recap?.summary?.badge ?? "-"
+                },
+                {
+                    data: null,
+                    render: (data, type, row) => {
+                        const c = row.comments ?? {};
+                        return c.user_client?.comment?.trim() || "-";
+                    }
+                },
+                {
+                    data: null,
+                    render: (data, type, row) => {
+                        const c = row.comments ?? {};
+                        return c.hc?.comment?.trim() || "-";
+                    }
                 }
+
             ],
             "language": {
                 "emptyTable": `<tr><td colspan="7" style="text-align:center">Data tidak ditemukan</td></tr>`
             },
-            "bDestroy": true
+            "bDestroy": true,
+
+            // ⬇️⬇️ TAMBAHKAN INI ⬇️⬇️
+            drawCallback: function(settings) {
+                const api = this.api();
+                const rows = api.rows({ page: 'current' }).data();
+
+                if (rows.length > 0) {
+                    const row = rows[0];
+                    const c = row.comments ?? {};
+
+                    const group = <?= $user_profile['USER_GROUP_ID'] ?>; // 2=HC, 3=Client
+
+                    let selectedComment = "";
+
+                    // --- Pilih komentar berdasarkan GROUP ---
+                    if (group == 2) {
+                        selectedComment = c.user_client?.comment?.trim() || "";
+                    } else if (group == 3) {
+                        selectedComment = c.hc?.comment?.trim() || "";
+                    }
+
+                    // --- Isi textarea dengan komentar yang sesuai role ---
+                    $("#content").val(selectedComment);
+
+                    // --- Tentukan apakah form harus tampil ---
+                    const shouldShowForm = selectedComment === "";
+
+                    // console
+                    $("#kpi_id").val(row.id);
+                    console.log("GROUP:", <?= $user_profile['USER_GROUP_ID'] ?>);
+                    console.log("Selected Comment:", selectedComment);
+
+                    $("#commentContainer").show();
+                    
+                }
+            }
         });
     }
 

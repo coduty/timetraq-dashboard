@@ -186,6 +186,28 @@ function httpSend($token,$url,$method, $data="")
 
     return $response;
 }
+
+function httpSendWithCode($token, $url, $method) {
+    $ch = curl_init($url);
+
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => [
+            "Authorization: Bearer $token"
+        ]
+    ]);
+
+    $body = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    curl_close($ch);
+
+    return [
+        "code" => $code,
+        "body" => $body
+    ];
+}
 	
 function httpSendFile($token,$url,$method, $data="")
 {
