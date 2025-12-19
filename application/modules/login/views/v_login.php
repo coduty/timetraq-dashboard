@@ -13,7 +13,7 @@
     <!-- ============================================================== -->
     <!-- Main wrapper - style you can find in pages.scss -->
     <!-- ============================================================== -->
-    <section id="wrapper" class="login-register login-sidebar" style="background-image:url(<?php echo base_url('assets/bg.jpeg'); ?>);">
+    <section id="wrapper" class="login-register login-sidebar" style="background-image:url(<?php echo base_url('assets/bg.png'); ?>);">
         <div class="login-box card">
             <div class="card-body">
                 <form class="form-horizontal form-material" id="loginform" action="auth" method="post">
