@@ -645,69 +645,123 @@
 
 
 <script type="text/javascript">
-    function filterData() {
-        let filter = $("#filter_bulan").val();
-        const myArray = filter.split("-");
-        let bulan = myArray[1];
-        let tahun = myArray[0];
 
-        $('#tableData').DataTable({
-            "processing": true,
-            "responsive": true,
-            "serverSide": false,
-            "ordering": true,
-            "order": [[1, 'desc']],
-            "ajax": {
-                data: {
-                    employee_id: <?=$data['id']?>,
-                    month: bulan,
-                    year: tahun
-                },
-                "url": "<?= base_url('user/view_data_query_absence'); ?>",
-                "type": "POST"
+    function getDaysInMonth(year, month) {
+        const days = [];
+        const totalDays = new Date(year, month, 0).getDate(); // jumlah hari dlm bulan
+
+        for (let d = 1; d <= totalDays; d++) {
+            const day = d.toString().padStart(2, '0');
+            const mon = month.toString().padStart(2, '0');
+            days.push(`${year}-${mon}-${day}`);
+        }
+        return days;
+    }
+
+    function filterData() {
+        let filter = $("#filter_bulan").val(); // contoh: 2025-11
+        if (!filter) return;
+
+        const [tahun, bulan] = filter.split("-");
+
+        $.ajax({
+            url: "<?= base_url('user/view_data_query_absence'); ?>",
+            type: "POST",
+            dataType: "json",
+            data: {
+                employee_id: <?= $data['id'] ?>,
+                month: bulan,
+                year: tahun
             },
-            "deferRender": true,
-            "aLengthMenu": [[25, 50, 100],[25, 50, 100]],
-            "columns": [
-                {
-                    "data": 'id',
-                    "sortable": false,
-                    render: function (data, type, row, meta) {
-                        return meta.row + meta.settings._iDisplayStart + 1;
+            success: function (response) {
+                // 1. Mapping data API by tanggal
+                let absenceMap = {};
+                if (response.data && response.data.length) {
+                    response.data.forEach(item => {
+                        if (item.absence_date) {
+                            const tgl = item.absence_date.substring(0, 10); // YYYY-MM-DD
+                            absenceMap[tgl] = item;
+                        }
+                    });
+                }
+                // 2. Generate semua tanggal
+                let allDates = [];
+                const totalDays = new Date(tahun, bulan, 0).getDate();
+                for (let d = 1; d <= totalDays; d++) {
+                    const day = d.toString().padStart(2, '0');
+                    const mon = bulan.toString().padStart(2, '0');
+                    allDates.push(`${tahun}-${mon}-${day}`);
+                }
+                // 3. Gabungkan data + rule bisnis
+                let tableData = [];
+                let lastLocation = '-';
+
+                allDates.forEach((tgl, index) => {
+                    let data = absenceMap[tgl];
+
+                    // simpan lokasi terakhir
+                    if (data && data.location_name) {
+                        lastLocation = data.location_name;
                     }
-                },
-                {
-                    "data": "absence_date",
-                    "render": function(data, type, row) {
-                        if (!data) return '-';
-                        return data.split('T')[0]; // ambil bagian tanggal
+
+                    tableData.push({
+                        no: index + 1,
+                        absence_date: tgl,
+
+                        // 🔥 rule khusus
+                        location_name: data ? data.location_name : lastLocation,
+                        shift_name: data ? data.shift_name : 'dayoff',
+
+                        time_in: data && data.time_in
+                            ? data.time_in.split('T')[1].replace('Z', '')
+                            : '-',
+
+                        time_out: data && data.time_out
+                            ? data.time_out.split('T')[1].replace('Z', '')
+                            : '-',
+
+                        notes: data ? data.notes : '-',
+                        absence_id: data ? data.absence_id : null
+                    });
+                });
+                // 4. Render DataTable
+                $('#tableData').DataTable({
+                    processing: true,
+                    responsive: true,
+                    destroy: true,
+                    ordering: true,
+
+                    pageLength: 50,
+                    lengthMenu: [[50, 100, -1], [50, 100, "Semua"]],
+
+                    data: tableData,
+                    columns: [
+                        { data: "no" },
+                        { data: "absence_date" },
+                        { data: "location_name" },
+                        { data: "shift_name" },
+                        { data: "time_in" },
+                        { data: "time_out" },
+                        { data: "notes" },
+                        {
+                            data: "absence_id",
+                            render: function (data) {
+                                if (!data) return '-';
+                                return `<a class="btn btn-outline-info" target="_blank"
+                                    href="<?=BASE_URL?>/user/absence_detail/${data}">
+                                    Show Detail
+                                </a>`;
+                            }
+                        }
+                    ],
+                    // 5. Highlight hari tanpa absen
+                    createdRow: function (row, data) {
+                        if (data.absence_id === null) {
+                            $(row).addClass('absent-row');
+                        }
                     }
-                },
-                { "data": "location_name" },
-                { "data": "shift_name" },
-                {
-                    "data": "time_in",
-                    "render": function(data, type, row) {
-                        if (!data) return '-';
-                        return data.split('T')[1].replace('Z', ''); // ambil bagian jam
-                    }
-                },
-                {
-                    "data": "time_out",
-                    "render": function(data, type, row) {
-                        if (!data) return '-';
-                        return data.split('T')[1].replace('Z', ''); // ambil bagian jam
-                    }
-                },
-                { "data": "notes" },
-                {
-                    "data": "id",
-                    "render": function(data, type, row, meta) {
-                        return '<a class="btn waves-effect waves-light btn-outline-info" target="_blank" href="<?=BASE_URL?>/user/absence_detail/' + row.absence_id + '">Show Detail</a>';
-                    }
-                },
-            ],
-            "bDestroy": true,
+                });
+            }
         });
     }
 
