@@ -1,0 +1,51 @@
+name: Deploy To Staging Server
+
+on:
+  push:
+    branches:
+      - "master"
+
+env:
+  SVC_NAME: timetraq-dashboard-staging
+
+jobs:
+  deploy:
+    name: Deploying to staging server
+    permissions: write-all
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Get Last Master
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: web
+          password: ${{ secrets.SSH_KEY }}
+          port: 22
+          script: |
+            cd ~/admin-staging
+            rm -rf vendor
+            git pull origin master
+            composer install
+
+      # Send slack notification
+      - name: Send slack notification
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow # selectable (default: repo,message)
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }} # required
+        if: always() # Pick up events even if the job fails or is canceled.
+
+  notify-slack:
+    runs-on: ubuntu-22.04
+    if: failure()
+    needs: [deploy]
+    steps:
+      - name: Notify slack if fail
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_COLOR: "#CE5A51"
+          SLACK_MESSAGE: "Workflow of `${{ env.SVC_NAME }}` has failed"
+          MSG_MINIMAL: "actions url"
