@@ -46,7 +46,7 @@
                     echo "<td>". $dt['nik'] ."</td>";
                     echo "<td>". $dt['fullname'] ."</td>";
                     echo "<td>". $dt['email'] ."</td>";
-                    echo "<td>". $datat['location_name'] ."</td>";
+                    echo "<td>". $data['location_name'] ."</td>";
                     echo "<td>". $dt['shift_name'] ."</td>";
                     echo "<td>". $dt['position'] ."</td>";
                     echo "<td>". $dt['level'] ."</td>";
