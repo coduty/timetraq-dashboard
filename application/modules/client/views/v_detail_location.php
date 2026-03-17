@@ -123,6 +123,37 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="modal fade" id="editPinpoint" tabindex="-1" role="dialog" aria-labelledby="editPinpointLabel">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4 class="modal-title" id="editPinpointLabel">Edit Pinpoint</h4>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    </div>
+                                    <form method="POST" enctype="multipart/form-data" id="formEditPinpoint">
+                                        <div class="modal-body">
+                                            <input type="hidden" name="index" id="edit_pinpoint_index">
+                                            <input type="hidden" name="location_id" id="edit_location_id" value="<?=$location_detail['location_id']?>">
+                                            <div class="form-group">
+                                                <label for="edit_point_name" class="control-label">Point Name</label>
+                                                <input type="text" class="form-control" name="point_name" id="edit_point_name">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="edit_latlong" class="control-label">Latitude Longitude</label>
+                                                <input type="text" class="form-control" name="latlong" id="edit_latlong">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="edit_radius" class="control-label">Radius</label>
+                                                <input type="number" class="form-control" name="radius" id="edit_radius">
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" name="btnSubmitEdit" id="btnSubmitEdit" value="save" class="btn btn-success"> <i class="fa fa-check"></i> Save</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                         <div class="modal fade" id="addShift" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel2">
                             <div class="modal-dialog" role="document">
                                 <div class="modal-content">
@@ -252,9 +283,10 @@
                                         <table id="tableData" class="table color-bordered-table muted-bordered-table">
                                             <thead>
                                                 <tr>
-                                                    <th style="width: 150px;">Pinpoint Name</th>
+                                                    <th style="width: 150px;">Pinpoint Name 1</th>
                                                     <th style="width: 50px;">Location</th>
                                                     <th style="width: 70px;">Radius</th>
+                                                    <th style="width: 70px;">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -263,8 +295,13 @@
                                                     foreach ($pinpoint as $ppkey => $ppdt) {
                                                         echo "<tr>";
                                                         echo "<td>" . $ppdt['point_name'] . "</td>";
-                                                        echo "<td>" . $ppdt['lat']." , ".$ppdt['long']."<br><iframe src = 'https://maps.google.com/maps?q=".$ppdt['lat'].",".$ppdt['long']."&hl=es;z=14&amp;output=embed'></iframe></td>";
+                                                        echo "<td>" . $ppdt['lat'] . " , " . $ppdt['long'] . "<br><iframe src = 'https://maps.google.com/maps?q=" . $ppdt['lat'] . "," . $ppdt['long'] . "&hl=es;z=14&amp;output=embed'></iframe></td>";
                                                         echo "<td>" . $ppdt['radius'] . "</td>";
+                                                        // Tombol Edit dan Delete pakai index
+                                                        echo "<td>"
+                                                            . "<a href='#' class='btn btn-warning btn-sm btn-edit-pinpoint' title='Edit' data-index='" . $ppkey . "' data-name='" . $ppdt['point_name'] . "' data-lat='" . $ppdt['lat'] . "' data-long='" . $ppdt['long'] . "' data-radius='" . $ppdt['radius'] . "'><i class='fa fa-edit'></i></a> "
+                                                            . "<a href='#' class='btn btn-danger btn-sm btn-delete-pinpoint' title='Delete' data-index='" . $ppkey . "' onclick=\"return confirm('Hapus Pinpoint ini?');\"><i class='fa fa-trash'></i></a>"
+                                                            . "</td>";
                                                         echo "</tr>";
                                                     }
                                                 } else {
@@ -522,32 +559,84 @@
                     alert("Data Gagal Diupload");
                 }
             });
-            // var formData = new FormData($('#upload_form')[0]);
-            // formData.append('jadwal', $('input[type=file]')[0].files[0]);
-			// console.log(formData);
-            // $.ajax({
-			// 	url: "<?php echo base_url() . 'client/import_jadwal' ?>",
-			// 	method: "POST",
-            //     enctype: 'multipart/form-data',
-			// 	data: formData,
-			// 	success: function(data) {
-            //         const feedback = JSON.parse(data);
-			// 		if (feedback.error !== "") {
-            //             // $("#form_add_employee").removeClass("has-success");
-            //             // $("#form_add_employee").addClass("has-danger");
-            //             // $('#feedback').text(feedback.message);
-            //             alert("ga error.");
-			// 		} else {
-            //             // $("#form_add_employee").addClass("has-success");
-            //             // $("#form_add_employee").removeClass("has-danger");
-            //             // $('#feedback').text(feedback.message);
-            //             alert("Error");
-			// 		}
-			// 	},
-			// 	error: function() {
-			// 		alert("Maaf terjadi kendala dalam system kami.");
-			// 	}
-			// });
-		}
+        }
+
+        $(document).on('click', '.btn-edit-pinpoint', function(e) {
+            e.preventDefault();
+            var index = $(this).data('index');
+            var point_name = $(this).data('name');
+            var lat = $(this).data('lat');
+            var long = $(this).data('long');
+            var radius = $(this).data('radius');
+            $('#edit_pinpoint_index').val(index); // ganti jadi index
+            $('#edit_point_name').val(point_name);
+            $('#edit_latlong').val(lat + ',' + long);
+            $('#edit_radius').val(radius);
+            $('#editPinpoint').modal('show');
+        });
+
+        $(document).on('click', '.btn-delete-pinpoint', function(e) {
+            e.preventDefault();
+            var index = $(this).data('index');
+            
+            // Kirim index ke backend untuk proses delete
+            $.ajax({
+                url: '<?php echo base_url(); ?>client/delete_pinpoint',
+                method: 'POST',
+                data: { index: index, location_id: $('#location_id').val() },
+                success: function(response) {
+                    localStorage.setItem('pinpointActionSuccess', 'delete');
+                    location.reload();
+                },
+                error: function() {
+                    alert('Gagal menghapus Pinpoint');
+                }
+            });
+
+        });
+
+        $('#btnSubmitEdit').on('click', function(e) {
+            e.preventDefault();
+            var index = $('#edit_pinpoint_index').val();
+            var location_id = $('#edit_location_id').val();
+            var point_name = $('#edit_point_name').val();
+            var latlong = $('#edit_latlong').val();
+            var radius = $('#edit_radius').val();
+            $.ajax({
+                url: '<?php echo base_url(); ?>client/update_pinpoint',
+                method: 'POST',
+                data: {
+                    index: index,
+                    location_id: location_id,
+                    point_name: point_name,
+                    latlong: latlong,
+                    radius: radius
+                },
+                success: function(response) {
+                    $('#editPinpoint').modal('hide');
+                    localStorage.setItem('pinpointActionSuccess', 'edit');
+                    location.reload();
+                },
+                error: function() {
+                    alert('Gagal update Pinpoint');
+                }
+            });
+        });
+
+        // General success alert for Pinpoint actions (edit/delete)
+        $(document).ready(function() {
+            var successFlag = localStorage.getItem('pinpointActionSuccess');
+            if (successFlag) {
+                localStorage.removeItem('pinpointActionSuccess');
+                // If PHP flashdata already renders the alert, do nothing. Otherwise, show alertify
+                <?php if (!$this->session->flashdata('success')) { ?>
+                    if (successFlag === 'edit') {
+                        alertify.success('Pinpoint berhasil diupdate');
+                    } else if (successFlag === 'delete') {
+                        alertify.success('Pinpoint berhasil dihapus');
+                    }
+                <?php } ?>
+            }
+        });
     </script>
 </html>

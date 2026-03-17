@@ -523,6 +523,82 @@ class Client extends MX_Controller
 		}
 		redirect('client/detail_location/'.$location_id);
 	}
+
+	public function delete_pinpoint() {
+		$location_id = $this->input->post('location_id');
+		$index = $this->input->post('index');
+
+		// Ambil data lokasi dari API
+		$location_detail = $this->M_client->getLocationById($location_id);
+		$pinpoint = $location_detail["pinpoint"] ?? [];
+
+		// Hapus pinpoint berdasarkan index
+		$pinpoint = json_decode((string)$location_detail["pinpoint"], true);
+		if (isset($pinpoint[$index])) {
+			array_splice($pinpoint, $index, 1);
+		}
+
+		// Simpan kembali ke database
+		$pinpoint_str = json_encode($pinpoint);
+		$dataUpdate = array();
+		$dataUpdate['location_id'] = $location_id;
+		$dataUpdate['pinpoint'] = $pinpoint_str;
+		$result = $this->M_client->update_pinpoint($dataUpdate);
+
+		if ($result) {
+			echo json_encode(['success' => true]);
+		} else {
+			echo json_encode(['success' => false]);
+		}
+		return;
+	}
+
+	public function update_pinpoint() {
+		$location_id = $this->input->post('location_id');
+		$index = $this->input->post('index');
+		$point_name = $this->input->post('point_name');
+		$latlong = $this->input->post('latlong');
+		$radius = $this->input->post('radius');
+
+		// Ambil data lokasi dari API
+		$location_detail = $this->M_client->getLocationById($location_id);
+		$pinpoint = $location_detail["pinpoint"] ?? [];
+		echo "<pre>";
+		echo $index;
+		echo $point_name;
+		echo $latlong;
+		echo $radius;	
+		echo "</pre>";
+
+		print_r($pinpoint);
+		// Update pinpoint berdasarkan index
+		$pinpoint = json_decode((string)$location_detail["pinpoint"], true);
+		if (isset($pinpoint[$index])) {
+			$loc_code = explode(',', (string)$latlong);
+			$lat = $loc_code[0];
+			$long = $loc_code[1];
+			$pinpoint[$index]['lat'] = $lat;
+			$pinpoint[$index]['long'] = $long;
+			$pinpoint[$index]['radius'] = $radius;
+			$pinpoint[$index]['point_name'] = $point_name;
+		}
+
+		// Simpan kembali ke database
+		$pinpoint_str = json_encode($pinpoint);
+
+		$dataUpdate = array();
+		$dataUpdate['location_id'] = $location_id;
+		$dataUpdate['pinpoint'] = $pinpoint_str;
+		$result = $this->M_client->update_pinpoint($dataUpdate);
+
+		if ($result) {
+			echo json_encode(['success' => true]);
+		} else {
+			echo json_encode(['success' => false]);
+		}
+		return;
+	}
+
 	public function del($id)
 	{
 
