@@ -405,29 +405,14 @@ class M_client extends CI_Model
 		return $result;
 	}
 	
-	public function update_pinpoint($arr)
-	{
-		$result = false;
-		if (count($arr) > 0) {
-			$this->db->trans_start();
-
-			//update pinpoint
-			$this->db->set('pinpoint', $arr['pinpoint']);
-			$this->db->where('id', $arr['location_id']);
-			$this->db->update('client_locations');
-		}
-
-		$this->db->trans_complete();
-
-		if ($this->db->trans_status() === false) {
-			$this->db->trans_rollback();
-			$result = false;
-		} else {
-			$this->db->trans_commit();
-			$result = true;
-		}
-
-		return $result;
+	public function update_pinpoint($dataUpdate) {
+	    if (!isset($dataUpdate['location_id']) || !isset($dataUpdate['pinpoint'])) {
+	        return false;
+	    }
+	    $this->db->where('id', $dataUpdate['location_id']);
+	    $this->db->set('pinpoint', $dataUpdate['pinpoint']);
+	    $this->db->update('client_locations');
+	    return $this->db->affected_rows() > 0;
 	}
 
 	public function delete($user_id = 0)
