@@ -671,8 +671,8 @@ class Client extends MX_Controller
 						SELECT account_client_id, COALESCE(count(id),0) as jumlah_location
 						FROM client_locations --where deleted_at is null--
 						GROUP BY account_client_id) b on ac.id=b.account_client_id";
-		$search = array('name');
-		$where  = array('a.deleted_at' => 'is null');
+		$search = array('LOWER(name)');
+		$where  = array('a.deleted_at' => 'is null', 'ac.account_id = ' => $this->session->userdata('logged_in')['ACCOUNT_ID']);
 		$isWhere = null;
 		$isGroupBy = null;
 		header('Content-Type: application/json');
