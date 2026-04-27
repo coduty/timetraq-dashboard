@@ -218,7 +218,7 @@ class User extends MX_Controller
 		$this->load->view('v_form', $this->data);
 	}
 
-	public function save()
+	public function save_backup()
 	{
 		$btnSubmit = $this->input->post('btnSubmit');
 		$emp_id = $this->input->post('emp_id');
@@ -282,6 +282,83 @@ class User extends MX_Controller
 		redirect('user/detail/'.$emp_id);
 	
 	}
+
+	public function save()
+	{
+		$btnSubmit = $this->input->post('btnSubmit');
+		$emp_id = $this->input->post('emp_id');
+		$user_id = $this->input->post('user_id');
+		
+		$body=array();
+		$body['user_id']=(int)$user_id;
+		$body['emp_id']=(int)$emp_id;
+		if($this->input->post('nama')!=''){
+			$body['name']=$this->input->post('nama');
+		}
+		if($this->input->post('email')!=''){
+			$body['email']=$this->input->post('email');
+		}
+		if($this->input->post('no_hp')!=''){
+			$body['phone_number']['no_hp']=$this->input->post('no_hp');
+		}
+		if($this->input->post('home_phone')!=''){
+			$body['phone_number']['telp_rumah']=$this->input->post('home_phone');
+		}
+		if($this->input->post('tempat_lahir')!=''){
+			$body['birthplace']=$this->input->post('tempat_lahir');
+		}
+		if($this->input->post('tanggal_lahir')!=''){
+			$body['birthdate']=$this->input->post('tanggal_lahir');
+		}
+		if($this->input->post('alamat_ktp')!=''){
+			$body['address']['alamat_ktp']=$this->input->post('alamat_ktp');
+		}
+		if($this->input->post('alamat_dom')!=''){
+			$body['address']['alamat_domisili']=$this->input->post('alamat_dom');
+		}
+		if($this->input->post('ktp')!=''){
+			$body['document']['ktp']=$this->input->post('ktp');
+		}
+		if($this->input->post('kk')!=''){
+			$body['document']['kk']=$this->input->post('kk');
+		}
+		if($this->input->post('npwp')!=''){
+			$body['document']['npwp']=$this->input->post('npwp');
+		}
+		if($this->input->post('gender')!=''){
+			$body['gender']=$this->input->post('gender');
+		}
+		if($this->input->post('religion')!=''){
+			$body['religion']=$this->input->post('religion');
+		}
+		if($this->input->post('marital_status')!=''){
+			$body['marital_status']=$this->input->post('marital_status');
+		}
+		if($this->input->post('blood_type')!=''){
+			$body['blood_type']=$this->input->post('blood_type');
+		}
+		
+		$body['address'] = !empty($body['address']) 
+			? json_encode($body['address']) 
+			: null;
+
+		$body['phone_number'] = !empty($body['phone_number']) 
+			? json_encode($body['phone_number']) 
+			: null;
+
+		$body['document'] = !empty($body['document']) 
+			? json_encode($body['document']) 
+			: null;
+
+		if ($this->M_user->update_user_profile($body)) {
+			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
+		}else{
+			$this->session->set_flashdata('failed', 'Maaf ada kesalahan, silahkan coba lagi atau hubungi admin.');
+		}
+
+		redirect('user/detail/'.$emp_id);
+	
+	}	
 	
 	public function save_new_emp()
 	{

@@ -113,6 +113,43 @@ class M_user extends CI_Model
 		return $result;
 	}
 
+	public function update_user_profile($arr)
+	{
+		$result = false;
+		if (count($arr) > 0) {
+			$this->db->trans_start();
+
+			//insert to user
+			$this->db->set('name', $arr['name']);
+			$this->db->set('email', $arr['email']);
+			$this->db->set('phone_number', $arr['phone_number']);
+			$this->db->set('birthplace', $arr['birthplace']);
+			$this->db->set('birthdate', $arr['birthdate']);
+			$this->db->set('address', $arr['address']);
+			$this->db->set('document', $arr['document']);
+			$this->db->set('gender', $arr['gender']);
+			$this->db->set('religion', $arr['religion']);
+			$this->db->set('marital_status', $arr['marital_status']);
+			$this->db->set('blood_type', $arr['blood_type']);
+			$this->db->set('user_id_updated', $this->session->userdata('logged_in')['USER_ID']);
+			$this->db->set('updated_at', date("Y-m-d H:i:s"));
+			$this->db->where('user_id', $arr['user_id']);
+			$this->db->update('users');
+		}
+
+		$this->db->trans_complete();
+
+		if ($this->db->trans_status() === false) {
+			$this->db->trans_rollback();
+			$result = false;
+		} else {
+			$this->db->trans_commit();
+			$result = true;
+		}
+
+		return $result;
+	}	
+
 	public function delete($user_id = 0)
 	{
 		$result = false;
