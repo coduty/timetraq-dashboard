@@ -133,7 +133,7 @@ class M_user extends CI_Model
 			$this->db->set('blood_type', $arr['blood_type']);
 			$this->db->set('user_id_updated', $this->session->userdata('logged_in')['USER_ID']);
 			$this->db->set('updated_at', date("Y-m-d H:i:s"));
-			$this->db->where('user_id', $arr['user_id']);
+			$this->db->where('id', $arr['user_id']);
 			$this->db->update('users');
 		}
 
