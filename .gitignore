@@ -6,3 +6,12 @@ bin/
 deploy/_output
 .idea
 vendor
+
+# --- Editor / OS junk ---
+.DS_Store
+*.swp
+*.swo
+
+# --- Docker (local) ---
+docker/.env
+docker-compose.override.yml
