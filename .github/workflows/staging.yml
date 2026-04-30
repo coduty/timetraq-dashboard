@@ -1,5 +1,11 @@
 name: Build & Deploy — Staging
 
+# Tagging strategy (staging release candidates):
+#   <registry>/<owner>/<repo>:rc-<short-sha>   <- immutable, per-commit
+#   <registry>/<owner>/<repo>:rc-latest        <- moving alias, last green build
+#
+# Triggered by every push to master + manual dispatch.
+
 on:
   workflow_dispatch:
   push:
@@ -10,6 +16,10 @@ env:
   SVC_NAME: timetraq-dashboard-staging
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}    # ghcr.io/<owner>/<repo> -> coduty/timetraq-dashboard
+
+concurrency:
+  group: staging-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   # ---------------------------------------------------------------
@@ -22,23 +32,14 @@ jobs:
       contents: read
       packages: write
     outputs:
-      web_version: ${{ steps.meta.outputs.web_version }}
-      image_ref:   ${{ steps.meta.outputs.image_ref }}
+      image_ref:   ${{ steps.image_ref.outputs.value }}
+      web_version: ${{ steps.meta.outputs.version }}
+      digest:      ${{ steps.build.outputs.digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
-      - name: Compute image metadata
-        id: meta
-        run: |
-          SHORT_SHA="${GITHUB_SHA::7}"
-          LOWER_IMAGE="$(echo "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')"
-          echo "web_version=rc-${SHORT_SHA}"            >> "$GITHUB_OUTPUT"
-          echo "image_ref=${LOWER_IMAGE}"               >> "$GITHUB_OUTPUT"
-          echo "tag_sha=${LOWER_IMAGE}:rc-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
-          echo "tag_latest=${LOWER_IMAGE}:rc-latest"    >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -53,7 +54,30 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Compute lowercase image ref
+        id: image_ref
+        # GHCR rejects upper-case characters; force lower-case for safety.
+        run: echo "value=$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Extract Docker metadata (tags, labels, annotations)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image_ref.outputs.value }}
+          # Disable the default `latest` flavor so only the explicit tags below apply.
+          flavor: |
+            latest=false
+          # First tag wins as `outputs.version` -> consumed by the deploy job.
+          tags: |
+            type=sha,prefix=rc-,format=short,priority=1000
+            type=raw,value=rc-latest,priority=900
+          labels: |
+            org.opencontainers.image.title=TimeTraq Dashboard
+            org.opencontainers.image.description=CodeIgniter PHP-FPM image for the TimeTraq admin dashboard (staging build).
+            org.opencontainers.image.vendor=Coduty
+
       - name: Build & push
+        id: build
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -61,15 +85,26 @@ jobs:
           push: true
           provenance: false
           platforms: linux/amd64
-          tags: |
-            ${{ steps.meta.outputs.tag_sha }}
-            ${{ steps.meta.outputs.tag_latest }}
-          cache-from: type=gha,scope=staging
-          cache-to:   type=gha,mode=max,scope=staging
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.created=${{ github.event.repository.updated_at }}
+          tags:        ${{ steps.meta.outputs.tags }}
+          labels:      ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          cache-from:  type=gha,scope=staging
+          cache-to:    type=gha,mode=max,scope=staging
+
+      - name: Image summary
+        run: |
+          {
+            echo "### Pushed staging image"
+            echo ""
+            echo "- **Reference:** \`${{ steps.image_ref.outputs.value }}\`"
+            echo "- **Version:**   \`${{ steps.meta.outputs.version }}\`"
+            echo "- **Digest:**    \`${{ steps.build.outputs.digest }}\`"
+            echo ""
+            echo "**Tags:**"
+            while IFS= read -r tag; do
+              [ -n "$tag" ] && echo "- \`${tag}\`"
+            done <<< "${{ steps.meta.outputs.tags }}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------
   # Update timetraq-infra/staging/.env (WEB_VERSION) and redeploy
@@ -100,7 +135,7 @@ jobs:
               exit 1
             fi
 
-            sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"   "${ENV_FILE}"
+            sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"       "${ENV_FILE}"
             sudo sed -i "s|^WEB_VERSION=.*|WEB_VERSION=${WEB_VERSION}|" "${ENV_FILE}"
 
             echo "Updated ${ENV_FILE}:"

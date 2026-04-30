@@ -1,10 +1,18 @@
 name: Build & Deploy — Production
 
+# Tagging strategy (production releases):
+#   <registry>/<owner>/<repo>:<semver>   <- immutable, e.g. 1.4.2 / 1.4.2-rc1
+#   <registry>/<owner>/<repo>:latest     <- moving alias, last released version
+#
+# Triggered by:
+#   * push of an annotated git tag matching v*.*.* (recommended), or
+#   * workflow_dispatch with a `version` input (e.g. 1.4.2) for hot-fixes.
+
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Semantic version (e.g. 1.2.3 — without leading 'v')"
+        description: "Semantic version (e.g. 1.4.2 — without leading 'v')"
         required: true
         type: string
   push:
@@ -15,6 +23,10 @@ env:
   SVC_NAME: timetraq-dashboard-production
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}    # ghcr.io/<owner>/<repo>
+
+concurrency:
+  group: production-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   # ---------------------------------------------------------------
@@ -27,36 +39,32 @@ jobs:
       contents: read
       packages: write
     outputs:
-      web_version: ${{ steps.meta.outputs.web_version }}
-      image_ref:   ${{ steps.meta.outputs.image_ref }}
+      image_ref:   ${{ steps.image_ref.outputs.value }}
+      web_version: ${{ steps.version.outputs.value }}
+      digest:      ${{ steps.build.outputs.digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Resolve version & image metadata
-        id: meta
+      - name: Resolve & validate version
+        id: version
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION="${{ inputs.version }}"
           else
-            # tag push -> refs/tags/vX.Y.Z
+            # Tag push -> refs/tags/vX.Y.Z(-prerelease)
             VERSION="${GITHUB_REF#refs/tags/v}"
           fi
 
-          # Validate semver-ish (1.2.3 / 1.2.3-rc1 / 1.2.3+meta).
+          # Reject anything that isn't strict-ish semver.
           if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$'; then
-            echo "ERROR: '${VERSION}' is not a valid semver string" >&2
+            echo "::error::'${VERSION}' is not a valid semver string (expected X.Y.Z[-pre][+meta])"
             exit 1
           fi
-
-          LOWER_IMAGE="$(echo "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')"
-          echo "web_version=${VERSION}"                  >> "$GITHUB_OUTPUT"
-          echo "image_ref=${LOWER_IMAGE}"                >> "$GITHUB_OUTPUT"
-          echo "tag_version=${LOWER_IMAGE}:${VERSION}"   >> "$GITHUB_OUTPUT"
-          echo "tag_latest=${LOWER_IMAGE}:latest"        >> "$GITHUB_OUTPUT"
+          echo "value=${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -71,7 +79,31 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Compute lowercase image ref
+        id: image_ref
+        # GHCR rejects upper-case characters; force lower-case for safety.
+        run: echo "value=$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Extract Docker metadata (tags, labels, annotations)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image_ref.outputs.value }}
+          # Disable the default `latest` flavor so only the explicit tags below apply.
+          flavor: |
+            latest=false
+          # First tag wins as `outputs.version` -> the semantic version.
+          tags: |
+            type=raw,value=${{ steps.version.outputs.value }},priority=1000
+            type=raw,value=latest,priority=900
+          labels: |
+            org.opencontainers.image.title=TimeTraq Dashboard
+            org.opencontainers.image.description=CodeIgniter PHP-FPM image for the TimeTraq admin dashboard (production release).
+            org.opencontainers.image.version=${{ steps.version.outputs.value }}
+            org.opencontainers.image.vendor=Coduty
+
       - name: Build & push
+        id: build
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -79,16 +111,26 @@ jobs:
           push: true
           provenance: false
           platforms: linux/amd64
-          tags: |
-            ${{ steps.meta.outputs.tag_version }}
-            ${{ steps.meta.outputs.tag_latest }}
-          cache-from: type=gha,scope=production
-          cache-to:   type=gha,mode=max,scope=production
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.meta.outputs.web_version }}
-            org.opencontainers.image.created=${{ github.event.repository.updated_at }}
+          tags:        ${{ steps.meta.outputs.tags }}
+          labels:      ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          cache-from:  type=gha,scope=production
+          cache-to:    type=gha,mode=max,scope=production
+
+      - name: Image summary
+        run: |
+          {
+            echo "### Pushed production image"
+            echo ""
+            echo "- **Reference:** \`${{ steps.image_ref.outputs.value }}\`"
+            echo "- **Version:**   \`${{ steps.version.outputs.value }}\`"
+            echo "- **Digest:**    \`${{ steps.build.outputs.digest }}\`"
+            echo ""
+            echo "**Tags:**"
+            while IFS= read -r tag; do
+              [ -n "$tag" ] && echo "- \`${tag}\`"
+            done <<< "${{ steps.meta.outputs.tags }}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------
   # Update timetraq-infra/production/.env (WEB_VERSION) and redeploy
@@ -119,7 +161,7 @@ jobs:
               exit 1
             fi
 
-            sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"   "${ENV_FILE}"
+            sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"       "${ENV_FILE}"
             sudo sed -i "s|^WEB_VERSION=.*|WEB_VERSION=${WEB_VERSION}|" "${ENV_FILE}"
 
             echo "Updated ${ENV_FILE}:"
