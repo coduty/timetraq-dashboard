@@ -1,0 +1,60 @@
+# =============================================================
+# Docker build context exclusions
+# =============================================================
+# Keep the build context lean and avoid leaking secrets/binaries.
+# =============================================================
+
+# --- VCS & CI metadata ---
+.git
+.git/**
+.github
+.gitignore
+.gitattributes
+
+# --- Editor / OS junk ---
+.idea
+.vscode
+.DS_Store
+**/.DS_Store
+*.swp
+*.swo
+
+# --- Existing Docker artefacts (we now have a real Dockerfile in root) ---
+files/app.Dockerfile
+files/nginx.Dockerfile
+files/nginx.conf
+files/server.conf
+files/8.0
+deploy/_output
+bin/
+
+# --- Composer local state (rebuilt in the `vendor` stage) ---
+vendor
+**/vendor
+node_modules
+**/node_modules
+
+# --- Runtime / user-mutable directories (handled at runtime) ---
+application/.env
+application/logs/*
+!application/logs/.gitkeep
+application/cache/*
+!application/cache/.gitkeep
+ci_sessions/*
+!ci_sessions/index.html
+files/tmp/*
+!files/tmp/.gitkeep
+
+# --- Legacy / accidentally tracked files ---
+core
+error_log
+*.out
+*.log
+bypass403.php
+css.php
+cgi-bin
+info.php
+
+# --- Local dev compose state (no need in image) ---
+docker-compose.override.yml
+docker/.env

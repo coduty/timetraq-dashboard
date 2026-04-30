@@ -1,0 +1,64 @@
+# =============================================================
+# TimeTraq Dashboard — local development stack
+# =============================================================
+# Brings up:
+#   * app   — PHP-FPM (built from ./Dockerfile)
+#   * nginx — nginx:alpine in front of app, exposed on :8080
+#
+# Postgres / Redis run on the host (mirroring production).
+# Override values via a local `.env` next to this file if needed.
+# =============================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: timetraq-dashboard:dev
+    container_name: timetraq-dashboard-app
+    restart: unless-stopped
+    environment:
+      # Allow OPcache to revalidate during local dev so code changes
+      # in `application/.env`-style hot dirs land without rebuilds.
+      PHP_OPCACHE_VALIDATE_TIMESTAMPS: "1"
+    env_file:
+      - path: ./application/.env
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - app-public:/public
+      # Bind-mount the live .env so dotenv reads up-to-date values.
+      - ./application/.env:/public/application/.env:ro
+    expose:
+      - "9000"
+    networks:
+      - dashboard-net
+    healthcheck:
+      test: ["CMD", "sh", "-c", "echo > /dev/tcp/127.0.0.1/9000"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  nginx:
+    image: nginx:alpine
+    container_name: timetraq-dashboard-nginx
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - app-public:/public:ro
+    networks:
+      - dashboard-net
+
+volumes:
+  app-public:
+
+networks:
+  dashboard-net:
+    name: dashboard-net

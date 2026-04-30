@@ -1,4 +1,4 @@
-name: Deploy To Staging Server
+name: Build & Deploy — Staging
 
 on:
   workflow_dispatch:
@@ -8,45 +8,130 @@ on:
 
 env:
   SVC_NAME: timetraq-dashboard-staging
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}    # ghcr.io/<owner>/<repo> -> coduty/timetraq-dashboard
 
 jobs:
-  deploy:
-    name: Deploying to staging server
-    permissions: write-all
+  # ---------------------------------------------------------------
+  # Build & push the PHP-FPM image to GHCR with rc-<sha7> + rc-latest
+  # ---------------------------------------------------------------
+  build-and-push:
+    name: Build & push image
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      web_version: ${{ steps.meta.outputs.web_version }}
+      image_ref:   ${{ steps.meta.outputs.image_ref }}
     steps:
-      - name: Get Last Master
-        uses: appleboy/ssh-action@master
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.SSH_HOST }}
-          username: web
-          password: ${{ secrets.SSH_KEY }}
-          port: 22
-          script: |
-            cd ~/admin-staging
-            rm -rf vendor
-            git pull origin master
-            composer install
+          fetch-depth: 1
 
-      # Send slack notification
-      - name: Send slack notification
+      - name: Compute image metadata
+        id: meta
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          LOWER_IMAGE="$(echo "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')"
+          echo "web_version=rc-${SHORT_SHA}"            >> "$GITHUB_OUTPUT"
+          echo "image_ref=${LOWER_IMAGE}"               >> "$GITHUB_OUTPUT"
+          echo "tag_sha=${LOWER_IMAGE}:rc-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "tag_latest=${LOWER_IMAGE}:rc-latest"    >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          provenance: false
+          platforms: linux/amd64
+          tags: |
+            ${{ steps.meta.outputs.tag_sha }}
+            ${{ steps.meta.outputs.tag_latest }}
+          cache-from: type=gha,scope=staging
+          cache-to:   type=gha,mode=max,scope=staging
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created=${{ github.event.repository.updated_at }}
+
+  # ---------------------------------------------------------------
+  # Update timetraq-infra/staging/.env (WEB_VERSION) and redeploy
+  # via the existing deploy-staging.sh on the VPS.
+  # ---------------------------------------------------------------
+  deploy:
+    name: Deploy to staging VPS
+    runs-on: ubuntu-22.04
+    needs: build-and-push
+    permissions:
+      contents: read
+    steps:
+      - name: Update WEB_VERSION & run deploy-staging.sh
+        uses: appleboy/ssh-action@v1
+        with:
+          host:     ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key:      ${{ secrets.VPS_SSH_KEY }}
+          envs: WEB_VERSION,IMAGE_REF
+          script_stop: true
+          script: |
+            set -euo pipefail
+            INFRA_DIR=/opt/timetraq-infra
+            ENV_FILE="${INFRA_DIR}/staging/.env"
+
+            if [ ! -f "${ENV_FILE}" ]; then
+              echo "ERROR: ${ENV_FILE} not found. Bootstrap from .env.example first." >&2
+              exit 1
+            fi
+
+            sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"   "${ENV_FILE}"
+            sudo sed -i "s|^WEB_VERSION=.*|WEB_VERSION=${WEB_VERSION}|" "${ENV_FILE}"
+
+            echo "Updated ${ENV_FILE}:"
+            sudo grep -E '^(WEB_IMAGE|WEB_VERSION)=' "${ENV_FILE}"
+
+            sudo "${INFRA_DIR}/scripts/deploy-staging.sh"
+        env:
+          WEB_VERSION: ${{ needs.build-and-push.outputs.web_version }}
+          IMAGE_REF:   ${{ needs.build-and-push.outputs.image_ref }}
+
+      - name: Send Slack notification
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
-          fields: repo,message,commit,author,action,eventName,ref,workflow # selectable (default: repo,message)
+          fields: repo,message,commit,author,action,eventName,ref,workflow
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }} # required
-        if: always() # Pick up events even if the job fails or is canceled.
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        if: always()
 
+  # ---------------------------------------------------------------
+  # Failure-only notification (preserved from old workflow).
+  # ---------------------------------------------------------------
   notify-slack:
     runs-on: ubuntu-22.04
     if: failure()
-    needs: [deploy]
+    needs: [build-and-push, deploy]
     steps:
       - name: Notify slack if fail
         uses: rtCamp/action-slack-notify@v2
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_COLOR: "#CE5A51"
+          SLACK_COLOR:   "#CE5A51"
           SLACK_MESSAGE: "Workflow of `${{ env.SVC_NAME }}` has failed"
-          MSG_MINIMAL: "actions url"
+          MSG_MINIMAL:   "actions url"
