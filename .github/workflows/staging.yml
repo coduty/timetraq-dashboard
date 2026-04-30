@@ -1,135 +1,142 @@
-name: Build & Deploy — Staging
+name: Staging Deployment
 
 # Tagging strategy (staging release candidates):
-#   <registry>/<owner>/<repo>:rc-<short-sha>   <- immutable, per-commit
-#   <registry>/<owner>/<repo>:rc-latest        <- moving alias, last green build
+#   <ar-host>/<project>/<repo>/timetraq-dashboard:rc-<short-sha>   <- immutable
+#   <ar-host>/<project>/<repo>/timetraq-dashboard:rc-latest        <- moving alias
 #
-# Triggered by every push to master + manual dispatch.
+# Image registry: Google Artifact Registry
+#   asia-southeast1-docker.pkg.dev/${GCP_PROJECT_ID}/sgrpatrol-registry
+#
+# Triggered by every push to master.
 
 on:
-  workflow_dispatch:
   push:
     branches:
-      - "master"
+      - master
+  workflow_dispatch:
 
 env:
-  SVC_NAME: timetraq-dashboard-staging
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}    # ghcr.io/<owner>/<repo> -> coduty/timetraq-dashboard
+  SVC_NAME: timetraq-dashboard
+  SSH_HOST: ${{ secrets.SSH_HOST }}
+  SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }} # NOTE: secret holds the SSH private key (legacy naming)
+  DOCKER_REGION: asia-southeast1
+  DOCKER_REPOSITORY: sgrpatrol-registry
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
 
 concurrency:
-  group: staging-${{ github.ref }}
+  group: dashboard-staging-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   # ---------------------------------------------------------------
-  # Build & push the PHP-FPM image to GHCR with rc-<sha7> + rc-latest
+  # Build & push the PHP-FPM image to Artifact Registry
+  # Tags: rc-<short-sha> + rc-latest
   # ---------------------------------------------------------------
-  build-and-push:
-    name: Build & push image
+  build-and-push-staging-image:
+    name: Build & push staging image
     runs-on: ubuntu-22.04
-    permissions:
-      contents: read
-      packages: write
     outputs:
-      image_ref:   ${{ steps.image_ref.outputs.value }}
-      web_version: ${{ steps.meta.outputs.version }}
-      digest:      ${{ steps.build.outputs.digest }}
+      staging_tag: ${{ steps.smart_ver.outputs.tag }}
+      last_commit: ${{ steps.commit.outputs.commit_hash }}
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+      # ---- Smart Semantic Versioning (commit-hash-based RC tag) -----
+      - name: Get Last Commit
+        id: commit
+        run: echo "commit_hash=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
-      - name: Set up Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Generate Commit Hash Tag
+        id: smart_ver
+        run: |
+          COMMIT_HASH=$(git rev-parse --short HEAD)
+          NEW_TAG="rc-${COMMIT_HASH}"
+          echo "🎉 Staging Tag (from commit hash): $NEW_TAG"
+          echo "tag=$NEW_TAG" >> $GITHUB_OUTPUT
+          echo "STAGING_TAG=$NEW_TAG" >> $GITHUB_ENV
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
+      - name: Set Staging Environment Variables
+        run: |
+          echo "DOCKER_REGISTRY_URL=${{ env.DOCKER_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.DOCKER_REPOSITORY }}" >> $GITHUB_ENV
+
+      # ---- Authenticate to Google Cloud + Artifact Registry ---------
+      - id: auth
+        name: GCP authentication
+        uses: google-github-actions/auth@v2
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          credentials_json: ${{ secrets.SA_DEPLOY_AGENT }}
 
-      - name: Compute lowercase image ref
-        id: image_ref
-        # GHCR rejects upper-case characters; force lower-case for safety.
-        run: echo "value=$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
 
-      - name: Extract Docker metadata (tags, labels, annotations)
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ steps.image_ref.outputs.value }}
-          # Disable the default `latest` flavor so only the explicit tags below apply.
-          flavor: |
-            latest=false
-          # First tag wins as `outputs.version` -> consumed by the deploy job.
-          tags: |
-            type=sha,prefix=rc-,format=short,priority=1000
-            type=raw,value=rc-latest,priority=900
-          labels: |
-            org.opencontainers.image.title=TimeTraq Dashboard
-            org.opencontainers.image.description=CodeIgniter PHP-FPM image for the TimeTraq admin dashboard (staging build).
-            org.opencontainers.image.vendor=Coduty
+      - name: Docker Auth (Artifact Registry)
+        run: gcloud auth configure-docker ${{ env.DOCKER_REGION }}-docker.pkg.dev --quiet
 
-      - name: Build & push
-        id: build
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          provenance: false
-          platforms: linux/amd64
-          tags:        ${{ steps.meta.outputs.tags }}
-          labels:      ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
-          cache-from:  type=gha,scope=staging
-          cache-to:    type=gha,mode=max,scope=staging
+      # ---- Build, tag, push -----------------------------------------
+      - name: Build Docker Image
+        run: |
+          echo "Building Staging Docker Image: ${{ env.STAGING_TAG }}"
+          docker build --progress=plain \
+            -t ${{ env.SVC_NAME }}:${{ env.STAGING_TAG }} \
+            --build-arg TAG_VERSION=${{ env.STAGING_TAG }} \
+            .
 
-      - name: Image summary
+      - name: Tag Docker Images
+        run: |
+          # Per-commit RC tag (immutable)
+          docker tag ${{ env.SVC_NAME }}:${{ env.STAGING_TAG }} \
+            ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:${{ env.STAGING_TAG }}
+
+          # rc-latest (moving alias to the latest green build)
+          docker tag ${{ env.SVC_NAME }}:${{ env.STAGING_TAG }} \
+            ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:rc-latest
+
+      - name: Push Docker Images to Registry
+        run: |
+          docker push ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:${{ env.STAGING_TAG }}
+          docker push ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:rc-latest
+
+      - name: Image Summary
         run: |
           {
             echo "### Pushed staging image"
             echo ""
-            echo "- **Reference:** \`${{ steps.image_ref.outputs.value }}\`"
-            echo "- **Version:**   \`${{ steps.meta.outputs.version }}\`"
-            echo "- **Digest:**    \`${{ steps.build.outputs.digest }}\`"
-            echo ""
-            echo "**Tags:**"
-            while IFS= read -r tag; do
-              [ -n "$tag" ] && echo "- \`${tag}\`"
-            done <<< "${{ steps.meta.outputs.tags }}"
+            echo "- **Reference:** \`${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}\`"
+            echo "- **Tags:** \`${{ env.STAGING_TAG }}\`, \`rc-latest\`"
+            echo "- **Commit:** \`${{ steps.commit.outputs.commit_hash }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prune Docker
+        run: docker system prune -a -f
 
   # ---------------------------------------------------------------
   # Patch WEB_IMAGE/WEB_VERSION in /opt/timetraq-infra/staging/.env
   # then redeploy ONLY the `web` service (no backend/nginx restart).
   # ---------------------------------------------------------------
-  deploy:
-    name: Deploy to staging VPS
+  deploy-staging:
+    name: Deploy to Staging
+    needs: [build-and-push-staging-image]
+    permissions: write-all
     runs-on: ubuntu-22.04
-    needs: build-and-push
-    permissions:
-      contents: read
     steps:
-      - name: Update WEB_VERSION & redeploy `web` service only
-        uses: appleboy/ssh-action@v1
+      - uses: actions/checkout@v4
+
+      - name: Deploy `web` service via Docker Compose
+        uses: appleboy/ssh-action@master
         with:
-          host:     ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key:      ${{ secrets.VPS_SSH_KEY }}
-          envs: WEB_VERSION,IMAGE_REF
-          # NOTE: We deliberately do NOT call deploy-staging.sh because it
-          # pulls/recreates *all* services (backend + nginx + web). For a
-          # dashboard release we only want to touch the `web` container.
-          # See timetraq-infra README "CI/CD deploy" section for context.
+          host: ${{ env.SSH_HOST }}
+          username: root
+          key: ${{ env.SSH_KEY }}
+          port: 22
+          envs: STAGING_TAG,IMAGE_REF
           script: |
-            set -euo pipefail
             INFRA_DIR=/opt/timetraq-infra
             COMPOSE_DIR="${INFRA_DIR}/staging"
             COMPOSE_FILE="${COMPOSE_DIR}/docker-compose.yml"
@@ -148,48 +155,58 @@ jobs:
               exit 1
             fi
 
+            update_env_var() {
+              local KEY=$1 VALUE=$2
+              grep -q "^$KEY=" "$ENV_FILE" \
+                && sudo sed -i "s|^$KEY=.*|$KEY=$VALUE|" "$ENV_FILE" \
+                || echo "$KEY=$VALUE" | sudo tee -a "$ENV_FILE" >/dev/null
+            }
+
             echo "==> [1/4] Patch WEB_IMAGE/WEB_VERSION in ${ENV_FILE}"
-            sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"       "${ENV_FILE}"
-            sudo sed -i "s|^WEB_VERSION=.*|WEB_VERSION=${WEB_VERSION}|" "${ENV_FILE}"
+            update_env_var "WEB_IMAGE"   "${IMAGE_REF}"
+            update_env_var "WEB_VERSION" "${STAGING_TAG}"
             sudo grep -E '^(WEB_IMAGE|WEB_VERSION)=' "${ENV_FILE}"
 
             echo "==> [2/4] docker compose pull web"
             sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" pull web
 
-            echo "==> [3/4] docker compose up -d --no-deps web (recreate web only)"
+            echo "==> [3/4] docker compose up -d --no-deps --force-recreate web"
             sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" up -d --no-deps --force-recreate web
 
             echo "==> [4/4] reload internal LB nginx & prune dangling images"
+            sleep 5
             sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" exec -T nginx nginx -s reload 2>/dev/null || true
             sudo docker image prune -f
 
             echo "==> done. Status:"
             sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" ps web
         env:
-          WEB_VERSION: ${{ needs.build-and-push.outputs.web_version }}
-          IMAGE_REF:   ${{ needs.build-and-push.outputs.image_ref }}
+          STAGING_TAG: ${{ needs.build-and-push-staging-image.outputs.staging_tag }}
+          IMAGE_REF: ${{ env.DOCKER_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.DOCKER_REPOSITORY }}/${{ env.SVC_NAME }}
 
-      - name: Send Slack notification
+      - name: Send slack notification
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
-          fields: repo,message,commit,author,action,eventName,ref,workflow
+          text: |
+            🚀 Staging Dashboard Deployment Completed
+            Tag: ${{ needs.build-and-push-staging-image.outputs.staging_tag }}
+            Latest RC: rc-latest
+            Commit: ${{ github.sha }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         if: always()
 
-  # ---------------------------------------------------------------
-  # Failure-only notification (preserved from old workflow).
-  # ---------------------------------------------------------------
-  notify-slack:
+  notify-slack-on-failure:
     runs-on: ubuntu-22.04
     if: failure()
-    needs: [build-and-push, deploy]
+    needs: [deploy-staging]
     steps:
       - name: Notify slack if fail
         uses: rtCamp/action-slack-notify@v2
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_COLOR:   "#CE5A51"
-          SLACK_MESSAGE: "Workflow of `${{ env.SVC_NAME }}` has failed"
-          MSG_MINIMAL:   "actions url"
+          SLACK_COLOR: "#CE5A51"
+          SLACK_MESSAGE: "❌ Staging deployment of `${{ env.SVC_NAME }}` has failed"
+          MSG_MINIMAL: "actions url"
