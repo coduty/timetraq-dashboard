@@ -133,8 +133,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------
-  # Update timetraq-infra/production/.env (WEB_VERSION) and redeploy
-  # via the existing deploy-prod.sh on the VPS.
+  # Patch WEB_IMAGE/WEB_VERSION in /opt/timetraq-infra/production/.env
+  # then redeploy ONLY the `web` service (no backend/nginx restart).
   # ---------------------------------------------------------------
   deploy:
     name: Deploy to production VPS
@@ -143,31 +143,54 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Update WEB_VERSION & run deploy-prod.sh
+      - name: Update WEB_VERSION & redeploy `web` service only
         uses: appleboy/ssh-action@v1
         with:
           host:     ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           key:      ${{ secrets.VPS_SSH_KEY }}
           envs: WEB_VERSION,IMAGE_REF
-          script_stop: true
+          # NOTE: We deliberately do NOT call deploy-prod.sh because it
+          # pulls/recreates *all* services (backend + nginx + web). For a
+          # dashboard release we only want to touch the `web` container.
+          # See timetraq-infra README "CI/CD deploy" section for context.
           script: |
             set -euo pipefail
             INFRA_DIR=/opt/timetraq-infra
-            ENV_FILE="${INFRA_DIR}/production/.env"
+            COMPOSE_DIR="${INFRA_DIR}/production"
+            COMPOSE_FILE="${COMPOSE_DIR}/docker-compose.yml"
+            ENV_FILE="${COMPOSE_DIR}/.env"
+            WEB_ENV_FILE="${COMPOSE_DIR}/web.env"
 
+            # Compose-level vars (image refs) live in .env; application-level
+            # vars (DB_*, REDIS_*, ENCRYPTIONSTRING, ...) live in web.env.
+            # We only patch the former; web.env is operator-managed.
             if [ ! -f "${ENV_FILE}" ]; then
               echo "ERROR: ${ENV_FILE} not found. Bootstrap from .env.example first." >&2
               exit 1
             fi
+            if [ ! -f "${WEB_ENV_FILE}" ]; then
+              echo "ERROR: ${WEB_ENV_FILE} not found. Bootstrap from web.env.example first." >&2
+              exit 1
+            fi
 
+            echo "==> [1/4] Patch WEB_IMAGE/WEB_VERSION in ${ENV_FILE}"
             sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"       "${ENV_FILE}"
             sudo sed -i "s|^WEB_VERSION=.*|WEB_VERSION=${WEB_VERSION}|" "${ENV_FILE}"
-
-            echo "Updated ${ENV_FILE}:"
             sudo grep -E '^(WEB_IMAGE|WEB_VERSION)=' "${ENV_FILE}"
 
-            sudo "${INFRA_DIR}/scripts/deploy-prod.sh"
+            echo "==> [2/4] docker compose pull web"
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" pull web
+
+            echo "==> [3/4] docker compose up -d --no-deps web (recreate web only)"
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" up -d --no-deps --force-recreate web
+
+            echo "==> [4/4] reload internal LB nginx & prune dangling images"
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" exec -T nginx nginx -s reload 2>/dev/null || true
+            sudo docker image prune -f
+
+            echo "==> done. Status:"
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" ps web
         env:
           WEB_VERSION: ${{ needs.build-and-push.outputs.web_version }}
           IMAGE_REF:   ${{ needs.build-and-push.outputs.image_ref }}
