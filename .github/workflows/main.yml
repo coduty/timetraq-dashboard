@@ -1,62 +1,72 @@
-name: Build & Deploy — Production
+name: Production Deployment
 
 # Tagging strategy (production releases):
-#   <registry>/<owner>/<repo>:<semver>   <- immutable, e.g. 1.4.2 / 1.4.2-rc1
-#   <registry>/<owner>/<repo>:latest     <- moving alias, last released version
+#   <ar-host>/<project>/<repo>/timetraq-dashboard:<semver>   <- immutable
+#   <ar-host>/<project>/<repo>/timetraq-dashboard:latest     <- moving alias
+#
+# Image registry: Google Artifact Registry
+#   asia-southeast1-docker.pkg.dev/${GCP_PROJECT_ID}/sgrpatrol-registry
 #
 # Triggered by:
-#   * push of an annotated git tag matching v*.*.* (recommended), or
+#   * push of an annotated git tag matching v*  (recommended), or
 #   * workflow_dispatch with a `version` input (e.g. 1.4.2) for hot-fixes.
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       version:
         description: "Semantic version (e.g. 1.4.2 — without leading 'v')"
         required: true
         type: string
-  push:
-    tags:
-      - "v*.*.*"
 
 env:
-  SVC_NAME: timetraq-dashboard-production
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}    # ghcr.io/<owner>/<repo>
+  SVC_NAME: timetraq-dashboard
+  SSH_HOST: ${{ secrets.SSH_HOST }}
+  SSH_PASSWORD: ${{ secrets.SSH_KEY }} # NOTE: secret holds the SSH private key (legacy naming)
+  DOCKER_REGION: asia-southeast1
+  DOCKER_REPOSITORY: sgrpatrol-registry
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
 
 concurrency:
-  group: production-${{ github.ref }}
+  group: dashboard-production-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   # ---------------------------------------------------------------
-  # Build & push the PHP-FPM image to GHCR with <version> + latest
+  # Build & push the PHP-FPM image to Artifact Registry
+  # Tags: <semver> + latest
   # ---------------------------------------------------------------
-  build-and-push:
-    name: Build & push image
+  build-and-push-docker-image:
+    name: Build & push production image
     runs-on: ubuntu-22.04
-    permissions:
-      contents: read
-      packages: write
     outputs:
-      image_ref:   ${{ steps.image_ref.outputs.value }}
-      web_version: ${{ steps.version.outputs.value }}
-      digest:      ${{ steps.build.outputs.digest }}
+      release_tag: ${{ steps.version.outputs.tag }}
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
+      # ---- Resolve & validate the release version -------------------
       - name: Resolve & validate version
         id: version
         run: |
-          set -euo pipefail
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
+            INPUT_VERSION="${{ inputs.version }}"
+            # Strip an optional leading "v" so users can type either "1.4.2" or "v1.4.2"
+            VERSION="${INPUT_VERSION#v}"
+            TAG="v${VERSION}"
           else
             # Tag push -> refs/tags/vX.Y.Z(-prerelease)
-            VERSION="${GITHUB_REF#refs/tags/v}"
+            TAG="${GITHUB_REF#refs/tags/}"
+            VERSION="${TAG#v}"
           fi
 
           # Reject anything that isn't strict-ish semver.
@@ -64,135 +74,160 @@ jobs:
             echo "::error::'${VERSION}' is not a valid semver string (expected X.Y.Z[-pre][+meta])"
             exit 1
           fi
-          echo "value=${VERSION}" >> "$GITHUB_OUTPUT"
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+          echo "🏷  Production Tag: $TAG (version: $VERSION)"
+          echo "tag=$TAG"           >> $GITHUB_OUTPUT
+          echo "version=$VERSION"   >> $GITHUB_OUTPUT
+          echo "RELEASE_TAG=$TAG"   >> $GITHUB_ENV
+          echo "RELEASE_VERSION=$VERSION" >> $GITHUB_ENV
 
-      - name: Set up Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Set Production Environment Variables
+        run: |
+          echo "DOCKER_IMAGE=${{ env.SVC_NAME }}:${{ env.RELEASE_TAG }}" >> $GITHUB_ENV
+          echo "DOCKER_REGISTRY_URL=${{ env.DOCKER_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.DOCKER_REPOSITORY }}" >> $GITHUB_ENV
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
+      # ---- Authenticate to Google Cloud + Artifact Registry ---------
+      - id: auth
+        name: GCP authentication
+        uses: google-github-actions/auth@v2
         with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          credentials_json: ${{ secrets.SA_DEPLOY_AGENT }}
 
-      - name: Compute lowercase image ref
-        id: image_ref
-        # GHCR rejects upper-case characters; force lower-case for safety.
-        run: echo "value=$(echo '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
 
-      - name: Extract Docker metadata (tags, labels, annotations)
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ steps.image_ref.outputs.value }}
-          # Disable the default `latest` flavor so only the explicit tags below apply.
-          flavor: |
-            latest=false
-          # First tag wins as `outputs.version` -> the semantic version.
-          tags: |
-            type=raw,value=${{ steps.version.outputs.value }},priority=1000
-            type=raw,value=latest,priority=900
-          labels: |
-            org.opencontainers.image.title=TimeTraq Dashboard
-            org.opencontainers.image.description=CodeIgniter PHP-FPM image for the TimeTraq admin dashboard (production release).
-            org.opencontainers.image.version=${{ steps.version.outputs.value }}
-            org.opencontainers.image.vendor=Coduty
+      - name: Docker Auth (Artifact Registry)
+        run: gcloud auth configure-docker ${{ env.DOCKER_REGION }}-docker.pkg.dev --quiet
 
-      - name: Build & push
-        id: build
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          provenance: false
-          platforms: linux/amd64
-          tags:        ${{ steps.meta.outputs.tags }}
-          labels:      ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
-          cache-from:  type=gha,scope=production
-          cache-to:    type=gha,mode=max,scope=production
+      # ---- Build, tag, push -----------------------------------------
+      - name: Build Docker
+        run: |
+          echo "Building Docker Image (${{ env.DOCKER_IMAGE }})"
+          docker build --progress=plain \
+            -t ${{ env.DOCKER_IMAGE }} \
+            --build-arg TAG_VERSION=${{ env.RELEASE_TAG }} \
+            .
 
-      - name: Image summary
+      - name: Tag Docker Images
+        run: |
+          # Versioned tag (immutable)
+          docker tag ${{ env.DOCKER_IMAGE }} \
+            ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:${{ env.RELEASE_TAG }}
+
+          # latest (moving alias to the most recent release)
+          docker tag ${{ env.DOCKER_IMAGE }} \
+            ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:latest
+
+      - name: Push Docker Image to Registry
+        run: |
+          docker push ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:${{ env.RELEASE_TAG }}
+          docker push ${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}:latest
+
+      - name: Image Summary
         run: |
           {
             echo "### Pushed production image"
             echo ""
-            echo "- **Reference:** \`${{ steps.image_ref.outputs.value }}\`"
-            echo "- **Version:**   \`${{ steps.version.outputs.value }}\`"
-            echo "- **Digest:**    \`${{ steps.build.outputs.digest }}\`"
-            echo ""
-            echo "**Tags:**"
-            while IFS= read -r tag; do
-              [ -n "$tag" ] && echo "- \`${tag}\`"
-            done <<< "${{ steps.meta.outputs.tags }}"
+            echo "- **Reference:** \`${{ env.DOCKER_REGISTRY_URL }}/${{ env.SVC_NAME }}\`"
+            echo "- **Tags:** \`${{ env.RELEASE_TAG }}\`, \`latest\`"
+            echo "- **Version:** \`${{ env.RELEASE_VERSION }}\`"
+            echo "- **Commit:** \`${{ github.sha }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # ---------------------------------------------------------------
-  # Update timetraq-infra/production/.env (WEB_VERSION) and redeploy
-  # via the existing deploy-prod.sh on the VPS.
-  # ---------------------------------------------------------------
-  deploy:
-    name: Deploy to production VPS
-    runs-on: ubuntu-22.04
-    needs: build-and-push
-    permissions:
-      contents: read
-    steps:
-      - name: Update WEB_VERSION & run deploy-prod.sh
-        uses: appleboy/ssh-action@v1
-        with:
-          host:     ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USERNAME }}
-          key:      ${{ secrets.VPS_SSH_KEY }}
-          envs: WEB_VERSION,IMAGE_REF
-          script_stop: true
-          script: |
-            set -euo pipefail
-            INFRA_DIR=/opt/timetraq-infra
-            ENV_FILE="${INFRA_DIR}/production/.env"
+      - name: Prune Docker
+        run: docker system prune -a -f
 
+  # ---------------------------------------------------------------
+  # Patch WEB_IMAGE/WEB_VERSION in /opt/timetraq-infra/production/.env
+  # then redeploy ONLY the `web` service (no backend/nginx restart).
+  # ---------------------------------------------------------------
+  deploy-production:
+    name: Deploy to Production
+    needs: [build-and-push-docker-image]
+    permissions: write-all
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy `web` service via Docker Compose
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ env.SSH_HOST }}
+          username: root
+          key: ${{ env.SSH_PASSWORD }}
+          port: 22
+          envs: RELEASE_TAG,IMAGE_REF
+          script: |
+            INFRA_DIR=/opt/timetraq-infra
+            COMPOSE_DIR="${INFRA_DIR}/production"
+            COMPOSE_FILE="${COMPOSE_DIR}/docker-compose.yml"
+            ENV_FILE="${COMPOSE_DIR}/.env"
+            WEB_ENV_FILE="${COMPOSE_DIR}/web.env"
+
+            # Compose-level vars (image refs) live in .env; application-level
+            # vars (DB_*, REDIS_*, ENCRYPTIONSTRING, ...) live in web.env.
+            # We only patch the former; web.env is operator-managed.
             if [ ! -f "${ENV_FILE}" ]; then
               echo "ERROR: ${ENV_FILE} not found. Bootstrap from .env.example first." >&2
               exit 1
             fi
+            if [ ! -f "${WEB_ENV_FILE}" ]; then
+              echo "ERROR: ${WEB_ENV_FILE} not found. Bootstrap from web.env.example first." >&2
+              exit 1
+            fi
 
-            sudo sed -i "s|^WEB_IMAGE=.*|WEB_IMAGE=${IMAGE_REF}|"       "${ENV_FILE}"
-            sudo sed -i "s|^WEB_VERSION=.*|WEB_VERSION=${WEB_VERSION}|" "${ENV_FILE}"
+            update_env_var() {
+              local KEY=$1 VALUE=$2
+              grep -q "^$KEY=" "$ENV_FILE" \
+                && sudo sed -i "s|^$KEY=.*|$KEY=$VALUE|" "$ENV_FILE" \
+                || echo "$KEY=$VALUE" | sudo tee -a "$ENV_FILE" >/dev/null
+            }
 
-            echo "Updated ${ENV_FILE}:"
+            echo "==> [1/4] Patch WEB_IMAGE/WEB_VERSION in ${ENV_FILE}"
+            update_env_var "WEB_IMAGE"   "${IMAGE_REF}"
+            update_env_var "WEB_VERSION" "${RELEASE_TAG}"
             sudo grep -E '^(WEB_IMAGE|WEB_VERSION)=' "${ENV_FILE}"
 
-            sudo "${INFRA_DIR}/scripts/deploy-prod.sh"
-        env:
-          WEB_VERSION: ${{ needs.build-and-push.outputs.web_version }}
-          IMAGE_REF:   ${{ needs.build-and-push.outputs.image_ref }}
+            echo "==> [2/4] docker compose pull web"
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" pull web
 
-      - name: Send Slack notification
+            echo "==> [3/4] docker compose up -d --no-deps --force-recreate web"
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" up -d --no-deps --force-recreate web
+
+            echo "==> [4/4] reload internal LB nginx & prune dangling images"
+            sleep 5
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" exec -T nginx nginx -s reload 2>/dev/null || true
+            sudo docker image prune -f
+
+            echo "==> done. Status:"
+            sudo docker compose -f "${COMPOSE_FILE}" --env-file "${ENV_FILE}" ps web
+        env:
+          RELEASE_TAG: ${{ needs.build-and-push-docker-image.outputs.release_tag }}
+          IMAGE_REF: ${{ env.DOCKER_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.DOCKER_REPOSITORY }}/${{ env.SVC_NAME }}
+
+      - name: Send slack notification
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
-          fields: repo,message,commit,author,action,eventName,ref,workflow
+          text: |
+            🚀 Production Dashboard Deployment Completed
+            Tag: ${{ needs.build-and-push-docker-image.outputs.release_tag }}
+            Latest: latest
+            Commit: ${{ github.sha }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         if: always()
 
-  # ---------------------------------------------------------------
-  # Failure-only notification.
-  # ---------------------------------------------------------------
   notify-slack:
     runs-on: ubuntu-22.04
     if: failure()
-    needs: [build-and-push, deploy]
+    needs: [deploy-production]
     steps:
       - name: Notify slack if fail
         uses: rtCamp/action-slack-notify@v2
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_COLOR:   "#CE5A51"
-          SLACK_MESSAGE: "Workflow of `${{ env.SVC_NAME }}` has failed"
-          MSG_MINIMAL:   "actions url"
+          SLACK_COLOR: "#CE5A51"
+          SLACK_MESSAGE: "❌ Production deployment of `${{ env.SVC_NAME }}` has failed"
+          MSG_MINIMAL: "actions url"
