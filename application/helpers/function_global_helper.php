@@ -116,7 +116,8 @@ function httpGet($token, $url)
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CUSTOMREQUEST => 'GET',
         CURLOPT_HTTPHEADER => array(
-            'Authorization: Bearer '.$token
+            'Authorization: Bearer '.$token,
+            'Referer: '.REFERER_URL
         ),
         CURLOPT_HEADER => false,
     ));
@@ -151,7 +152,7 @@ function httpGet($token, $url)
 function httpSend($token,$url,$method, $data="")
 {
     $curl = curl_init($url);
-    $headers = array('Content-Type: application/json','Authorization: Bearer '.$token);
+    $headers = array('Content-Type: application/json','Authorization: Bearer '.$token ,'Referer: '.REFERER_URL);
 
     if($method=="POST"){
         curl_setopt($curl, CURLOPT_POST, true);
@@ -194,7 +195,8 @@ function httpSendWithCode($token, $url, $method) {
         CURLOPT_CUSTOMREQUEST => $method,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_HTTPHEADER => [
-            "Authorization: Bearer $token"
+            "Authorization: Bearer $token",
+            'Referer: '.REFERER_URL
         ]
     ]);
 
@@ -212,7 +214,7 @@ function httpSendWithCode($token, $url, $method) {
 function httpSendFile($token,$url,$method, $data="")
 {
 	$curl = curl_init();
-	$token= array('Authorization: Bearer '.$token);	
+	$token= array('Authorization: Bearer '.$token, 'Referer: '.REFERER_URL);	
 	curl_setopt_array($curl, array(
 		CURLOPT_URL => $url,
 		CURLOPT_RETURNTRANSFER => true,

@@ -1,6 +1,11 @@
         <!-- ============================================================== -->
         <!-- Topbar header - style you can find in pages.scss -->
         <!-- ============================================================== -->
+        <?php
+            $bucket = rtrim(getenv('BUCKET_HOST'), '/') . '/';
+            $domain = APP_URL;
+            $logo = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/logo1.png': 'timetraq/profile/img/logo_timetraq_glow.png');
+        ?>
         <header class="topbar">
             <nav class="navbar top-navbar navbar-expand-md navbar-light">
                 <!-- ============================================================== -->
@@ -15,9 +20,9 @@
                         <!-- Logo text --><span>
                          <!-- dark Logo text -->
                          <?php //echo"kesini";var_dump($user_profile);die; ?>
-                         <img src="<?php echo base_url(); ?>assets/logo1.png" alt="homepage" class="dark-logo" />
+                         <img src="<?= $logo ?>" alt="homepage" class="dark-logo" />
                          <!-- Light Logo text -->    
-                         <img src="<?php echo base_url(); ?>assets/logo1.png" class="light-logo" alt="homepage" width="100px"/></span> </a>
+                         <img src="<?= $logo ?>" class="light-logo" alt="homepage" width="150px"/></span> </a>
                 </div>
                 <!-- ============================================================== -->
                 <!-- End Logo -->

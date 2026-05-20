@@ -1,4 +1,10 @@
 <head>
+    <?php
+        $bucket = rtrim(getenv('BUCKET_HOST'), '/') . '/';
+        $domain = APP_URL;
+        $logo = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/favicon.png': 'timetraq/profile/img/favicon1.png');
+        $title = $domain === 'sgrpatrol.com'? 'SGR Patrol - Admin Page': 'Timetraq - Admin Page';
+    ?>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <!-- Tell the browser to be responsive to screen width -->
@@ -6,8 +12,8 @@
     <meta name="description" content="">
     <meta name="author" content="">
     <!-- Favicon icon -->
-    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo base_url(); ?>assets/logo-cut-1.png">
-    <title>SGR Patrol - Admin Page</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= $logo ?>">
+    <title><?= $title ?></title>
     
 	<!-- Bootstrap Core CSS -->
     <link href="<?php echo base_url(); ?>plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet">

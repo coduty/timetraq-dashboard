@@ -3,6 +3,13 @@
 <?php $this->load->view("partial/v_html_header"); ?>
 
 <body>
+    <?php
+    $bucket = rtrim(getenv('BUCKET_HOST'), '/') . '/';
+    $domain = APP_URL;
+
+    $logo = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/logo1.png': 'timetraq/profile/img/logo_timetraq.png');
+    $background = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/bg.png': 'timetraq/profile/img/background2.jpg');
+    ?>
     <!-- ============================================================== -->
     <!-- Preloader - style you can find in spinners.css -->
     <!-- ============================================================== -->
@@ -13,12 +20,14 @@
     <!-- ============================================================== -->
     <!-- Main wrapper - style you can find in pages.scss -->
     <!-- ============================================================== -->
-    <section id="wrapper" class="login-register login-sidebar" style="background-image:url(<?php echo base_url('assets/bg.png'); ?>);">
+    <section id="wrapper" class="login-register login-sidebar" style="background-image:url(<?= $background ?>);">
         <div class="login-box card">
             <div class="card-body">
                 <form class="form-horizontal form-material" id="loginform" action="auth" method="post">
-					
-                    <h3 class="box-title m-t-30 m-b-20" style="text-align:center;"><img src="<?php echo base_url('assets/logo1.png'); ?>" width="200px"/></h3><hr>
+                    <h3 class="box-title m-t-30 m-b-20" style="text-align:center;">
+                        <img src="<?= $logo ?>" width="200px"/>
+                    </h3>
+                    <hr>
                     <div class="form-group ">
                         <div class="col-xs-12">
                             <input class="form-control" name="email" type="text" required="" placeholder="Email"> </div>

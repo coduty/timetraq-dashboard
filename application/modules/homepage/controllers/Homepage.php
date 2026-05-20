@@ -17,7 +17,7 @@
 			//--Start Get User Group Privillege
 			$this->load->model('menu/M_menu');
 			$this->load->model('user_group/M_user_group');
-			
+			// print_r($this->session->userdata('logged_in'));die;
 			//Group Menu Privillege
 			$menuPrivillege = $this->M_menu->getMenuByGroup($this->session->userdata('logged_in')['USER_GROUP_ID']);
 			$this->data['menu_privillege'] = $menuPrivillege;		
@@ -32,10 +32,15 @@
 			$this->data['msg'] = "";
 
 			$this->load->model('homepage/M_homepage');
+			$this->load->model('user/M_user');
+			$this->load->model('client/M_client');
 			
 		}
 
 		public function index(){
+			$this->data['user_active_count'] = $this->M_user->getCountActive();
+			$this->data['client_active_count'] = $this->M_client->getCountActive();
+			$this->data['location_total'] = $this->M_client->getTotalLocation();
 			$this->load->view('v_list', $this->data);
 		}
 
