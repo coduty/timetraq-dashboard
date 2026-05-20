@@ -464,4 +464,16 @@ class M_client extends CI_Model
 
 		return $result;
 	}
+
+	public function getCountActive()
+	{
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
+		return $this->db->count_all_results('clients');
+	}
+
+	public function getTotalLocation()
+	{
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
+		return $this->db->count_all_results('client_locations');
+	}
 }
