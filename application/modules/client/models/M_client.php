@@ -149,7 +149,7 @@ class M_client extends CI_Model
 	{
 		$result = array();
 		$this->db->select('*');
-		$this->db->from('vw_employee_absence_n_leave');
+		$this->db->from('vw_employee_absence_n_leaves');
 		if($users!==0){
 			$this->db->where_in('email', $users);
 		}
