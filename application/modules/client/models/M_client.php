@@ -127,11 +127,29 @@ class M_client extends CI_Model
 		return $result;
 	}
 
+	public function getListEmployeeByLocationIdRekap($location_id)
+	{
+		$result = array();
+		$this->db->select('*');
+		$this->db->from('vw_employee_placement_location');
+		$this->db->where('location_id', $location_id);
+		$this->db->where('deleted_at is NULL', NULL, FALSE);
+		$query = $this->db->get();
+
+		if ($query->num_rows() > 0) {
+			foreach ($query->result_array() as $row) {
+				$result[] = $row;
+			}
+		}
+
+		return $result;
+	}
+
 	public function getExportAbsences($users, $date_start, $date_end,$user_id,$sort=0)
 	{
 		$result = array();
 		$this->db->select('*');
-		$this->db->from('vw_employee_absence_n_leaves');
+		$this->db->from('vw_employee_absence_n_leave');
 		if($users!==0){
 			$this->db->where_in('email', $users);
 		}
