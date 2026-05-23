@@ -776,6 +776,7 @@ class Client extends MX_Controller
 		$date_range_exp = explode(' - ',(string)$date_range);
 		$date_start = $date_range_exp[0];
 		$date_end = $date_range_exp[1];
+		$date_end = date('Y-m-d', strtotime($date_end . ' +1 day'));
 
 		$period = new DatePeriod( new DateTime($date_start), new DateInterval('P1D'), new DateTime($date_end));
 		
@@ -783,7 +784,7 @@ class Client extends MX_Controller
 		$this->data["title"] = "Laporan ".$date_range;
 	    $this->data["client_detail"] = $this->M_client->getClientById($client_id);
 		$this->data["location_detail"] = $this->M_client->getLocationById($location_id);
-		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationId($location_id);
+		$this->data["employee_list"] = $this->M_client->getListEmployeeByLocationIdRekap($location_id);
 		$user_list=array();
 		foreach ($this->data["employee_list"] as $users){
 			array_push($user_list,$users['email']);
