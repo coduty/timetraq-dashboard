@@ -187,19 +187,19 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Identitas (KTP)</label>
                                                 <div class="col-md-12">
-                                                    <input disabled name="ktp" id="ktp" type="text" value="<?php if(!empty($data['document']['ktp'])){echo $data['document']['ktp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input disabled name="ktp" id="ktp" type="text" value="<?php echo !empty($data['document']['ktp']['no']) ? $data['document']['ktp']['no'] : '-'; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Kartu Keluarga</label>
                                                 <div class="col-md-12">
-                                                    <input disabled name="kk" id="kk" type="text" value="<?php if(!empty($data['document']['kk'])){echo $data['document']['kk'];}else{echo "-";}; ?>" class="form-control form-control-line">
+                                                    <input disabled name="kk" id="kk" type="text" value="<?php echo !empty($data['document']['kk']['no']) ? $data['document']['kk']['no'] : '-'; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">NPWP</label>
                                                 <div class="col-md-12">
-                                                    <input disabled name="npwp" id="npwp" type="text" value="<?php if(!empty($data['document']['npwp'])){echo $data['document']['npwp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input disabled name="npwp" id="npwp" type="text" value="<?php echo !empty($data['document']['npwp']['no']) ? $data['document']['npwp']['no'] : '-'; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
 											<div class="form-group">
@@ -387,7 +387,7 @@
 											<div class="form-group">
                                                 <label class="col-md-12">NPWP</label>
                                                 <div class="col-md-12">
-                                                    <input name="npwp" id="npwp" type="text" value="<?php if(!empty($data['document']['npwp'])){echo $data['document']['npwp'];}else{echo "-";}; ?>" class="form-control form-control-line" >
+                                                    <input disabled name="npwp" id="npwp" type="text" value="<?php echo !empty($data['document']['npwp']['no']) ? $data['document']['npwp']['no'] : '-'; ?>" class="form-control form-control-line">                                                    
 												</div>
                                             </div>
 											<div class="form-group">
