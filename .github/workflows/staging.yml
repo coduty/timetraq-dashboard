@@ -1,4 +1,4 @@
-name: Staging Deployment
+name: Build RC Image (no deploy)
 
 # Tagging strategy (staging release candidates):
 #   <ar-host>/<project>/<repo>/timetraq-dashboard:rc-<short-sha>   <- immutable
@@ -116,99 +116,17 @@ jobs:
       - name: Prune Docker
         run: docker system prune -a -f
 
-  # ---------------------------------------------------------------
-  # Patch WEB_IMAGE/WEB_VERSION in /opt/timetraq-infra/staging/.env
-  # then redeploy ONLY the `web` service (no backend/nginx restart).
-  # ---------------------------------------------------------------
-  deploy-staging:
-    name: Deploy to Staging
-    needs: [build-and-push-staging-image]
-    permissions: write-all
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Deploy `web` service via Docker Compose
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ env.SSH_HOST }}
-          username: root
-          key: ${{ env.SSH_PASSWORD }}
-          port: 22
-          envs: STAGING_TAG,IMAGE_REF
-          script: |
-            INFRA_DIR=/opt/timetraq-infra
-            COMPOSE_DIR="${INFRA_DIR}/staging"
-            COMPOSE_FILE="${COMPOSE_DIR}/docker-compose.yml"
-            ENV_FILE="${COMPOSE_DIR}/.env"
-            WEB_ENV_FILE="${COMPOSE_DIR}/web.env"
-
-            # Compose-level vars (image refs) live in .env; application-level
-            # vars (DB_*, REDIS_*, ENCRYPTIONSTRING, ...) live in web.env.
-            # We only patch the former; web.env is operator-managed.
-            if [ ! -f "${ENV_FILE}" ]; then
-              echo "ERROR: ${ENV_FILE} not found. Bootstrap from .env.example first." >&2
-              exit 1
-            fi
-            if [ ! -f "${WEB_ENV_FILE}" ]; then
-              echo "ERROR: ${WEB_ENV_FILE} not found. Bootstrap from web.env.example first." >&2
-              exit 1
-            fi
-
-            update_env_var() {
-              local KEY=$1 VALUE=$2
-              grep -q "^$KEY=" "$ENV_FILE" \
-                && sudo sed -i "s|^$KEY=.*|$KEY=$VALUE|" "$ENV_FILE" \
-                || echo "$KEY=$VALUE" | sudo tee -a "$ENV_FILE" >/dev/null
-            }
-
-            echo "==> [1/4] Patch WEB_IMAGE/WEB_VERSION in ${ENV_FILE}"
-            update_env_var "WEB_IMAGE"   "${IMAGE_REF}"
-            update_env_var "WEB_VERSION" "${STAGING_TAG}"
-            sudo grep -E '^(WEB_IMAGE|WEB_VERSION)=' "${ENV_FILE}"
-
-            # Service name in the consolidated compose is `web-staging`
-            # (unique across the shared external network).
-            echo "==> [2/4] docker compose pull web-staging"
-            sudo docker compose -f "${COMPOSE_FILE}" pull web-staging
-
-            echo "==> [3/4] docker compose up -d --no-deps --force-recreate web-staging"
-            sudo docker compose -f "${COMPOSE_FILE}" up -d --no-deps --force-recreate web-staging
-
-            echo "==> [4/4] reload internal LB nginx & prune dangling images"
-            sleep 5
-            sudo docker compose -f "${COMPOSE_FILE}" exec -T nginx nginx -s reload 2>/dev/null || true
-            sudo docker image prune -f
-
-            echo "==> done. Status:"
-            sudo docker compose -f "${COMPOSE_FILE}" ps web-staging
-        env:
-          STAGING_TAG: ${{ needs.build-and-push-staging-image.outputs.staging_tag }}
-          IMAGE_REF: ${{ env.DOCKER_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.DOCKER_REPOSITORY }}/${{ env.SVC_NAME }}
-
       - name: Send slack notification
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
           text: |
-            🚀 Staging Dashboard Deployment Completed
-            Tag: ${{ needs.build-and-push-staging-image.outputs.staging_tag }}
+            🔨 Dashboard RC Image Built
+            Tag: ${{ env.STAGING_TAG }}
             Latest RC: rc-latest
             Commit: ${{ github.sha }}
+            Note: staging environment is shut down — image is ready for promote-to-production.
           fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         if: always()
-
-  notify-slack-on-failure:
-    runs-on: ubuntu-22.04
-    if: failure()
-    needs: [deploy-staging]
-    steps:
-      - name: Notify slack if fail
-        uses: rtCamp/action-slack-notify@v2
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_COLOR: "#CE5A51"
-          SLACK_MESSAGE: "❌ Staging deployment of `${{ env.SVC_NAME }}` has failed"
-          MSG_MINIMAL: "actions url"
