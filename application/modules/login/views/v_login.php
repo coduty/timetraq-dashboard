@@ -7,8 +7,8 @@
     $bucket = rtrim(getenv('BUCKET_HOST'), '/') . '/';
     $domain = APP_URL;
 
-    $logo = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/logo1.png': 'timetraq/profile/img/logo_timetraq.png');
-    $background = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/bg.png': 'timetraq/profile/img/background2.jpg');
+    $logo = $bucket . ($domain === URL_SGR? 'sgrpatrol/assets/logo1.png': 'timetraq/profile/img/logo_timetraq.png');
+    $background = $bucket . ($domain === URL_SGR? 'sgrpatrol/assets/bg.png': 'timetraq/profile/img/background2.jpg');
     ?>
     <!-- ============================================================== -->
     <!-- Preloader - style you can find in spinners.css -->
