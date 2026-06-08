@@ -38,6 +38,7 @@ jobs:
   # ---------------------------------------------------------------
   build-and-push-staging-image:
     name: Build & push staging image
+    permissions: write-all
     runs-on: ubuntu-22.04
     outputs:
       staging_tag: ${{ steps.smart_ver.outputs.tag }}
