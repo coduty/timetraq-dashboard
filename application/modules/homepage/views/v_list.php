@@ -7,7 +7,7 @@
     <?php
         $bucket = rtrim(getenv('BUCKET_HOST'), '/') . '/';
         $domain = APP_URL;
-        $logo = $bucket . ($domain === 'sgrpatrol.com'? 'assets/logo1.png': 'timetraq/profile/img/logo_timetraq_glow.png');
+        $logo = $bucket . ($domain === URL_SGR? 'assets/logo1.png': 'timetraq/profile/img/logo_timetraq_glow.png');
     ?>
     <div class="preloader">
         <svg class="circular" viewBox="25 25 50 50">
