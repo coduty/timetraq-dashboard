@@ -2,8 +2,8 @@
     <?php
         $bucket = rtrim(getenv('BUCKET_HOST'), '/') . '/';
         $domain = APP_URL;
-        $logo = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/favicon.png': 'timetraq/profile/img/favicon1.png');
-        $title = $domain === 'sgrpatrol.com'? 'SGR Patrol - Admin Page': 'Timetraq - Admin Page';
+        $logo = $bucket . ($domain === URL_SGR ? 'sgrpatrol/assets/favicon.png': 'timetraq/profile/img/favicon1.png');
+        $title = $domain === URL_SGR ? 'SGR Patrol - Admin Page': 'Timetraq - Admin Page';
     ?>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
