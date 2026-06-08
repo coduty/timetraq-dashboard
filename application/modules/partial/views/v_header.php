@@ -4,7 +4,7 @@
         <?php
             $bucket = rtrim(getenv('BUCKET_HOST'), '/') . '/';
             $domain = APP_URL;
-            $logo = $bucket . ($domain === 'sgrpatrol.com'? 'sgrpatrol/assets/logo1.png': 'timetraq/profile/img/logo_timetraq_glow.png');
+            $logo = $bucket . ($domain === URL_SGR ? 'sgrpatrol/assets/logo1.png': 'timetraq/profile/img/logo_timetraq_glow.png');
         ?>
         <header class="topbar">
             <nav class="navbar top-navbar navbar-expand-md navbar-light">
