@@ -371,7 +371,7 @@
                                                         echo "<td>" .  $eldt['position']." - ".$eldt['level'] . "</td>";
                                                         echo "<td>" . $eldt['last_score'] . "</td>";
                                                         echo "<td>" . $eldt['average_score'] . "</td>";
-                                                        echo "<td><span class='badge " . ($eldt['deleted_at'] === null ? "bg-success" : "bg-danger") . "'>" . ($eldt['deleted_at'] === null ? "Aktif" : "Tidak Aktif") . "</span></td>";
+                                                        echo "<td><span class='badge " . ($eldt['resign_date'] === null ? "bg-success" : "bg-danger") . "'>" . ($eldt['resign_date'] === null ? "Aktif" : "Tidak Aktif") . "</span></td>";
                                                         echo "<td><a title='Detail User' href='".base_url()."user/detail/".$eldt['employee_id']."'><i class='mdi mdi-account-card-details'></i></a></td>";
                                                         echo "</tr>";
                                                         $x=$x+1;
