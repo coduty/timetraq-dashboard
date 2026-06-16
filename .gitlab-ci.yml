@@ -46,33 +46,38 @@ build_staging:
       LATEST_STABLE=$(git tag --sort=-v:refname | grep -E -m 1 '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)
 
       if [ -z "$LATEST_STABLE" ]; then
-        echo "ERROR: No vX.Y.Z release tag found in repo"
-        exit 1
-      fi
-
-      echo "LATEST_STABLE=$LATEST_STABLE"
-      VER="${LATEST_STABLE#v}"
-      MAJOR="${VER%%.*}"
-      REST="${VER#*.}"
-      MINOR="${REST%%.*}"
-      PATCH="${REST#*.}"
-
-      echo "Current version: $MAJOR.$MINOR.$PATCH"
-      LOGS=$(git log "${LATEST_STABLE}..HEAD" --pretty='%s')
-
-      if echo "$LOGS" | grep -qE '^feat(\([^)]+\))?:'; then
-        echo "Found feat commits - bumping minor"
-        MINOR=$((MINOR + 1))
-        PATCH=0
+        echo "No stable tag found — initializing from v1.0.0"
+        STAGING_TAG="v1.0.0-${COMMIT_HASH}"
+        echo "STAGING_TAG=$STAGING_TAG" >> staging.env
+        git tag "v1.0.0"
+        git push origin "v1.0.0"
+        git tag "$STAGING_TAG"
+        git push origin "$STAGING_TAG"
       else
-        echo "No feat commits - bumping patch"
-        PATCH=$((PATCH + 1))
-      fi
+        echo "LATEST_STABLE=$LATEST_STABLE"
+        VER="${LATEST_STABLE#v}"
+        MAJOR="${VER%%.*}"
+        REST="${VER#*.}"
+        MINOR="${REST%%.*}"
+        PATCH="${REST#*.}"
 
-      STAGING_TAG="v${MAJOR}.${MINOR}.${PATCH}-${COMMIT_HASH}"
-      echo "STAGING_TAG=$STAGING_TAG" >> staging.env
-      git tag "$STAGING_TAG"
-      git push origin "$STAGING_TAG"
+        echo "Current version: $MAJOR.$MINOR.$PATCH"
+        LOGS=$(git log "${LATEST_STABLE}..HEAD" --pretty='%s')
+
+        if echo "$LOGS" | grep -qE '^feat(\([^)]+\))?:'; then
+          echo "Found feat commits - bumping minor"
+          MINOR=$((MINOR + 1))
+          PATCH=0
+        else
+          echo "No feat commits - bumping patch"
+          PATCH=$((PATCH + 1))
+        fi
+
+        STAGING_TAG="v${MAJOR}.${MINOR}.${PATCH}-${COMMIT_HASH}"
+        echo "STAGING_TAG=$STAGING_TAG" >> staging.env
+        git tag "$STAGING_TAG"
+        git push origin "$STAGING_TAG"
+      fi
 
     - source staging.env
     - >
@@ -210,25 +215,24 @@ promote_production:
         set -e
 
         if [ -z "$LATEST_STABLE" ]; then
-          MAJOR=0; MINOR=0; PATCH=0
-          BASE_TAG=""
+          TARGET_VERSION="v1.0.0"
+          echo "No stable tag found — defaulting to $TARGET_VERSION"
         else
           VER="${LATEST_STABLE#v}"
           IFS='.' read -r MAJOR MINOR PATCH <<< "$VER"
-          BASE_TAG="$LATEST_STABLE"
+
+          LOGS=$(git log "${LATEST_STABLE}..HEAD" --pretty='%s')
+
+          if echo "$LOGS" | grep -qE '^feat(\([^)]+\))?:'; then
+            MINOR=$((MINOR + 1))
+            PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+
+          TARGET_VERSION="v${MAJOR}.${MINOR}.${PATCH}"
+          echo "Auto-generated version: $TARGET_VERSION"
         fi
-
-        LOGS=$(git log "${BASE_TAG:-$(git rev-list --max-parents=0 HEAD)}..HEAD" --pretty='%s')
-
-        if echo "$LOGS" | grep -qE '^feat(\([^)]+\))?:'; then
-          MINOR=$((MINOR + 1))
-          PATCH=0
-        else
-          PATCH=$((PATCH + 1))
-        fi
-
-        TARGET_VERSION="v${MAJOR}.${MINOR}.${PATCH}"
-        echo "Auto-generated version: $TARGET_VERSION"
       fi
 
     - |
