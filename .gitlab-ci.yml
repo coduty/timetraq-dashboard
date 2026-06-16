@@ -1,0 +1,464 @@
+stages:
+  - build_staging
+  - deploy_staging
+  - promote_production
+  - deploy_production
+
+variables:
+  GIT_DEPTH: 0
+
+  SVC_NAME: "timetraq-dashboard"
+  DOCKER_REGION: "asia-southeast1"
+  DOCKER_REPOSITORY: "sgrpatrol-registry"
+  DOCKER_REGISTRY_URL: "$DOCKER_REGION-docker.pkg.dev/sgr-patrol-395801/$DOCKER_REPOSITORY"
+
+build_staging:
+  stage: build_staging
+  image: alpine:latest
+  tags: [timetraq]
+  variables:
+    DOCKER_HOST: unix:///var/run/docker.sock
+  before_script:
+    - apk add --no-cache curl bash git python3 py3-pip docker
+    - ln -sf $(which python3) /usr/bin/python
+    - |
+      ARCH=$(uname -m)
+      case "$ARCH" in
+        x86_64) GCP_ARCH="x86_64" ;;
+        aarch64) GCP_ARCH="arm" ;;
+        *) echo "Unsupported architecture: $ARCH"; exit 1 ;;
+      esac
+      curl -fsSL https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-linux-${GCP_ARCH}.tar.gz | tar xz -C /
+      /google-cloud-sdk/bin/gcloud --version
+    - cp "$SA_DEPLOY_AGENT" /tmp/gcp-key.json
+    - chmod 600 /tmp/gcp-key.json
+    - /google-cloud-sdk/bin/gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - /google-cloud-sdk/bin/gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin $DOCKER_REGION-docker.pkg.dev
+    - rm -f /tmp/gcp-key.json
+    - git config user.email "gitlab-ci@example.com"
+    - git config user.name "GitLab CI"
+    - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+  script:
+    - |
+      set -eu
+      git fetch --tags --force
+      COMMIT_HASH=$(git rev-parse --short HEAD)
+      LATEST_STABLE=$(git tag --sort=-v:refname | grep -E -m 1 '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)
+
+      if [ -z "$LATEST_STABLE" ]; then
+        echo "No vX.Y.Z tag found, starting from v0.0.0"
+        MAJOR=0; MINOR=0; PATCH=0
+        BASE_TAG=""
+      else
+        echo "LATEST_STABLE=$LATEST_STABLE"
+        VER="${LATEST_STABLE#v}"
+        MAJOR="${VER%%.*}"
+        REST="${VER#*.}"
+        MINOR="${REST%%.*}"
+        PATCH="${REST#*.}"
+        BASE_TAG="$LATEST_STABLE"
+      fi
+
+      echo "Current version: $MAJOR.$MINOR.$PATCH"
+      LOGS=$(git log "${BASE_TAG:-$(git rev-list --max-parents=0 HEAD)}..HEAD" --pretty='%s')
+
+      if echo "$LOGS" | grep -qE '^feat(\([^)]+\))?:'; then
+        echo "Found feat commits - bumping minor"
+        MINOR=$((MINOR + 1))
+        PATCH=0
+      else
+        echo "No feat commits - bumping patch"
+        PATCH=$((PATCH + 1))
+      fi
+
+      STAGING_TAG="v${MAJOR}.${MINOR}.${PATCH}-${COMMIT_HASH}"
+      echo "STAGING_TAG=$STAGING_TAG" >> staging.env
+      git tag "$STAGING_TAG"
+      git push origin "$STAGING_TAG"
+
+    - source staging.env
+    - >
+      docker build --platform linux/amd64 --progress=plain
+      -t "$SVC_NAME:$STAGING_TAG"
+      --build-arg TAG_VERSION="$STAGING_TAG"
+      .
+
+    - source staging.env
+    - docker tag "$SVC_NAME:$STAGING_TAG" "$DOCKER_REGISTRY_URL/$SVC_NAME:$STAGING_TAG"
+    - docker tag "$SVC_NAME:$STAGING_TAG" "$DOCKER_REGISTRY_URL/$SVC_NAME:staging-latest"
+    - docker push "$DOCKER_REGISTRY_URL/$SVC_NAME:$STAGING_TAG"
+    - docker push "$DOCKER_REGISTRY_URL/$SVC_NAME:staging-latest"
+    - docker system prune -a -f
+  artifacts:
+    reports:
+      dotenv: staging.env
+    paths:
+      - staging.env
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+
+notify_staging_build:
+  stage: build_staging
+  image: alpine/curl:latest
+  tags: [timetraq]
+  needs: [build_staging]
+  when: on_success
+  script:
+    - |
+      STAGING_TAG="${STAGING_TAG:-unknown}"
+      cat <<EOF > slack_payload.json
+      {
+        "attachments": [
+          {
+            "color": "#36a64f",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Dashboard Staging build complete*\n*Tag:* \`$STAGING_TAG\`\n*Pipeline:* <$CI_PIPELINE_URL|View Pipeline>"
+                }
+              }
+            ]
+          }
+        ]
+      }
+      EOF
+      curl -X POST -H "Content-Type: application/json" -d @slack_payload.json "$SLACK_DEPLOY_WEBHOOK"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+
+deploy_staging:
+  stage: deploy_staging
+  image: alpine:latest
+  tags: [timetraq]
+  environment:
+    name: staging
+    url: https://internal-staging.timetraq.id/login
+  before_script:
+    - apk add --no-cache openssh
+    - chmod 600 "$SSH_KEY_VPS"
+  script:
+    - source staging.env
+    - SSH="ssh -i $SSH_KEY_VPS -o StrictHostKeyChecking=no root@$SSH_HOST_VPS2"
+    - INFRA_DIR=/opt/timetraq-infra/staging
+    - |
+      $SSH "grep -q '^WEB_VERSION=' $INFRA_DIR/.env && sed -i 's|^WEB_VERSION=.*|WEB_VERSION=$STAGING_TAG|' $INFRA_DIR/.env || echo WEB_VERSION=$STAGING_TAG >> $INFRA_DIR/.env"
+      $SSH "grep -q '^WEB_IMAGE=' $INFRA_DIR/.env && sed -i 's|^WEB_IMAGE=.*|WEB_IMAGE=$DOCKER_REGISTRY_URL/$SVC_NAME|' $INFRA_DIR/.env || echo WEB_IMAGE=$DOCKER_REGISTRY_URL/$SVC_NAME >> $INFRA_DIR/.env"
+    - $SSH "docker compose -f $INFRA_DIR/docker-compose.yml pull web-staging web-nginx-staging"
+    - $SSH "docker compose -f $INFRA_DIR/docker-compose.yml up -d --force-recreate --no-deps web-staging web-nginx-staging"
+    - |
+      echo "→ waiting for web startup..."
+      sleep 10
+      HEALTH=$($SSH "curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://internal-staging.timetraq.id/login")
+      if [ "$HEALTH" != "200" ]; then
+        echo "::error::Web health check failed: HTTP $HEALTH"
+        exit 1
+      fi
+      echo "✔ Web healthy: HTTP $HEALTH"
+    - $SSH "docker compose -f $INFRA_DIR/docker-compose.yml exec -T nginx nginx -s reload 2>/dev/null || true"
+    - $SSH "docker image prune -f"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master"
+  needs:
+    - job: build_staging
+      artifacts: true
+
+promote_production:
+  stage: promote_production
+  image: google/cloud-sdk:slim
+  tags: [timetraq]
+  environment:
+    name: production
+    url: https://dashboard.timetraq.id
+  when: manual
+  allow_failure: false
+  needs:
+    - job: build_staging
+      artifacts: true
+    - job: deploy_staging
+  before_script:
+    - apt-get update && apt-get install -y git curl jq
+    - cp "$SA_DEPLOY_AGENT" /tmp/gcp-key.json
+    - chmod 600 /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - git config user.email "gitlab-ci@example.com"
+    - git config user.name "GitLab CI"
+    - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+  script:
+    - |
+      # Determine source tag (from staging build artifact, fallback to staging-latest)
+      if [ -f staging.env ]; then
+        source staging.env
+      fi
+      if [ -z "${STAGING_TAG:-}" ]; then
+        SOURCE_TAG="staging-latest"
+      else
+        SOURCE_TAG="$STAGING_TAG"
+      fi
+
+    - |
+      # Determine target version
+      if [ -n "${VERSION:-}" ]; then
+        # User provided version - strip leading 'v' and prepend 'v'
+        TARGET_VERSION="v${VERSION#v}"
+        echo "Using user-provided version: $TARGET_VERSION"
+      else
+        # Auto-generate version from commit history
+        git fetch --tags --force
+        set +e
+        LATEST_STABLE=$(git tag -l | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -rV | head -1)
+        set -e
+
+        if [ -z "$LATEST_STABLE" ]; then
+          MAJOR=0; MINOR=0; PATCH=0
+          BASE_TAG=""
+        else
+          VER="${LATEST_STABLE#v}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VER"
+          BASE_TAG="$LATEST_STABLE"
+        fi
+
+        LOGS=$(git log "${BASE_TAG:-$(git rev-list --max-parents=0 HEAD)}..HEAD" --pretty='%s')
+
+        if echo "$LOGS" | grep -qE '^feat(\([^)]+\))?:'; then
+          MINOR=$((MINOR + 1))
+          PATCH=0
+        else
+          PATCH=$((PATCH + 1))
+        fi
+
+        TARGET_VERSION="v${MAJOR}.${MINOR}.${PATCH}"
+        echo "Auto-generated version: $TARGET_VERSION"
+      fi
+
+    - |
+      # Prevent re-releasing the same commit
+      git fetch --tags --force
+      EXISTING=$(git tag -l | grep "^${TARGET_VERSION}$" || true)
+      if [ -n "$EXISTING" ]; then
+        EXISTING_COMMIT=$(git rev-list -n 1 "$TARGET_VERSION")
+        CURRENT_COMMIT=$(git rev-parse HEAD)
+        if [ "$EXISTING_COMMIT" = "$CURRENT_COMMIT" ]; then
+          echo "ERROR: Commit $CURRENT_COMMIT already released as $TARGET_VERSION"
+          exit 1
+        fi
+        echo "WARNING: Tag $TARGET_VERSION already exists on a different commit, will recreate"
+        git tag -d "$TARGET_VERSION"
+        git push origin ":refs/tags/$TARGET_VERSION" || true
+      fi
+
+    - |
+      # Promote staging image to production tags in Artifact Registry
+      SRC="$DOCKER_REGISTRY_URL/$SVC_NAME:$SOURCE_TAG"
+      DEST_VER="$DOCKER_REGISTRY_URL/$SVC_NAME:$TARGET_VERSION"
+      DEST_LATEST="$DOCKER_REGISTRY_URL/$SVC_NAME:latest"
+      gcloud artifacts docker tags add "$SRC" "$DEST_VER"
+      gcloud artifacts docker tags add "$SRC" "$DEST_LATEST"
+      echo "✔ Promoted $SOURCE_TAG → $TARGET_VERSION + latest"
+
+    - |
+      # Create git tag
+      git tag "$TARGET_VERSION"
+      git push origin "$TARGET_VERSION"
+
+    - |
+      # Generate changelog
+      set +e
+      TAGS=$(git tag -l | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -rV)
+      set -e
+      LATEST_TAG=$(echo "$TAGS" | head -1)
+      PREV_TAG=$(echo "$TAGS" | head -2 | tail -1)
+      if [ -z "$PREV_TAG" ] || [ "$PREV_TAG" = "$LATEST_TAG" ]; then
+        PREV_TAG=$(git rev-list --max-parents=0 HEAD)
+      fi
+
+      {
+        echo "## $TARGET_VERSION Has been released!"
+        echo ""
+        echo "### Changelog"
+        echo ""
+
+        FEAT_COMMITS=$(git log --no-merges "$PREV_TAG..HEAD" --pretty=format:"%s" | grep -E '^feat(\(.+\))?:' | sed -E 's/^feat(\(.+\))?: //' | sort -u)
+        FIX_COMMITS=$(git log --no-merges "$PREV_TAG..HEAD" --pretty=format:"%s" | grep -E '^fix(\(.+\))?:' | sed -E 's/^fix(\(.+\))?: //' | sort -u)
+        PERF_COMMITS=$(git log --no-merges "$PREV_TAG..HEAD" --pretty=format:"%s" | grep -E '^perf(\(.+\))?:' | sed -E 's/^perf(\(.+\))?: //' | sort -u)
+        REFACTOR_COMMITS=$(git log --no-merges "$PREV_TAG..HEAD" --pretty=format:"%s" | grep -E '^refactor(\(.+\))?:' | sed -E 's/^refactor(\(.+\))?: //' | sort -u)
+        CHORE_COMMITS=$(git log --no-merges "$PREV_TAG..HEAD" --pretty=format:"%s" | grep -E '^(chore|ci)(\(.+\))?:' | sed -E 's/^(chore|ci)(\(.+\))?: //' | sort -u)
+        DOCS_COMMITS=$(git log --no-merges "$PREV_TAG..HEAD" --pretty=format:"%s" | grep -E '^docs(\(.+\))?:' | sed -E 's/^docs(\(.+\))?: //' | sort -u)
+        TEST_COMMITS=$(git log --no-merges "$PREV_TAG..HEAD" --pretty=format:"%s" | grep -E '^test(\(.+\))?:' | sed -E 's/^test(\(.+\))?: //' | sort -u)
+
+        if [ -n "$FEAT_COMMITS" ]; then
+          echo "#### Features"
+          echo ""
+          echo "$FEAT_COMMITS" | while IFS= read -r line; do echo "- $line"; done
+          echo ""
+        fi
+        if [ -n "$FIX_COMMITS" ]; then
+          echo "#### Bug Fixes"
+          echo ""
+          echo "$FIX_COMMITS" | while IFS= read -r line; do echo "- $line"; done
+          echo ""
+        fi
+        if [ -n "$PERF_COMMITS" ]; then
+          echo "#### Performance Improvements"
+          echo ""
+          echo "$PERF_COMMITS" | while IFS= read -r line; do echo "- $line"; done
+          echo ""
+        fi
+        if [ -n "$REFACTOR_COMMITS" ]; then
+          echo "#### Refactoring"
+          echo ""
+          echo "$REFACTOR_COMMITS" | while IFS= read -r line; do echo "- $line"; done
+          echo ""
+        fi
+        if [ -n "$CHORE_COMMITS" ]; then
+          echo "#### Chores & CI/CD"
+          echo ""
+          echo "$CHORE_COMMITS" | while IFS= read -r line; do echo "- $line"; done
+          echo ""
+        fi
+        if [ -n "$DOCS_COMMITS" ]; then
+          echo "#### Documentation"
+          echo ""
+          echo "$DOCS_COMMITS" | while IFS= read -r line; do echo "- $line"; done
+          echo ""
+        fi
+        if [ -n "$TEST_COMMITS" ]; then
+          echo "#### Tests"
+          echo ""
+          echo "$TEST_COMMITS" | while IFS= read -r line; do echo "- $line"; done
+          echo ""
+        fi
+      } > release_notes.md
+
+    - echo "TARGET_VERSION=$TARGET_VERSION" >> production.env
+    - echo "SOURCE_TAG=$SOURCE_TAG" >> production.env
+  artifacts:
+    reports:
+      dotenv: production.env
+    paths:
+      - production.env
+      - release_notes.md
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master" && $CI_PIPELINE_SOURCE == "web"
+
+deploy_production:
+  stage: deploy_production
+  image: alpine:latest
+  tags: [timetraq]
+  environment:
+    name: production
+    url: https://dashboard.timetraq.id
+  needs:
+    - job: promote_production
+  before_script:
+    - apk add --no-cache openssh
+    - chmod 600 "$SSH_KEY_VPS"
+  script:
+    - source production.env
+    - SSH="ssh -i $SSH_KEY_VPS -o StrictHostKeyChecking=no root@$SSH_HOST_VPS1"
+    - INFRA_DIR=/opt/timetraq-infra/production
+    - |
+      $SSH "grep -q '^WEB_VERSION=' $INFRA_DIR/.env && sed -i 's|^WEB_VERSION=.*|WEB_VERSION=$TARGET_VERSION|' $INFRA_DIR/.env || echo WEB_VERSION=$TARGET_VERSION >> $INFRA_DIR/.env"
+      $SSH "grep -q '^WEB_IMAGE=' $INFRA_DIR/.env && sed -i 's|^WEB_IMAGE=.*|WEB_IMAGE=$DOCKER_REGISTRY_URL/$SVC_NAME|' $INFRA_DIR/.env || echo WEB_IMAGE=$DOCKER_REGISTRY_URL/$SVC_NAME >> $INFRA_DIR/.env"
+    - $SSH "docker compose -f $INFRA_DIR/docker-compose.yml pull web-prod"
+    - $SSH "docker compose -f $INFRA_DIR/docker-compose.yml up -d --no-deps --force-recreate web-prod"
+    - |
+      echo "→ reloading nginx and pruning..."
+      sleep 5
+      $SSH "docker compose -f $INFRA_DIR/docker-compose.yml exec -T nginx nginx -s reload 2>/dev/null || true"
+      $SSH "docker image prune -f"
+    - |
+      echo "→ checking web health..."
+      HEALTH=$($SSH "curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://dashboard.timetraq.id/login")
+      if [ "$HEALTH" != "200" ]; then
+        echo "::error::Web health check failed: HTTP $HEALTH"
+        exit 1
+      fi
+      echo "✔ Production web healthy: HTTP $HEALTH"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master" && $CI_PIPELINE_SOURCE == "web"
+
+notify_deploy_production:
+  stage: deploy_production
+  image: alpine/curl:latest
+  tags: [timetraq]
+  needs:
+    - job: promote_production
+    - job: deploy_production
+  when: on_success
+  script:
+    - |
+      source production.env
+      cat <<EOF > slack_payload.json
+      {
+        "attachments": [
+          {
+            "color": "#2eb886",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Dashboard Production Deployment Completed*\n*Tag:* \`$TARGET_VERSION\`\n*Pipeline:* <$CI_PIPELINE_URL|View Pipeline>"
+                }
+              }
+            ]
+          }
+        ]
+      }
+      EOF
+      curl -X POST -H "Content-Type: application/json" -d @slack_payload.json "$SLACK_DEPLOY_WEBHOOK"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master" && $CI_PIPELINE_SOURCE == "web"
+
+notify_deploy_failure:
+  stage: deploy_production
+  image: alpine/curl:latest
+  tags: [timetraq]
+  needs:
+    - job: promote_production
+    - job: deploy_production
+  when: on_failure
+  script:
+    - |
+      TARGET_VERSION="${TARGET_VERSION:-unknown}"
+      cat <<EOF > slack_payload.json
+      {
+        "attachments": [
+          {
+            "color": "#CE5A51",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Dashboard Production Deployment FAILED*\n*Tag:* \`$TARGET_VERSION\`\n*Pipeline:* <$CI_PIPELINE_URL|View Pipeline>"
+                }
+              }
+            ]
+          }
+        ]
+      }
+      EOF
+      curl -X POST -H "Content-Type: application/json" -d @slack_payload.json "$SLACK_DEPLOY_WEBHOOK"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master" && $CI_PIPELINE_SOURCE == "web"
+
+create_release:
+  stage: deploy_production
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  tags: [timetraq]
+  needs:
+    - job: promote_production
+    - job: deploy_production
+  script:
+    - source production.env
+    - >
+      release-cli create
+      --name "Release $TARGET_VERSION"
+      --tag-name "$TARGET_VERSION"
+      --ref "$CI_COMMIT_SHA"
+      --description "$(cat release_notes.md)"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "master" && $CI_PIPELINE_SOURCE == "web"
