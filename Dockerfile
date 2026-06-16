@@ -51,65 +51,17 @@ RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
  && rm -rf .git .github docker deploy
 
 # -------------------------------------------------------------
-# Stage 2: Runtime
+# Stage 2: Runtime — uses pre-built base image with PHP
+#           extensions already installed (no compilation).
 # -------------------------------------------------------------
-FROM php:8.0-fpm-alpine3.16 AS runtime
+FROM asia-southeast1-docker.pkg.dev/sgr-patrol-395801/sgrpatrol-registry/timetraq-dashboard-base:php8.0 AS runtime
 
 ENV APP_HOME=/public \
     APP_SOURCE=/opt/app-source \
     PHP_OPCACHE_VALIDATE_TIMESTAMPS=0
 
-# Build deps installed temporarily; runtime libs kept (postgresql-libs etc.).
-RUN set -eux; \
-    apk add --no-cache \
-        bash \
-        rsync \
-        tini \
-        fcgi \
-        icu-libs \
-        oniguruma \
-        libpng \
-        libjpeg-turbo \
-        freetype \
-        libzip \
-        postgresql-libs; \
-    apk add --no-cache --virtual .build-deps \
-        $PHPIZE_DEPS \
-        autoconf \
-        icu-dev \
-        oniguruma-dev \
-        libpng-dev \
-        libjpeg-turbo-dev \
-        freetype-dev \
-        libzip-dev \
-        postgresql-dev \
-        linux-headers; \
-    docker-php-ext-configure gd --with-freetype --with-jpeg; \
-    docker-php-ext-install -j"$(nproc)" \
-        bcmath \
-        gd \
-        intl \
-        mbstring \
-        opcache \
-        pdo_pgsql \
-        pgsql \
-        zip; \
-    pecl install redis-5.3.7; \
-    docker-php-ext-enable redis; \
-    apk del --no-network .build-deps; \
-    rm -rf /tmp/* /var/cache/apk/*
-
-# PHP / FPM configuration overlays.
-COPY docker/php/php.ini      /usr/local/etc/php/conf.d/zz-app.ini
-COPY docker/php/opcache.ini  /usr/local/etc/php/conf.d/zz-opcache.ini
-COPY docker/php/www.conf     /usr/local/etc/php-fpm.d/zz-www.conf
-
 # Bake source into the image (pristine baseline).
 COPY --from=vendor --chown=www-data:www-data /app ${APP_SOURCE}
-
-# Pre-create the volume mount-point. Compose mounts `web-public` here.
-RUN mkdir -p ${APP_HOME} \
- && chown -R www-data:www-data ${APP_HOME}
 
 # Entrypoint syncs ${APP_SOURCE} -> ${APP_HOME} on every container start.
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh

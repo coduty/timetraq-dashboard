@@ -1,0 +1,66 @@
+# =============================================================
+# TimeTraq Dashboard — PHP-FPM Base Image
+# =============================================================
+# Pre-built image with all PHP extensions and config baked in.
+# Built once, pushed to Artifact Registry — CI pipeline only
+# copies source on top (no extension compilation).
+#
+# Rebuild only when:
+#   - PHP extensions change
+#   - PHP version bumps
+#   - php.ini / opcache.ini / www.conf change
+# =============================================================
+
+FROM php:8.0-fpm-alpine3.16
+
+ENV APP_HOME=/public \
+    APP_SOURCE=/opt/app-source
+
+RUN set -eux; \
+    apk add --no-cache \
+        bash \
+        rsync \
+        tini \
+        fcgi \
+        icu-libs \
+        oniguruma \
+        libpng \
+        libjpeg-turbo \
+        freetype \
+        libzip \
+        postgresql-libs; \
+    apk add --no-cache --virtual .build-deps \
+        $PHPIZE_DEPS \
+        autoconf \
+        icu-dev \
+        oniguruma-dev \
+        libpng-dev \
+        libjpeg-turbo-dev \
+        freetype-dev \
+        libzip-dev \
+        postgresql-dev \
+        linux-headers; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg; \
+    docker-php-ext-install -j"$(nproc)" \
+        bcmath \
+        gd \
+        intl \
+        mbstring \
+        opcache \
+        pdo_pgsql \
+        pgsql \
+        zip; \
+    pecl install redis-5.3.7; \
+    docker-php-ext-enable redis; \
+    apk del --no-network .build-deps; \
+    rm -rf /tmp/* /var/cache/apk/*
+
+COPY docker/php/php.ini      /usr/local/etc/php/conf.d/zz-app.ini
+COPY docker/php/opcache.ini  /usr/local/etc/php/conf.d/zz-opcache.ini
+COPY docker/php/www.conf     /usr/local/etc/php-fpm.d/zz-www.conf
+
+RUN mkdir -p ${APP_HOME} \
+ && chown -R www-data:www-data ${APP_HOME}
+
+WORKDIR ${APP_HOME}
+EXPOSE 9000

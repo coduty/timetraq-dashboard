@@ -35,6 +35,7 @@ build_staging:
     - /google-cloud-sdk/bin/gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
     - /google-cloud-sdk/bin/gcloud auth print-access-token | docker login -u oauth2accesstoken --password-stdin $DOCKER_REGION-docker.pkg.dev
     - rm -f /tmp/gcp-key.json
+    - docker pull "$DOCKER_REGISTRY_URL/timetraq-dashboard-base:php8.0" || true
     - git config user.email "gitlab-ci@example.com"
     - git config user.name "GitLab CI"
     - git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
@@ -81,7 +82,7 @@ build_staging:
 
     - source staging.env
     - >
-      docker build --platform linux/amd64 --progress=plain
+      docker build --progress=plain
       -t "$SVC_NAME:$STAGING_TAG"
       --build-arg TAG_VERSION="$STAGING_TAG"
       --build-arg COMMIT_HASH="$(git rev-parse --short HEAD)"
