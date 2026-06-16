@@ -46,21 +46,19 @@ build_staging:
       LATEST_STABLE=$(git tag --sort=-v:refname | grep -E -m 1 '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)
 
       if [ -z "$LATEST_STABLE" ]; then
-        echo "No vX.Y.Z tag found, starting from v0.0.0"
-        MAJOR=0; MINOR=0; PATCH=0
-        BASE_TAG=""
-      else
-        echo "LATEST_STABLE=$LATEST_STABLE"
-        VER="${LATEST_STABLE#v}"
-        MAJOR="${VER%%.*}"
-        REST="${VER#*.}"
-        MINOR="${REST%%.*}"
-        PATCH="${REST#*.}"
-        BASE_TAG="$LATEST_STABLE"
+        echo "ERROR: No vX.Y.Z release tag found in repo"
+        exit 1
       fi
 
+      echo "LATEST_STABLE=$LATEST_STABLE"
+      VER="${LATEST_STABLE#v}"
+      MAJOR="${VER%%.*}"
+      REST="${VER#*.}"
+      MINOR="${REST%%.*}"
+      PATCH="${REST#*.}"
+
       echo "Current version: $MAJOR.$MINOR.$PATCH"
-      LOGS=$(git log "${BASE_TAG:-$(git rev-list --max-parents=0 HEAD)}..HEAD" --pretty='%s')
+      LOGS=$(git log "${LATEST_STABLE}..HEAD" --pretty='%s')
 
       if echo "$LOGS" | grep -qE '^feat(\([^)]+\))?:'; then
         echo "Found feat commits - bumping minor"
@@ -81,6 +79,7 @@ build_staging:
       docker build --platform linux/amd64 --progress=plain
       -t "$SVC_NAME:$STAGING_TAG"
       --build-arg TAG_VERSION="$STAGING_TAG"
+      --build-arg COMMIT_HASH="$(git rev-parse --short HEAD)"
       .
 
     - source staging.env

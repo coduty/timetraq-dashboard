@@ -1,0 +1,1087 @@
+{
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/composer.json": {
+    "mtime": 1704344221.0,
+    "ast_hash": "accc94f18af234024c1c3f12d7035bb7",
+    "semantic_hash": "accc94f18af234024c1c3f12d7035bb7"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/autoload.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "5e822b645ead7121c3869a12806ed3ee",
+    "semantic_hash": "5e822b645ead7121c3869a12806ed3ee"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/config.php": {
+    "mtime": 1768562110.3238635,
+    "ast_hash": "703b9a6cb9f16677857f7fd08a849081",
+    "semantic_hash": "703b9a6cb9f16677857f7fd08a849081"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/constants.php": {
+    "mtime": 1780769443.691596,
+    "ast_hash": "4f69c71039747e22c5996993983cae87",
+    "semantic_hash": "4f69c71039747e22c5996993983cae87"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/database.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "b51385d654e4e64025f17faa4fe4a731",
+    "semantic_hash": "b51385d654e4e64025f17faa4fe4a731"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/doctypes.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "ff8f8473cafc85aee48f3bb9adb0b625",
+    "semantic_hash": "ff8f8473cafc85aee48f3bb9adb0b625"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/email.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "a8c7d6fc34b2567b18259550c6c498a0",
+    "semantic_hash": "a8c7d6fc34b2567b18259550c6c498a0"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/foreign_chars.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "f6535c0c4f2c862dc90631db1de59cb3",
+    "semantic_hash": "f6535c0c4f2c862dc90631db1de59cb3"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/hooks.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "ce9a1297987afa21dae40034045117aa",
+    "semantic_hash": "ce9a1297987afa21dae40034045117aa"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/memcached.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "f9c38b07bb8015b4ff8f03d448073a2e",
+    "semantic_hash": "f9c38b07bb8015b4ff8f03d448073a2e"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/metatag.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "4e71233d216919e8bc6425332918c8e8",
+    "semantic_hash": "4e71233d216919e8bc6425332918c8e8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/migration.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "09d22668d72a42dc480fc67c40652143",
+    "semantic_hash": "09d22668d72a42dc480fc67c40652143"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/mimes.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "6e07683fc6565b63c9028b6c46296a96",
+    "semantic_hash": "6e07683fc6565b63c9028b6c46296a96"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/pagination.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "844ae4e2098529139664ae28c746f001",
+    "semantic_hash": "844ae4e2098529139664ae28c746f001"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/profiler.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "bfb325e1f57bb3632eed1e2d6e45e945",
+    "semantic_hash": "bfb325e1f57bb3632eed1e2d6e45e945"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/redis.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "11ab697da3091e38cc53972a61c4f856",
+    "semantic_hash": "11ab697da3091e38cc53972a61c4f856"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/routes.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "69fd36a9cef665b3c73797515506276c",
+    "semantic_hash": "69fd36a9cef665b3c73797515506276c"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/smileys.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "d8611ce9c0c74c02bc97089c4101cb72",
+    "semantic_hash": "d8611ce9c0c74c02bc97089c4101cb72"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/user_agents.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "dae5f01b8fc49d1bf2b7182b8959ef2e",
+    "semantic_hash": "dae5f01b8fc49d1bf2b7182b8959ef2e"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/controllers/Welcome.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "40299ddc289b8d3d0b7b0ff36b4226f5",
+    "semantic_hash": "40299ddc289b8d3d0b7b0ff36b4226f5"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/core/MY_Loader.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "eb51ea9d28b5bd04bebec5c05a921586",
+    "semantic_hash": "eb51ea9d28b5bd04bebec5c05a921586"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/core/MY_Router.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "638d051a3cc3f40c72c0f2a2a4f79717",
+    "semantic_hash": "638d051a3cc3f40c72c0f2a2a4f79717"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/helpers/function_global_helper.php": {
+    "mtime": 1780769443.6922352,
+    "ast_hash": "5a336d32d150e7a3d7dd51170e49dc88",
+    "semantic_hash": "5a336d32d150e7a3d7dd51170e49dc88"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/Curl.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "f18a0b52c806631a64dc89b3b4017864",
+    "semantic_hash": "f18a0b52c806631a64dc89b3b4017864"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/MyPHPMailer.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "ea77e647f999b34c0e8d7fd61acaf1b6",
+    "semantic_hash": "ea77e647f999b34c0e8d7fd61acaf1b6"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/PHPMailerAutoload.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "f8fc963f492e1672f05e4d84764a1209",
+    "semantic_hash": "f8fc963f492e1672f05e4d84764a1209"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/class.phpmailer.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "f541ae0e3c59935460c209df74d13f64",
+    "semantic_hash": "f541ae0e3c59935460c209df74d13f64"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/class.phpmaileroauth.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "da3e626a9fda58636b9126c7608f8055",
+    "semantic_hash": "da3e626a9fda58636b9126c7608f8055"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/class.phpmaileroauthgoogle.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "b914b46429186fda4f1a280dccc7c1b9",
+    "semantic_hash": "b914b46429186fda4f1a280dccc7c1b9"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/class.pop3.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c74b5d3d9e27440279ea8eb3e850c3a6",
+    "semantic_hash": "c74b5d3d9e27440279ea8eb3e850c3a6"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/class.smtp.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "75206454a0acc9b16541851453585a4f",
+    "semantic_hash": "75206454a0acc9b16541851453585a4f"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/composer.json": {
+    "mtime": 1704344221.0,
+    "ast_hash": "9ab7ee899fe9b8bb831ac8189dd0184a",
+    "semantic_hash": "9ab7ee899fe9b8bb831ac8189dd0184a"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/extras/EasyPeasyICS.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "9163b7190457cabf6d83298fda797c12",
+    "semantic_hash": "9163b7190457cabf6d83298fda797c12"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/extras/htmlfilter.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "5eeb1a7b0b9f5b270d15f21b57a10b70",
+    "semantic_hash": "5eeb1a7b0b9f5b270d15f21b57a10b70"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/extras/ntlm_sasl_client.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "5bee7628227cc49369d0735f12ae4bd1",
+    "semantic_hash": "5bee7628227cc49369d0735f12ae4bd1"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-am.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "056619ad1767eb0fe6e3ddf6b437e079",
+    "semantic_hash": "056619ad1767eb0fe6e3ddf6b437e079"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ar.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "33ac1799844f989ceda5761d3f69ae92",
+    "semantic_hash": "33ac1799844f989ceda5761d3f69ae92"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-az.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "3b87c16df6960bc4b79e62e570e84c5a",
+    "semantic_hash": "3b87c16df6960bc4b79e62e570e84c5a"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-be.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "14c07d86543e6aa0e99d25a788f2091d",
+    "semantic_hash": "14c07d86543e6aa0e99d25a788f2091d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-bg.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "e840e139d82976c1b584b9d336345e33",
+    "semantic_hash": "e840e139d82976c1b584b9d336345e33"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ca.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "1be0d28a1ba1b16848357506342c17a2",
+    "semantic_hash": "1be0d28a1ba1b16848357506342c17a2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ch.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "dc2e41a95e01a49ad920756d6a3c7b32",
+    "semantic_hash": "dc2e41a95e01a49ad920756d6a3c7b32"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-cs.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "26ba8a7ba80d9490f49b89a6259742bd",
+    "semantic_hash": "26ba8a7ba80d9490f49b89a6259742bd"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-da.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "701a5dd09e71a3b394bed54dde6e4521",
+    "semantic_hash": "701a5dd09e71a3b394bed54dde6e4521"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-de.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "128d9906c91bcb10887eb147e37ec458",
+    "semantic_hash": "128d9906c91bcb10887eb147e37ec458"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-el.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "9e8744b4e3e4e710935932731ff9eb71",
+    "semantic_hash": "9e8744b4e3e4e710935932731ff9eb71"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-eo.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "5660f53a9f60136c4616f8b8dd71a5c1",
+    "semantic_hash": "5660f53a9f60136c4616f8b8dd71a5c1"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-es.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "6ff89ad72c46f3a98428fdf7074f85c5",
+    "semantic_hash": "6ff89ad72c46f3a98428fdf7074f85c5"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-et.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "eaef7ae1dbfc537230b9a33a4f855b92",
+    "semantic_hash": "eaef7ae1dbfc537230b9a33a4f855b92"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-fa.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "349dd8ddf58c2d4fc465175956ed808b",
+    "semantic_hash": "349dd8ddf58c2d4fc465175956ed808b"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-fi.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "eebeb6e63bbb2fac1e4627af4a0d00f8",
+    "semantic_hash": "eebeb6e63bbb2fac1e4627af4a0d00f8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-fo.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "7540348b2aa2ddaf8a423fe6aeca81be",
+    "semantic_hash": "7540348b2aa2ddaf8a423fe6aeca81be"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-fr.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "fa2e1724f1eb534475bb633057d8e436",
+    "semantic_hash": "fa2e1724f1eb534475bb633057d8e436"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-gl.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "b856cf123097449e3f38e4c28b7015f3",
+    "semantic_hash": "b856cf123097449e3f38e4c28b7015f3"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-he.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "f8ce76cb3c243baa6a2a49f35fa8f0ce",
+    "semantic_hash": "f8ce76cb3c243baa6a2a49f35fa8f0ce"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-hr.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "9fe76cee22e885532a47d11daf5cbd88",
+    "semantic_hash": "9fe76cee22e885532a47d11daf5cbd88"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-hu.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "b68f34e809adcbd02eade4e9858763a0",
+    "semantic_hash": "b68f34e809adcbd02eade4e9858763a0"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-id.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "f82a29551bb450beeb8c53a7d8b7c5a8",
+    "semantic_hash": "f82a29551bb450beeb8c53a7d8b7c5a8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-it.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "d38edebaf22f03af44107b0964ee2e01",
+    "semantic_hash": "d38edebaf22f03af44107b0964ee2e01"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ja.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "ebc5689520f4ba62be49c6da4d27c6ef",
+    "semantic_hash": "ebc5689520f4ba62be49c6da4d27c6ef"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ka.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "13ba329bb06361d5ff3468581eedea2f",
+    "semantic_hash": "13ba329bb06361d5ff3468581eedea2f"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ko.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "0ca88b982ce3993a21bd9a66293e043a",
+    "semantic_hash": "0ca88b982ce3993a21bd9a66293e043a"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-lt.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c435503e1a60ee2053274c64f177a700",
+    "semantic_hash": "c435503e1a60ee2053274c64f177a700"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-lv.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "d412884e77b9649a7ff65ed8b1941206",
+    "semantic_hash": "d412884e77b9649a7ff65ed8b1941206"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ms.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "a25749b7113720aa68b33906079cd1da",
+    "semantic_hash": "a25749b7113720aa68b33906079cd1da"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-nb.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "042a80c9ef839248e55304455b12bd86",
+    "semantic_hash": "042a80c9ef839248e55304455b12bd86"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-nl.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "fadfaeca155aec929ccbe3358e71222b",
+    "semantic_hash": "fadfaeca155aec929ccbe3358e71222b"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-pl.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "5ea687c8a4717c07f05a902ce12a87da",
+    "semantic_hash": "5ea687c8a4717c07f05a902ce12a87da"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-pt.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "30d94a29755730052af776791eac8093",
+    "semantic_hash": "30d94a29755730052af776791eac8093"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-pt_br.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "ac40d5a7454a215886f7ba0b08d94984",
+    "semantic_hash": "ac40d5a7454a215886f7ba0b08d94984"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ro.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "2677ef0044fb9327735651c9eb6feb2a",
+    "semantic_hash": "2677ef0044fb9327735651c9eb6feb2a"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-ru.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "497c972ba662f15c67480fca0153f097",
+    "semantic_hash": "497c972ba662f15c67480fca0153f097"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-sk.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "150bac9b639831052287bfb63eda5e6f",
+    "semantic_hash": "150bac9b639831052287bfb63eda5e6f"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-sl.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "97ba36e49b0ea30a62313aa890ef1178",
+    "semantic_hash": "97ba36e49b0ea30a62313aa890ef1178"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-sr.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "1774f75cb2f56fa25f927e4e8630f9e9",
+    "semantic_hash": "1774f75cb2f56fa25f927e4e8630f9e9"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-sv.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "1b10761de1b779defe80a044e191d628",
+    "semantic_hash": "1b10761de1b779defe80a044e191d628"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-tr.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "9837b1fbc0b5c3265397cf9d286eb752",
+    "semantic_hash": "9837b1fbc0b5c3265397cf9d286eb752"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-uk.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "e6225e12faa1a30c1608665aba00f03e",
+    "semantic_hash": "e6225e12faa1a30c1608665aba00f03e"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-vi.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "7909fa5263999a62bac0a3b3059485a6",
+    "semantic_hash": "7909fa5263999a62bac0a3b3059485a6"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-zh.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "0ea13b7926c1f5ad77e55cf1eab96478",
+    "semantic_hash": "0ea13b7926c1f5ad77e55cf1eab96478"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/language/phpmailer.lang-zh_cn.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "76c989407aae51c906e77e3f62150ca2",
+    "semantic_hash": "76c989407aae51c906e77e3f62150ca2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/Redis.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "b5c7afdd567847860cdd8bde06e41685",
+    "semantic_hash": "b5c7afdd567847860cdd8bde06e41685"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/controllers/Account.php": {
+    "mtime": 1780769443.6926632,
+    "ast_hash": "004e94d67deda27e7e9d5fd23ae20a9d",
+    "semantic_hash": "004e94d67deda27e7e9d5fd23ae20a9d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/models/M_account.php": {
+    "mtime": 1780769443.693047,
+    "ast_hash": "2489b07b1379fe54af81f20c6cd5a8b5",
+    "semantic_hash": "2489b07b1379fe54af81f20c6cd5a8b5"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_detail.php": {
+    "mtime": 1780769443.6934223,
+    "ast_hash": "3ca644efb806bb6c0e235e88c8762100",
+    "semantic_hash": "3ca644efb806bb6c0e235e88c8762100"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_detail_client.php": {
+    "mtime": 1780769443.6938965,
+    "ast_hash": "363e8f8eaa15dbc7f2bb38b62c166c4b",
+    "semantic_hash": "363e8f8eaa15dbc7f2bb38b62c166c4b"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_detail_location.php": {
+    "mtime": 1780769443.696197,
+    "ast_hash": "db0787ed2d540e4df89f8bdc0f0a20d2",
+    "semantic_hash": "db0787ed2d540e4df89f8bdc0f0a20d2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_download.php": {
+    "mtime": 1780769443.6973715,
+    "ast_hash": "d4135192babe8cfe061deaf280ffb3cd",
+    "semantic_hash": "d4135192babe8cfe061deaf280ffb3cd"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_download_detail.php": {
+    "mtime": 1780769443.69786,
+    "ast_hash": "e4361591bae6a22638faec606c211fb7",
+    "semantic_hash": "e4361591bae6a22638faec606c211fb7"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_download_shift.php": {
+    "mtime": 1780769443.6982949,
+    "ast_hash": "08f11b3e9ea762d3e4aa1fc280fb9eaa",
+    "semantic_hash": "08f11b3e9ea762d3e4aa1fc280fb9eaa"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_download_shift_csv.php": {
+    "mtime": 1780769443.6988049,
+    "ast_hash": "f662d64eb5000c933bfe2e28b87a0d11",
+    "semantic_hash": "f662d64eb5000c933bfe2e28b87a0d11"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_form.php": {
+    "mtime": 1780769443.6989598,
+    "ast_hash": "3f39bb7c9cb51df1390d05a4eaa3d801",
+    "semantic_hash": "3f39bb7c9cb51df1390d05a4eaa3d801"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_form_location.php": {
+    "mtime": 1780769443.6992643,
+    "ast_hash": "326b09468351f4632625f25ba51100f3",
+    "semantic_hash": "326b09468351f4632625f25ba51100f3"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_import_jadwal.php": {
+    "mtime": 1780769443.6997762,
+    "ast_hash": "0be5a02ffdc3100703411050e8cb1498",
+    "semantic_hash": "0be5a02ffdc3100703411050e8cb1498"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_list.php": {
+    "mtime": 1780769443.6999776,
+    "ast_hash": "d24ed6608127ef00f0a6fb99a8485b72",
+    "semantic_hash": "d24ed6608127ef00f0a6fb99a8485b72"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_scripts.php": {
+    "mtime": 1780769443.700613,
+    "ast_hash": "7ac884e3e42e3fb3cec219acd02a80f2",
+    "semantic_hash": "7ac884e3e42e3fb3cec219acd02a80f2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/account/views/v_scripts_form.php": {
+    "mtime": 1780769443.701019,
+    "ast_hash": "df3549789bbe2dd761591023826d192f",
+    "semantic_hash": "df3549789bbe2dd761591023826d192f"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/announcement/controllers/Announcement.php": {
+    "mtime": 1768562110.3247097,
+    "ast_hash": "38be762379909dab8dc25b43753e1c8e",
+    "semantic_hash": "38be762379909dab8dc25b43753e1c8e"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/announcement/models/M_announcement.php": {
+    "mtime": 1726727276.593969,
+    "ast_hash": "8df22ce7ac6477112d4f7de076e93653",
+    "semantic_hash": "8df22ce7ac6477112d4f7de076e93653"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/announcement/views/v_list.php": {
+    "mtime": 1726727276.5942242,
+    "ast_hash": "2a7924b5663129927cd8f0fade0554a7",
+    "semantic_hash": "2a7924b5663129927cd8f0fade0554a7"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/announcement/views/v_scripts.php": {
+    "mtime": 1726727276.5942807,
+    "ast_hash": "bb784e79d64ff771db6c4d9c7c42a383",
+    "semantic_hash": "bb784e79d64ff771db6c4d9c7c42a383"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/auth/controllers/Auth.php": {
+    "mtime": 1780769443.701224,
+    "ast_hash": "a526223593d86ebb0dbc91788fc8b966",
+    "semantic_hash": "a526223593d86ebb0dbc91788fc8b966"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/auth/models/M_auth.php": {
+    "mtime": 1768562110.325136,
+    "ast_hash": "23d454f48b074e521cd28c4da04665cc",
+    "semantic_hash": "23d454f48b074e521cd28c4da04665cc"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/controllers/Client.php": {
+    "mtime": 1780769443.7014258,
+    "ast_hash": "6e89f771a9b82c17fdbb85b1101a2f17",
+    "semantic_hash": "6e89f771a9b82c17fdbb85b1101a2f17"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/models/M_client.php": {
+    "mtime": 1780769443.701655,
+    "ast_hash": "db1fe2091a5895d836290db2738c4a7a",
+    "semantic_hash": "db1fe2091a5895d836290db2738c4a7a"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_detail.php": {
+    "mtime": 1768562110.3264337,
+    "ast_hash": "dace869a0049f83058aaed3e1a6bd0a7",
+    "semantic_hash": "dace869a0049f83058aaed3e1a6bd0a7"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_detail_location.php": {
+    "mtime": 1775933990.8312137,
+    "ast_hash": "db0787ed2d540e4df89f8bdc0f0a20d2",
+    "semantic_hash": "db0787ed2d540e4df89f8bdc0f0a20d2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_download.php": {
+    "mtime": 1768562110.327228,
+    "ast_hash": "d4135192babe8cfe061deaf280ffb3cd",
+    "semantic_hash": "d4135192babe8cfe061deaf280ffb3cd"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_download_detail.php": {
+    "mtime": 1710917045.3170023,
+    "ast_hash": "583d0d6984ca2bd35cef8b50bb6b81c0",
+    "semantic_hash": "583d0d6984ca2bd35cef8b50bb6b81c0"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_download_shift.php": {
+    "mtime": 1727023759.7046866,
+    "ast_hash": "bd3c5a7b498078183ea8532cf0906d70",
+    "semantic_hash": "bd3c5a7b498078183ea8532cf0906d70"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_download_shift_csv.php": {
+    "mtime": 1726735234.072484,
+    "ast_hash": "f662d64eb5000c933bfe2e28b87a0d11",
+    "semantic_hash": "f662d64eb5000c933bfe2e28b87a0d11"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "194597d392293f6ce1f117c88edd2be8",
+    "semantic_hash": "194597d392293f6ce1f117c88edd2be8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_form_location.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "1011b2d24e8d13f6c1a100feaf2ceafe",
+    "semantic_hash": "1011b2d24e8d13f6c1a100feaf2ceafe"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_import_jadwal.php": {
+    "mtime": 1768562110.3276482,
+    "ast_hash": "0be5a02ffdc3100703411050e8cb1498",
+    "semantic_hash": "0be5a02ffdc3100703411050e8cb1498"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_list.php": {
+    "mtime": 1768562110.3280368,
+    "ast_hash": "1c5361f14bb6282b7587191eb7e369b6",
+    "semantic_hash": "1c5361f14bb6282b7587191eb7e369b6"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_scripts.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "bb784e79d64ff771db6c4d9c7c42a383",
+    "semantic_hash": "bb784e79d64ff771db6c4d9c7c42a383"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client/views/v_scripts_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "609eca3934dece42b4b43f23294cfee8",
+    "semantic_hash": "609eca3934dece42b4b43f23294cfee8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client_sgr/controllers/Client_sgr.php": {
+    "mtime": 1768562110.3284187,
+    "ast_hash": "c531f2d9b9679baa0ca029569a70e1a1",
+    "semantic_hash": "c531f2d9b9679baa0ca029569a70e1a1"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client_sgr/models/M_client_sgr.php": {
+    "mtime": 1768562110.3287842,
+    "ast_hash": "fa8cf09b68845ec0503ab73f7cd9cbe1",
+    "semantic_hash": "fa8cf09b68845ec0503ab73f7cd9cbe1"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client_sgr/views/v_detail.php": {
+    "mtime": 1768562110.329021,
+    "ast_hash": "26e2ea4c5941a28deadf00926ee8ebec",
+    "semantic_hash": "26e2ea4c5941a28deadf00926ee8ebec"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client_sgr/views/v_detail_location.php": {
+    "mtime": 1768562110.329229,
+    "ast_hash": "86804c75f167cd13c5fb25b794c4661d",
+    "semantic_hash": "86804c75f167cd13c5fb25b794c4661d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/client_sgr/views/v_scripts.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "bb784e79d64ff771db6c4d9c7c42a383",
+    "semantic_hash": "bb784e79d64ff771db6c4d9c7c42a383"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/homepage/controllers/Homepage.php": {
+    "mtime": 1780769443.701856,
+    "ast_hash": "463e8c30be60f45db8176c3393f3a458",
+    "semantic_hash": "463e8c30be60f45db8176c3393f3a458"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/homepage/models/M_homepage.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "7588f033df0af41a5cde670a359e4e9c",
+    "semantic_hash": "7588f033df0af41a5cde670a359e4e9c"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/homepage/views/v_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "fa4b6e08614aeb57256256ad798ee982",
+    "semantic_hash": "fa4b6e08614aeb57256256ad798ee982"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/homepage/views/v_list.php": {
+    "mtime": 1780769443.7023256,
+    "ast_hash": "8cc63190de185e22e5067a46f28ffd67",
+    "semantic_hash": "8cc63190de185e22e5067a46f28ffd67"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/homepage/views/v_scripts.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "a86fa280c0333b4b068cf8461b55cff0",
+    "semantic_hash": "a86fa280c0333b4b068cf8461b55cff0"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/homepage/views/v_scripts_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "4b04112251ca58a2ea57bae71efb68a3",
+    "semantic_hash": "4b04112251ca58a2ea57bae71efb68a3"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/location_config/controllers/Location_config.php": {
+    "mtime": 1768562110.3296878,
+    "ast_hash": "137931ee7a44d94a0356785724793b14",
+    "semantic_hash": "137931ee7a44d94a0356785724793b14"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/location_config/models/M_location_config.php": {
+    "mtime": 1768562110.330001,
+    "ast_hash": "b1c8e50febb29a36654978f7923614dd",
+    "semantic_hash": "b1c8e50febb29a36654978f7923614dd"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/location_config/views/payslip_template.php": {
+    "mtime": 1768562110.330149,
+    "ast_hash": "b2aa830c2b7c632438560f118446bf3d",
+    "semantic_hash": "b2aa830c2b7c632438560f118446bf3d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/location_config/views/v_detail_location.php": {
+    "mtime": 1768562110.3302557,
+    "ast_hash": "d90fa278ab4ac364e3ae14f2fcea8d80",
+    "semantic_hash": "d90fa278ab4ac364e3ae14f2fcea8d80"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/location_config/views/v_list.php": {
+    "mtime": 1768562110.3303766,
+    "ast_hash": "51b3251349987b55cf33c416167c9410",
+    "semantic_hash": "51b3251349987b55cf33c416167c9410"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/location_config/views/v_scripts.php": {
+    "mtime": 1768562110.3306844,
+    "ast_hash": "7ac884e3e42e3fb3cec219acd02a80f2",
+    "semantic_hash": "7ac884e3e42e3fb3cec219acd02a80f2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/login/controllers/Login.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "64f2e74c228a17fd0e56e55e80e73e8a",
+    "semantic_hash": "64f2e74c228a17fd0e56e55e80e73e8a"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/login/views/v_login.php": {
+    "mtime": 1780769443.7034266,
+    "ast_hash": "aa82d79c5c0f3eab3ca3d22e42ce4824",
+    "semantic_hash": "aa82d79c5c0f3eab3ca3d22e42ce4824"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/menu/models/M_menu.php": {
+    "mtime": 1768562110.334949,
+    "ast_hash": "c08960a06d9b023ff51b29be009ba6f6",
+    "semantic_hash": "c08960a06d9b023ff51b29be009ba6f6"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_footer.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "7fd6242a3bab2f71885d6d71be180fae",
+    "semantic_hash": "7fd6242a3bab2f71885d6d71be180fae"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_forbidden.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "9427e3651795c22501b46822ec624bcd",
+    "semantic_hash": "9427e3651795c22501b46822ec624bcd"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_header.php": {
+    "mtime": 1780769443.7042022,
+    "ast_hash": "f771551a8eff29773e9a7edbcce47fa0",
+    "semantic_hash": "f771551a8eff29773e9a7edbcce47fa0"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_header_html.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c72e355e80ccf2288cad02e067a8abb9",
+    "semantic_hash": "c72e355e80ccf2288cad02e067a8abb9"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_html_header.php": {
+    "mtime": 1780769443.7044938,
+    "ast_hash": "5bfccb7a05b523480e4910ce0eb19799",
+    "semantic_hash": "5bfccb7a05b523480e4910ce0eb19799"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_script_bottom.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "5598502f187a0788ffa1b8a4493222df",
+    "semantic_hash": "5598502f187a0788ffa1b8a4493222df"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_script_bottom_chart.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "bf8d977915947eeeae0f675483a92818",
+    "semantic_hash": "bf8d977915947eeeae0f675483a92818"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_scripts_form_upload.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "80f3546a31609765925e22dd806be2b8",
+    "semantic_hash": "80f3546a31609765925e22dd806be2b8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_sidebar.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "4c32903f125b57e25d0cd6a579c93533",
+    "semantic_hash": "4c32903f125b57e25d0cd6a579c93533"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/partial/views/v_sidebar_backup.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "82b1cfa7ee38a88cb80593c6736905eb",
+    "semantic_hash": "82b1cfa7ee38a88cb80593c6736905eb"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/payroll_config/controllers/Payroll_config.php": {
+    "mtime": 1768562110.3353775,
+    "ast_hash": "edb108a440414736632090d836dd33b4",
+    "semantic_hash": "edb108a440414736632090d836dd33b4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/payroll_config/models/M_payroll_config.php": {
+    "mtime": 1768562110.3356912,
+    "ast_hash": "1af0db6bffed69ce06bc6083c29d79ac",
+    "semantic_hash": "1af0db6bffed69ce06bc6083c29d79ac"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/payroll_config/views/v_list.php": {
+    "mtime": 1768562110.3358626,
+    "ast_hash": "f90690545fc0e29eab1ab4fe9f329909",
+    "semantic_hash": "f90690545fc0e29eab1ab4fe9f329909"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/payroll_config/views/v_scripts.php": {
+    "mtime": 1768562110.3359735,
+    "ast_hash": "7ac884e3e42e3fb3cec219acd02a80f2",
+    "semantic_hash": "7ac884e3e42e3fb3cec219acd02a80f2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/controllers/User.php": {
+    "mtime": 1780769443.7051663,
+    "ast_hash": "6a20bff571ff15ca1e19d31054f02a7e",
+    "semantic_hash": "6a20bff571ff15ca1e19d31054f02a7e"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/models/M_user.php": {
+    "mtime": 1780769443.705542,
+    "ast_hash": "f3753e5534fb32d0c9200cbe55a8ecd3",
+    "semantic_hash": "f3753e5534fb32d0c9200cbe55a8ecd3"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_coba.php": {
+    "mtime": 1704955509.0,
+    "ast_hash": "bc3ac081e18fb6e06765eeab4fbd9d95",
+    "semantic_hash": "bc3ac081e18fb6e06765eeab4fbd9d95"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_detail.php": {
+    "mtime": 1780769443.7057786,
+    "ast_hash": "c9ab3a1d985a820faff392b9c543a9c1",
+    "semantic_hash": "c9ab3a1d985a820faff392b9c543a9c1"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_detail_absence.php": {
+    "mtime": 1768562110.3378046,
+    "ast_hash": "2f632bf97cd83c83e304818e4719377d",
+    "semantic_hash": "2f632bf97cd83c83e304818e4719377d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_download.php": {
+    "mtime": 1710917045.3187833,
+    "ast_hash": "f4f26968d814b10be94d6466cdf8b3a7",
+    "semantic_hash": "f4f26968d814b10be94d6466cdf8b3a7"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_download_detail.php": {
+    "mtime": 1704955509.0,
+    "ast_hash": "d2799943945e3dae56248bcf2255bea2",
+    "semantic_hash": "d2799943945e3dae56248bcf2255bea2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_download_template.php": {
+    "mtime": 1737565271.199296,
+    "ast_hash": "da7928710496f01538d01b6f55a2efe2",
+    "semantic_hash": "da7928710496f01538d01b6f55a2efe2"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_form.php": {
+    "mtime": 1768562110.3379588,
+    "ast_hash": "b4366417e5c315d133eb9896f2cc9976",
+    "semantic_hash": "b4366417e5c315d133eb9896f2cc9976"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_generate_kpi.php": {
+    "mtime": 1768562110.3381953,
+    "ast_hash": "4f3cbdef403a3a87011db41396fa9629",
+    "semantic_hash": "4f3cbdef403a3a87011db41396fa9629"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_import_employee.php": {
+    "mtime": 1737565271.1994324,
+    "ast_hash": "aa368b032d250f220c330f525c63546d",
+    "semantic_hash": "aa368b032d250f220c330f525c63546d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_list.php": {
+    "mtime": 1768562110.3384833,
+    "ast_hash": "940b2d4d88b0244082173ec76a16cb6d",
+    "semantic_hash": "940b2d4d88b0244082173ec76a16cb6d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_scripts.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "bb784e79d64ff771db6c4d9c7c42a383",
+    "semantic_hash": "bb784e79d64ff771db6c4d9c7c42a383"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user/views/v_scripts_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "609eca3934dece42b4b43f23294cfee8",
+    "semantic_hash": "609eca3934dece42b4b43f23294cfee8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/controllers/User_group.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "46f21a86914a7f684912a0bbec740297",
+    "semantic_hash": "46f21a86914a7f684912a0bbec740297"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/models/M_user_group.php": {
+    "mtime": 1768562110.338714,
+    "ast_hash": "b283ea438e053590960a4dcd7867044c",
+    "semantic_hash": "b283ea438e053590960a4dcd7867044c"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/models/M_user_group_privillege.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "0193f6bfed59dff700dc93cf1c1aecc3",
+    "semantic_hash": "0193f6bfed59dff700dc93cf1c1aecc3"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/views/v_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "e72eb34d577e5790d56d1891a9c6d2ee",
+    "semantic_hash": "e72eb34d577e5790d56d1891a9c6d2ee"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/views/v_form_priv.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "a4ba402d359ab70da3dfa962d40dfc06",
+    "semantic_hash": "a4ba402d359ab70da3dfa962d40dfc06"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/views/v_list.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "371f5daca37b9940012438eb544648fb",
+    "semantic_hash": "371f5daca37b9940012438eb544648fb"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/views/v_scripts.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "ecad54a631648a89ef46fbadf8c8efdb",
+    "semantic_hash": "ecad54a631648a89ef46fbadf8c8efdb"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_group/views/v_scripts_priv.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "89b76e1052398d9202d9f63c15a41cf9",
+    "semantic_hash": "89b76e1052398d9202d9f63c15a41cf9"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_profile/controllers/User_profile.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "eec636a67057da8a6415aefb18c3bdf6",
+    "semantic_hash": "eec636a67057da8a6415aefb18c3bdf6"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_profile/models/M_user_profile.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "089c203e31d8bfe5a49141d75e9637c4",
+    "semantic_hash": "089c203e31d8bfe5a49141d75e9637c4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_profile/views/v_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "ab6b508518bc0e822fe7222bf2743275",
+    "semantic_hash": "ab6b508518bc0e822fe7222bf2743275"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_profile/views/v_list.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "7c65e743e9f3aaa271773f990e94cf11",
+    "semantic_hash": "7c65e743e9f3aaa271773f990e94cf11"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_profile/views/v_scripts.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "bb784e79d64ff771db6c4d9c7c42a383",
+    "semantic_hash": "bb784e79d64ff771db6c4d9c7c42a383"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/modules/user_profile/views/v_scripts_form.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "609eca3934dece42b4b43f23294cfee8",
+    "semantic_hash": "609eca3934dece42b4b43f23294cfee8"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Base.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "fa04f654858aacb4cb77c81fe9bfcb84",
+    "semantic_hash": "fa04f654858aacb4cb77c81fe9bfcb84"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Ci.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "4aa1cc1ee82055e1b6ee281c3d2d7995",
+    "semantic_hash": "4aa1cc1ee82055e1b6ee281c3d2d7995"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Config.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "15ba456f46ecf2175e668a2a95898b51",
+    "semantic_hash": "15ba456f46ecf2175e668a2a95898b51"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Controller.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "05dee75840fa7bc749eac022ffa40c59",
+    "semantic_hash": "05dee75840fa7bc749eac022ffa40c59"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Lang.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "3b60484db870d9c70019e3831287feec",
+    "semantic_hash": "3b60484db870d9c70019e3831287feec"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Loader.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c5c3c89867d8d71328842cc8f7043ece",
+    "semantic_hash": "c5c3c89867d8d71328842cc8f7043ece"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Modules.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "5f4d6dc24325d12fcaba53ce62d844a7",
+    "semantic_hash": "5f4d6dc24325d12fcaba53ce62d844a7"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/MX/Router.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "799381328c3de0f8ea57b92a79a44b7d",
+    "semantic_hash": "799381328c3de0f8ea57b92a79a44b7d"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/cli/error_404.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "0402695642c850eb4e5e5e12c2fd2611",
+    "semantic_hash": "0402695642c850eb4e5e5e12c2fd2611"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/cli/error_db.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c0b511e84c8a3f5d9700ddf10d8897cb",
+    "semantic_hash": "c0b511e84c8a3f5d9700ddf10d8897cb"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/cli/error_exception.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "1c471efb7871716d2128cdcf3c8fbc51",
+    "semantic_hash": "1c471efb7871716d2128cdcf3c8fbc51"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/cli/error_general.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "0402695642c850eb4e5e5e12c2fd2611",
+    "semantic_hash": "0402695642c850eb4e5e5e12c2fd2611"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/cli/error_php.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "e4ffe79db003625f15581ca1e5ffb8f5",
+    "semantic_hash": "e4ffe79db003625f15581ca1e5ffb8f5"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/html/error_404.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "3c5d8dfd2c2b1f6e31c108362f41c0c0",
+    "semantic_hash": "3c5d8dfd2c2b1f6e31c108362f41c0c0"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/html/error_db.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "8608c54bef4d42bbf7c14d022acddc03",
+    "semantic_hash": "8608c54bef4d42bbf7c14d022acddc03"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/html/error_exception.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "31287a196354d8504bd8a4500ad68bd3",
+    "semantic_hash": "31287a196354d8504bd8a4500ad68bd3"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/html/error_general.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "089125e9d2e4ba36b716a2e3ef40d4fb",
+    "semantic_hash": "089125e9d2e4ba36b716a2e3ef40d4fb"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/html/error_php.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "46c850703afdda20b7f59a1f5bbac870",
+    "semantic_hash": "46c850703afdda20b7f59a1f5bbac870"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/welcome_message.php": {
+    "mtime": 1704344221.0,
+    "ast_hash": "b5c4dbb403c75336915a326c5a73f767",
+    "semantic_hash": "b5c4dbb403c75336915a326c5a73f767"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/cache/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/config/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/controllers/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/core/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/dompdf/.travis.yml": {
+    "mtime": 1704344221.0,
+    "ast_hash": "a47ca5fd1f8cbf1904b54982cf3cf434",
+    "semantic_hash": "a47ca5fd1f8cbf1904b54982cf3cf434"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/helpers/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/hooks/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/language/english/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/language/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/PHPMailer/extras/README.md": {
+    "mtime": 1704344221.0,
+    "ast_hash": "91dab8b4da629258141ef687612c4f5b",
+    "semantic_hash": "91dab8b4da629258141ef687612c4f5b"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/libraries/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/logs/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/models/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/third_party/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/cli/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/html/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/errors/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  },
+  "/Users/radityapratama/dev/coduty/timetraq-dashboard/application/views/index.html": {
+    "mtime": 1704344221.0,
+    "ast_hash": "c92aa5f16d78423a983a5d7ae44428e4",
+    "semantic_hash": "c92aa5f16d78423a983a5d7ae44428e4"
+  }
+}
