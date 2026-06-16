@@ -82,7 +82,7 @@ build_staging:
 
     - source staging.env
     - >
-      docker build --progress=plain
+      docker build --platform linux/amd64 --progress=plain
       -t "$SVC_NAME:$STAGING_TAG"
       --build-arg TAG_VERSION="$STAGING_TAG"
       --build-arg COMMIT_HASH="$(git rev-parse --short HEAD)"
