@@ -113,9 +113,9 @@ class M_client extends CI_Model
 	{
 		$result = array();
 		$this->db->select('*');
-		$this->db->from('vw_employee_placement_location');
+		$this->db->from('vw_employee_placement_location_resign');
 		$this->db->where('location_id', $location_id);
-		// $this->db->where('deleted_at is NULL', NULL, FALSE);
+		// $this->db->where('resign_date is NULL', NULL, FALSE);
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
@@ -131,9 +131,9 @@ class M_client extends CI_Model
 	{
 		$result = array();
 		$this->db->select('*');
-		$this->db->from('vw_employee_placement_location');
+		$this->db->from('vw_employee_placement_location_resign');
 		$this->db->where('location_id', $location_id);
-		$this->db->where('deleted_at is NULL', NULL, FALSE);
+		$this->db->where('resign_date is NULL', NULL, FALSE);
 		$query = $this->db->get();
 
 		if ($query->num_rows() > 0) {
