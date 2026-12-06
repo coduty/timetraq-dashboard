@@ -187,19 +187,19 @@
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Identitas (KTP)</label>
                                                 <div class="col-md-12">
-                                                    <input disabled name="ktp" id="ktp" type="text" value="<?php echo !empty($data['document']['ktp']['no']) ? $data['document']['ktp']['no'] : '-'; ?>" class="form-control form-control-line">
+                                                    <input name="ktp" id="ktp" type="text" placeholder="-" value="<?php echo !empty($data['document']['ktp']['ref_no']) ? htmlspecialchars($data['document']['ktp']['ref_no'], ENT_QUOTES, 'UTF-8') : ''; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">Nomor Kartu Keluarga</label>
                                                 <div class="col-md-12">
-                                                    <input disabled name="kk" id="kk" type="text" value="<?php echo !empty($data['document']['kk']['no']) ? $data['document']['kk']['no'] : '-'; ?>" class="form-control form-control-line">
+                                                    <input name="kk" id="kk" type="text" placeholder="-" value="<?php echo !empty($data['document']['kk']['ref_no']) ? htmlspecialchars($data['document']['kk']['ref_no'], ENT_QUOTES, 'UTF-8') : ''; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
 											<div class="form-group">
                                                 <label class="col-md-12">NPWP</label>
                                                 <div class="col-md-12">
-                                                    <input disabled name="npwp" id="npwp" type="text" value="<?php echo !empty($data['document']['npwp']['no']) ? $data['document']['npwp']['no'] : '-'; ?>" class="form-control form-control-line">
+                                                    <input name="npwp" id="npwp" type="text" placeholder="-" value="<?php echo !empty($data['document']['npwp']['ref_no']) ? htmlspecialchars($data['document']['npwp']['ref_no'], ENT_QUOTES, 'UTF-8') : ''; ?>" class="form-control form-control-line">
 												</div>
                                             </div>
 											<div class="form-group">
@@ -387,7 +387,7 @@
 											<div class="form-group">
                                                 <label class="col-md-12">NPWP</label>
                                                 <div class="col-md-12">
-                                                    <input disabled name="npwp" id="npwp" type="text" value="<?php echo !empty($data['document']['npwp']['no']) ? $data['document']['npwp']['no'] : '-'; ?>" class="form-control form-control-line">                                                    
+                                                    <input disabled name="npwp" id="npwp" type="text" value="<?php echo !empty($data['document']['npwp']['ref_no']) ? $data['document']['npwp']['ref_no'] : '-'; ?>" class="form-control form-control-line">                                                    
 												</div>
                                             </div>
 											<div class="form-group">

@@ -116,24 +116,64 @@ class M_user extends CI_Model
 	public function update_user_profile($arr)
 	{
 		$result = false;
-		if (count($arr) > 0) {
+		if (count($arr) > 0 && !empty($arr['user_id'])) {
 			$this->db->trans_start();
 
-			//insert to user
-			$this->db->set('name', $arr['name']);
-			$this->db->set('email', $arr['email']);
-			$this->db->set('phone_number', $arr['phone_number']);
-			$this->db->set('birthplace', $arr['birthplace']);
-			$this->db->set('birthdate', $arr['birthdate']);
-			$this->db->set('address', $arr['address']);
-			$this->db->set('document', $arr['document']);
-			$this->db->set('gender', $arr['gender']);
-			$this->db->set('religion', $arr['religion']);
-			$this->db->set('marital_status', $arr['marital_status']);
-			$this->db->set('blood_type', $arr['blood_type']);
-			$this->db->set('updated_at', date("Y-m-d H:i:s"));
-			$this->db->where('id', $arr['user_id']);
-			$this->db->update('users');
+			$fields = array(
+				'name',
+				'email',
+				'phone_number',
+				'birthplace',
+				'birthdate',
+				'address',
+				'document',
+				'gender',
+				'religion',
+				'marital_status',
+				'blood_type',
+			);
+
+			$hasUpdate = false;
+			foreach ($fields as $field) {
+				if (array_key_exists($field, $arr) && $arr[$field] !== null) {
+					$this->db->set($field, $arr[$field]);
+					$hasUpdate = true;
+				}
+			}
+
+			if (!empty($arr['document_updates']) && is_array($arr['document_updates'])) {
+				$existingRow = $this->db
+					->select('document')
+					->from('users')
+					->where('id', $arr['user_id'])
+					->limit(1)
+					->get()
+					->row_array();
+
+				$existingDoc = array();
+				if (!empty($existingRow['document'])) {
+					$decoded = json_decode($existingRow['document'], true);
+					if (is_array($decoded)) {
+						$existingDoc = $decoded;
+					}
+				}
+
+				foreach ($arr['document_updates'] as $docKey => $refNo) {
+					if (!isset($existingDoc[$docKey]) || !is_array($existingDoc[$docKey])) {
+						$existingDoc[$docKey] = array();
+					}
+					$existingDoc[$docKey]['ref_no'] = $refNo;
+				}
+
+				$this->db->set('document', json_encode($existingDoc));
+				$hasUpdate = true;
+			}
+
+			if ($hasUpdate) {
+				$this->db->set('updated_at', date("Y-m-d H:i:s"));
+				$this->db->where('id', $arr['user_id']);
+				$this->db->update('users');
+			}
 		}
 
 		$this->db->trans_complete();

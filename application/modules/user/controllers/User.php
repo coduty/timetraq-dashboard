@@ -316,14 +316,17 @@ class User extends MX_Controller
 		if($this->input->post('alamat_dom')!=''){
 			$body['address']['alamat_domisili']=$this->input->post('alamat_dom');
 		}
-		if($this->input->post('ktp')!=''){
-			$body['document']['ktp']=$this->input->post('ktp');
+		$ktp = trim((string)$this->input->post('ktp'));
+		if ($ktp !== '' && $ktp !== '-') {
+			$body['document_updates']['ktp'] = $ktp;
 		}
-		if($this->input->post('kk')!=''){
-			$body['document']['kk']=$this->input->post('kk');
+		$kk = trim((string)$this->input->post('kk'));
+		if ($kk !== '' && $kk !== '-') {
+			$body['document_updates']['kk'] = $kk;
 		}
-		if($this->input->post('npwp')!=''){
-			$body['document']['npwp']=$this->input->post('npwp');
+		$npwp = trim((string)$this->input->post('npwp'));
+		if ($npwp !== '' && $npwp !== '-') {
+			$body['document_updates']['npwp'] = $npwp;
 		}
 		if($this->input->post('gender')!=''){
 			$body['gender']=$this->input->post('gender');
@@ -338,17 +341,17 @@ class User extends MX_Controller
 			$body['blood_type']=$this->input->post('blood_type');
 		}
 		
-		$body['address'] = !empty($body['address']) 
-			? json_encode($body['address']) 
-			: null;
+		if (!empty($body['address'])) {
+			$body['address'] = json_encode($body['address']);
+		} else {
+			unset($body['address']);
+		}
 
-		$body['phone_number'] = !empty($body['phone_number']) 
-			? json_encode($body['phone_number']) 
-			: null;
-
-		$body['document'] = !empty($body['document']) 
-			? json_encode($body['document']) 
-			: null;
+		if (!empty($body['phone_number'])) {
+			$body['phone_number'] = json_encode($body['phone_number']);
+		} else {
+			unset($body['phone_number']);
+		}
 
 		if ($this->M_user->update_user_profile($body)) {
 			$this->session->set_flashdata('success', 'Selamat, Data Berhasil Diubah!');
